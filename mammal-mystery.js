@@ -206,15 +206,59 @@
         <h2 class="mm-logo"><span>Mammal</span> <span>Mystery</span></h2>
         <div class="mm-title-row">${["lion", "panda", "fox", "elephant", "kangaroo"].map(id => `<span class="mm-mini">${ART.animal(id, { face: true })}</span>`).join("")}</div>
         ${btn("mm-big mm-go", 'id="mm-play" aria-label="Play"', `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 8 L32 20 L13 32 Z" fill="#0b0a10"/></svg>`)}
+        ${btn("mm-chip mm-howchip", 'id="mm-how" aria-label="How to play: watch the intro"', `<svg class="mm-ic" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="8" width="34" height="24" rx="6" fill="#ff5fa2" stroke="#2a2233" stroke-width="3"/><path d="M16 14 L26 20 L16 26 Z" fill="#fff"/></svg>How to play`)}
         ${btn("mm-gear", `id="mm-gear" aria-label="${CL ? "Teacher" : "Grown-up"} settings: press and hold"`, ART.icon("gear"))}
       </div>`);
     $("mm-play").addEventListener("click", () => {
       sfx.tap();
       if (window.SQ_track && !CL) window.SQ_track("play", "mammal-mystery");
-      if (CL && S.opts.lock) { S.grade = S.opts.lock; save(); return menu(true); }
-      S.grade ? menu(true) : grades();
+      if (!S.introSeen) return intro();
+      afterTitle();
     });
+    $("mm-how").addEventListener("click", () => { sfx.tap(); intro(); });
     holdToOpen($("mm-gear"), teacherPanel);
+  }
+
+  function afterTitle() {
+    if (CL && S.opts.lock) { S.grade = S.opts.lock; save(); return menu(true); }
+    S.grade ? menu(true) : grades();
+  }
+
+  /* ---------- animated intro: what the game is about and what to do ---------- */
+  // Plays on the first Play tap, and any time from "How to play" on the title. Four short animated
+  // scenes, each read aloud; Skip is always there, and the arrow moves on without waiting for the voice.
+  function intro() {
+    const fx = ["lion", "panda", "fox", "elephant", "kangaroo", "giraffe"];
+    const SC = [
+      { t: "Mammals are hiding!", say: "Hi, I'm Detective Ollie! Mammals are hiding in habitats all around the world, from rivers and forests to deserts and the ice.",
+        art: `<div class="mm-in-map">${["river", "forest", "desert", "ice"].map((h, i) => `<div class="mm-in-hab" style="--i:${i}">${ART.habitat(h)}</div>`).join("")}</div><div class="mm-in-ollie">${ART.detective()}</div>` },
+      { t: "Your mission: follow the clues", say: "Your mission is to solve each mystery. Study the clues, like an ear, a tail, teeth, or a shadow, and work out which mammal they belong to.",
+        art: `<div class="mm-in-clue"><div class="mm-in-lens">${ART.animal("fox", { vb: "104 34 140 140", label: "A clue: a fox ear and eye" })}</div><div class="mm-in-q">?</div></div>` },
+      { t: "Find the hidden animal", say: "When you know who it is, find where that animal is hiding in its habitat, and tap it.",
+        art: `<div class="mm-in-find"><div class="mm-in-bg">${ART.habitat("forest")}</div><span class="mm-in-peek">${ART.animal("fox", { face: true })}</span><span class="mm-in-bush">${ART.prop("forest", 0)}</span><span class="mm-in-tap"></span></div>` },
+      { t: "Collect stickers. Rank up!", say: "Every animal you find goes in your sticker book. Find them all to rank up from Rookie Detective to Master Detective, and unlock Level 2. Let's go!",
+        art: `<div class="mm-in-stickers">${fx.map((id, i) => `<span class="mm-mini mm-in-st" style="--i:${i}">${ART.animal(id, { face: true })}</span>`).join("")}</div><div class="mm-in-badge">${badge(3)}</div>` },
+    ];
+    let i = -1, tok = 0;
+    show("intro", `<div class="mm-intro">
+        <div class="mm-in-stage" id="mm-in-stage" aria-live="polite"></div>
+        <div class="mm-in-nav"><span class="mm-dots" id="mm-in-dots">${SC.map(() => "<i></i>").join("")}</span></div>
+        <div class="mm-row">${btn("mm-chip", 'id="mm-in-skip" aria-label="Skip the intro"', "Skip")}${btn("mm-big mm-go", 'id="mm-in-next" aria-label="Next"', ART.icon("next"))}</div>
+      </div>`);
+    const done = () => { tok++; S.introSeen = true; save(); afterTitle(); };
+    const step = () => {
+      i++; if (i >= SC.length) return done();
+      const my = ++tok, sc = SC[i];
+      $("mm-in-stage").innerHTML = `<div class="mm-in-scene mm-in-${i}"><h3 class="mm-in-title">${sc.t}</h3><div class="mm-in-art">${sc.art}</div></div>`;
+      view.querySelectorAll("#mm-in-dots i").forEach((d, k) => d.classList.toggle("on", k <= i));
+      sfx.whoosh();
+      // Stay on each scene at least as long as it takes to read, even if the device has no voice.
+      const t0 = Date.now(), least = 2500 + sc.say.length * 50;
+      say(sc.say).then(ok => { if (ok && my === tok && screenName === "intro") setTimeout(() => { if (my === tok && screenName === "intro") step(); }, Math.max(1000, least - (Date.now() - t0))); });
+    };
+    $("mm-in-next").addEventListener("click", () => { sfx.tap(); step(); });
+    $("mm-in-skip").addEventListener("click", () => { sfx.tap(); done(); });
+    step();
   }
 
   /* ---------- grade picker ---------- */
@@ -655,9 +699,37 @@
   }
 
 
-  /* ---------- Pre-K and K: tap to color ---------- */
-  const CRAYONS = [["red", "#e8494f"], ["orange", "#ff9f40"], ["yellow", "#ffd23f"], ["green", "#6fc35a"], ["blue", "#4aa3df"], ["purple", "#a47bff"],
-    ["pink", "#ff9fc8"], ["brown", "#8a5a3b"], ["tan", "#e3bc8a"], ["gray", "#9aa1ae"], ["black", "#2a2233"], ["white", "#ffffff"]];
+  /* ---------- coloring ---------- */
+  // 24 crayons in rainbow order, plus fur-pattern tools (stripes, spots), a rainbow, and an optional
+  // habitat to color behind the animal. Saved colorings are { shapeIndex: value, hb: { habitatShapeIndex: value } },
+  // where a value is "#rrggbb", "#rrggbb|stripes", "#rrggbb|spots", or "rainbow".
+  const CRAYONS = [["red", "#e8494f"], ["dark red", "#a82235"], ["pink", "#ff9fc8"], ["magenta", "#e0409b"], ["orange", "#ff9f40"], ["rust", "#c25a1c"],
+    ["peach", "#ffc39a"], ["yellow", "#ffd23f"], ["gold", "#e8b04c"], ["cream", "#fff1c9"], ["lime", "#c6ef4a"], ["green", "#6fc35a"],
+    ["dark green", "#2f8a4a"], ["teal", "#21b8a6"], ["sky blue", "#a6dcff"], ["blue", "#4aa3df"], ["navy", "#2c4fa8"], ["purple", "#a47bff"],
+    ["tan", "#e3bc8a"], ["brown", "#8a5a3b"], ["dark brown", "#5a3a26"], ["gray", "#9aa1ae"], ["black", "#2a2233"], ["white", "#ffffff"]];
+  const TOOLS = [["solid", "Crayon"], ["stripes", "Stripes"], ["spots", "Spots"], ["rainbow", "Rainbow"]];
+  const toolIcon = (k, c = "#ff9f40") => {
+    const pat = k === "solid" ? "" : k === "stripes" ? `<path d="M6 30 L30 6 M6 42 L42 6 M18 42 L42 18" stroke="#2a2233" stroke-width="4" opacity=".55"/>` : k === "spots" ? `<circle cx="15" cy="15" r="5" fill="#2a2233" opacity=".55"/><circle cx="30" cy="22" r="6" fill="#2a2233" opacity=".55"/><circle cx="16" cy="32" r="4" fill="#2a2233" opacity=".55"/>` : "";
+    const fill = k === "rainbow" ? "url(#mmp-rainbow)" : c;
+    return `<svg viewBox="0 0 48 48" aria-hidden="true">${k === "rainbow" ? patDefs("rainbow") : ""}<clipPath id="mmt-${k}"><rect x="4" y="4" width="40" height="40" rx="10"/></clipPath><g clip-path="url(#mmt-${k})"><rect x="4" y="4" width="40" height="40" fill="${fill}"/>${pat}</g><rect x="4" y="4" width="40" height="40" rx="10" fill="none" stroke="#2a2233" stroke-width="3"/></svg>`;
+  };
+  // Pattern fills live in the SVG they color, so saved thumbnails show them too.
+  function patDefs(v) {
+    if (v === "rainbow") return `<defs><linearGradient id="mmp-rainbow" x1="0" y1="0" x2="1" y2="1">${["#e8494f", "#ff9f40", "#ffd23f", "#6fc35a", "#4aa3df", "#a47bff"].map((c, i) => `<stop offset="${(i / 5).toFixed(2)}" stop-color="${c}"/>`).join("")}</linearGradient></defs>`;
+    const [c, k] = v.split("|"), id = "mmp-" + k + "-" + c.slice(1);
+    const mark = k === "stripes" ? `<path d="M -4 4 L 4 -4 M 0 20 L 20 0 M 16 24 L 24 16" stroke="rgba(42,34,51,.45)" stroke-width="5"/>`
+      : `<circle cx="5" cy="6" r="3.6" fill="rgba(42,34,51,.5)"/><circle cx="15" cy="14" r="4.4" fill="rgba(42,34,51,.5)"/><circle cx="4" cy="17" r="2.4" fill="rgba(42,34,51,.5)"/>`;
+    return `<defs><pattern id="${id}" patternUnits="userSpaceOnUse" width="20" height="20"><rect width="20" height="20" fill="${c}"/>${mark}</pattern></defs>`;
+  }
+  const patId = v => v === "rainbow" ? "mmp-rainbow" : v.includes("|") ? "mmp-" + v.split("|")[1] + "-" + v.split("|")[0].slice(1) : "";
+  function paint(el, v) {
+    const id = patId(v);
+    if (id) { const svg = el.closest("svg"); if (!svg.querySelector("#" + id)) svg.insertAdjacentHTML("afterbegin", patDefs(v)); el.setAttribute(el.dataset.paint, `url(#${id})`); }
+    else el.setAttribute(el.dataset.paint, v);
+  }
+  const shapeKeys = m => Object.keys(m || {}).filter(k => /^\d+$/.test(k));
+  // The habitat drawn behind the animal, as its own layer, so turning it on or off never moves the animal's colors.
+  const habLayer = id => ART.habitat(sceneOf(id), { line: true }).replace("<svg ", '<svg preserveAspectRatio="xMidYMid slice" ').replace(/class="[^"]*"/, 'class="mm-hablayer"').replace(/ role="img" aria-label="[^"]*"/, ' aria-hidden="true"');
   function colorPick() {
     show("colorpick", `
       <div class="mm-head">${ART.icon("crayon")}<p class="mm-q">Pick an animal to color!</p></div>
@@ -668,17 +740,20 @@
   }
   // The line drawing with this child's saved colors put back in.
   function colored(id, face, map) {
-    const host = document.createElement("div");
+    const host = document.createElement("div"), saved = map || {};
     host.innerHTML = ART.animal(id, { line: true, face, label: "Your " + nm(id) });
     const svg = host.firstChild; prepColor(svg);
-    const saved = map || {};
     paintables(svg).forEach((el, i) => { if (saved[i]) paint(el, saved[i]); });
-    return host.innerHTML;
+    if (!saved.hb || face) return host.innerHTML;
+    const hh = document.createElement("div"); hh.innerHTML = habLayer(id);
+    paintables(hh.firstChild).forEach((el, i) => { if (saved.hb[i]) paint(el, saved.hb[i]); });
+    return `<span class="mm-stack">${hh.innerHTML}${host.innerHTML}</span>`;
   }
   function prepColor(svg) { svg.querySelectorAll(".mm-hit").forEach(h => h.remove()); }
   // Shapes a child can fill: anything drawn white in the line art (a fill, or a wide white stroke such as a tail).
   function paintables(svg) {
     return [...svg.querySelectorAll("path, ellipse, circle, rect")].filter(el => {
+      if (el.closest("defs, clipPath")) return false;
       if (el.dataset.paint) return true;
       const f = (el.getAttribute("fill") || "").toLowerCase(), st = (el.getAttribute("stroke") || "").toLowerCase();
       if (f === "#ffffff" || f === "#fff") { el.dataset.paint = "fill"; return true; }
@@ -686,33 +761,51 @@
       return false;
     });
   }
-  function paint(el, c) { el.setAttribute(el.dataset.paint, c); }
   // Every visit starts on a fresh page. The check button saves it (up to 3 per animal); tap a saved one to keep coloring it.
   function colorPage(id, from) {
-    let cur = CRAYONS[pick([0, 1, 2, 3, 4, 5])];
+    let cur = CRAYONS[pick([0, 4, 7, 11, 15, 17])], tool = "solid";
     const gal = S.gallery[id] || [];
+    const saved = JSON.parse(JSON.stringify(from || {}));
+    let hab = !!saved.hb;
     show("color", `
       <div class="mm-colorwrap">
-        <div class="mm-canvas" id="mm-canvas">${ART.animal(id, { line: true, label: "Coloring page: " + nm(id) })}</div>
-        <div class="mm-crayons" role="radiogroup" aria-label="Crayons">${CRAYONS.map(([n, c]) => btn("mm-crayon", `data-c="${c}" data-n="${n}" role="radio" aria-checked="false" aria-label="${n}" style="--c:${c}"`, `<svg viewBox="0 0 40 90" aria-hidden="true"><path d="M8 30 L20 4 L32 30 Z" fill="${c}" stroke="#2a2233" stroke-width="3" stroke-linejoin="round"/><rect x="8" y="30" width="24" height="56" rx="4" fill="${c}" stroke="#2a2233" stroke-width="3"/><rect x="8" y="44" width="24" height="12" fill="rgba(255,255,255,.55)"/></svg>`)).join("")}</div>
-        <div class="mm-row">${gal.length ? `<div class="mm-saved" aria-label="Your saved colorings">${gal.map((m, i) => btn("mm-savedpic", `data-i="${i}" aria-label="Saved coloring ${i + 1}"`, colored(id, false, m))).join("")}</div>` : ""}${btn("mm-round mm-clear", 'id="mm-clear" aria-label="Fresh page"', ART.icon("replay"))}${btn("mm-big mm-go", 'id="mm-color-done" aria-label="Save"', `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 21 L17 29 L32 11" fill="none" stroke="#0b0a10" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`)}</div>
+        <div class="mm-canvas" id="mm-canvas"><div class="mm-habslot" id="mm-habslot"></div>${ART.animal(id, { line: true, label: "Coloring page: " + nm(id), cls: "mm-animal mm-animlayer" })}</div>
+        <div class="mm-palette">
+          <div class="mm-tools" role="radiogroup" aria-label="Coloring tools">${TOOLS.map(([k, t]) => btn("mm-tool", `data-t="${k}" role="radio" aria-checked="${k === "solid"}" aria-label="${t}"`, toolIcon(k) + `<small>${t}</small>`)).join("")}</div>
+          <div class="mm-crayons" role="radiogroup" aria-label="Crayons">${CRAYONS.map(([n, c]) => btn("mm-crayon", `data-c="${c}" data-n="${n}" role="radio" aria-checked="false" aria-label="${n}" style="--c:${c}"`, `<svg viewBox="0 0 40 90" aria-hidden="true"><path d="M8 30 L20 4 L32 30 Z" fill="${c}" stroke="#2a2233" stroke-width="3" stroke-linejoin="round"/><rect x="8" y="30" width="24" height="56" rx="4" fill="${c}" stroke="#2a2233" stroke-width="3"/><rect x="8" y="44" width="24" height="12" fill="rgba(255,255,255,.55)"/></svg>`)).join("")}</div>
+        </div>
+        <div class="mm-row">${gal.length ? `<div class="mm-saved" aria-label="Your saved colorings">${gal.map((m, i) => btn("mm-savedpic", `data-i="${i}" aria-label="Saved coloring ${i + 1}"`, colored(id, false, m))).join("")}</div>` : ""}${btn("mm-chip mm-habbtn", `id="mm-hab" aria-pressed="${hab}" aria-label="Color a habitat behind the animal"`, `${ART.icon("map")}Habitat`)}${btn("mm-round mm-clear", 'id="mm-clear" aria-label="Fresh page"', ART.icon("replay"))}${btn("mm-big mm-go", 'id="mm-color-done" aria-label="Save"', `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 21 L17 29 L32 11" fill="none" stroke="#0b0a10" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`)}</div>
       </div>`);
-    const svg = view.querySelector("#mm-canvas svg"); prepColor(svg);
-    const shapes = paintables(svg), saved = Object.assign({}, from || {});
-    shapes.forEach((el, i) => { el.dataset.i = i; if (saved[i]) paint(el, saved[i]); });
-    const setCur = (b) => { view.querySelectorAll(".mm-crayon").forEach(x => x.setAttribute("aria-checked", String(x === b))); cur = [b.dataset.n, b.dataset.c]; };
-    view.querySelectorAll(".mm-crayon").forEach(b => { if (b.dataset.c === cur[1]) setCur(b); b.addEventListener("click", () => { sfx.tap(); setCur(b); say(cap1(b.dataset.n) + "!"); }); });
-    prompt(G() !== "pk" ? `Let's color the ${nm(id)}! Tap a crayon, then tap a body part to color it.` : `Let's color the ${nm(id)}! Tap a crayon, then tap the picture.`);
+    const canvas = $("mm-canvas"), svg = canvas.querySelector(".mm-animlayer"); prepColor(svg);
+    paintables(svg).forEach((el, i) => { el.dataset.i = i; if (saved[i]) paint(el, saved[i]); });
+    const drawHab = () => {
+      const slot = $("mm-habslot"); slot.innerHTML = hab ? habLayer(id) : "";
+      canvas.classList.toggle("mm-withhab", hab); $("mm-hab").setAttribute("aria-pressed", String(hab));
+      if (!hab) { delete saved.hb; return; }
+      saved.hb = saved.hb || {};
+      paintables(slot.firstChild).forEach((el, i) => { el.dataset.i = i; el.dataset.hab = "1"; if (saved.hb[i]) paint(el, saved.hb[i]); });
+    };
+    drawHab();
+    const val = () => tool === "rainbow" ? "rainbow" : tool === "solid" ? cur[1] : cur[1] + "|" + tool;
+    const setCur = (b) => { view.querySelectorAll(".mm-crayon").forEach(x => x.setAttribute("aria-checked", String(x === b))); cur = [b.dataset.n, b.dataset.c]; refreshTools(); };
+    const refreshTools = () => view.querySelectorAll(".mm-tool").forEach(b => { const k = b.dataset.t; b.firstChild.outerHTML = toolIcon(k, cur[1]); b.setAttribute("aria-checked", String(k === tool)); });
+    view.querySelectorAll(".mm-crayon").forEach(b => { if (b.dataset.c === cur[1]) setCur(b); b.addEventListener("click", () => { sfx.tap(); if (tool === "rainbow") tool = "solid"; setCur(b); say(cap1(b.dataset.n) + (tool === "solid" ? "" : " " + tool) + "!"); }); });
+    view.querySelectorAll(".mm-tool").forEach(b => b.addEventListener("click", () => { sfx.tap(); tool = b.dataset.t; refreshTools();
+      say(tool === "solid" ? "Crayon! Color it in." : tool === "rainbow" ? "Rainbow!" : `${cap1(cur[0])} ${tool}! ${tool === "stripes" ? "Zebras, tigers, and okapis have stripes." : "Leopards, cheetahs, and giraffes have spots."}`); }));
+    $("mm-hab").addEventListener("click", () => { sfx.tap(); hab = !hab; drawHab(); say(hab ? `Now color the ${placeOf(id)} too!` : "Just the animal."); });
+    prompt(G() !== "pk" ? `Let's color the ${nm(id)}! Pick a crayon or a pattern, then tap a body part to color it.` : `Let's color the ${nm(id)}! Tap a crayon, then tap the picture.`);
     let lastPart = "", lastT = 0;
-    svg.addEventListener("click", e => {
+    canvas.addEventListener("click", e => {
       const el = e.target.closest("[data-paint]"); if (!el) return;
-      paint(el, cur[1]); if (cur[1] === "#ffffff") delete saved[el.dataset.i]; else saved[el.dataset.i] = cur[1];
+      const v = val(), map = el.dataset.hab ? saved.hb : saved;
+      paint(el, v); if (v === "#ffffff") delete map[el.dataset.i]; else map[el.dataset.i] = v;
       tone(500 + Math.random() * 400, 0, 0.08, "triangle", 0.04);
-      // Kindergarten hears the body part's name too, which practices the words from the mysteries.
-      const part = (el.closest("[data-part]") || {}).dataset ? el.closest("[data-part]").dataset.part : "";
+      const word = tool === "rainbow" ? "Rainbow" : cap1(cur[0]) + (tool === "solid" ? "" : " " + tool);
+      // Kindergarten and up hear the body part's name too, which practices the words from the mysteries.
+      const part = el.dataset.hab ? "" : (el.closest("[data-part]") || {}).dataset ? el.closest("[data-part]").dataset.part : "";
       const now = Date.now();
-      if (G() !== "pk" && part && (part !== lastPart || now - lastT > 4000)) say(`${cap1(cur[0])} ${partWord(id, part)}!`);
-      else if (now - lastT > 2500) say(cap1(cur[0]) + "!");
+      if (G() !== "pk" && part && (part !== lastPart || now - lastT > 4000)) say(`${word} ${partWord(id, part)}!`);
+      else if (now - lastT > 2500) say(word + "!");
       lastPart = part; lastT = now;
     });
     $("mm-clear").addEventListener("click", () => { sfx.tap(); colorPage(id); say("Fresh page!"); });
@@ -720,10 +813,10 @@
     let saving = false;
     $("mm-color-done").addEventListener("click", () => {
       if (saving) return;
-      if (!Object.keys(saved).length) { say("Color the picture first, then tap the check to save it!"); return; }
+      if (!shapeKeys(saved).length && !shapeKeys(saved.hb).length) { say("Color the picture first, then tap the check to save it!"); return; }
       saving = true; sfx.win(); confetti(view);
       const full = gal.length >= KEEP;
-      S.gallery[id] = [Object.assign({}, saved)].concat(gal).slice(0, KEEP); save();
+      S.gallery[id] = [JSON.parse(JSON.stringify(saved))].concat(gal).slice(0, KEEP); save();
       onward(`${vary("pretty", PH.pretty)} ${nm(id)}! I saved it${full ? ", and put away your oldest one, so you have three" : ""}. ${pick(D.ANIMALS[id].facts[G()] || D.ANIMALS[id].facts.pk)}`, colorPick, { hold: 700 });
     });
   }

@@ -15,3 +15,7 @@ GitHub Pages serves `main` directly, so changes go live when merged.
 ## Offline play
 
 `sw.js` saves the game files on tablets. When you add a file a game needs or bump its `?v=`, update `CORE` in `sw.js` and bump `VERSION`. QR codes for `tablet-install.html` live in `assets/qr/` (made with the Python `segno` package).
+
+## Versions and changelog
+
+Every game release gets an entry in `CHANGELOG.md` (in the same pull request) and, after it merges, a tag on `main` named `<game>-v<number>`: `mammal-mystery`, `otter-evolution`, `tadpole-trek`, `skull-detective`, `inside-the-tadpole`. Push tags with `git push origin <tag>`.

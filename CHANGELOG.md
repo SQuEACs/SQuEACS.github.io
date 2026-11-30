@@ -1,0 +1,71 @@
+# Game changelog
+
+Each game has its own version number. A new version means a release that players will notice (new levels, new art, new ways to play). Small fixes go under the current version.
+
+Every release gets a git tag named `<game>-v<number>`, such as `mammal-mystery-v2`. To see or restore an older version, open the tag on GitHub (**Code → Tags**) or run `git checkout mammal-mystery-v1`. Each version covers the live game and its classroom edition, which always change together.
+
+Numbers in brackets are pull requests.
+
+## Mammal Mystery
+
+Detective game for pre-K to 2nd grade (`mammal-mystery.html`, classroom edition `mammal-mystery-classroom.html`).
+
+### v2 (Nov 30, 2026)
+- Brighter look, a friendlier fox, more coloring tools, and an animated intro [#31].
+- Thank-you note to Ms. Joyner's 4th and 5th graders at the bottom of the page [#34].
+
+### v1 (Nov 14 to 19, 2026)
+- First release: clue rounds, case files, and tap-the-part for pre-K to 2nd grade, with tap-to-color [#4].
+- Warmer voice, animals in their habitats, family tree cards, teeth for 2nd grade, coloring for all grades [#5].
+- Offline play on tablets and a QR code [#6]. Prompt fixes [#7].
+- Hand-drawn animals, then cute-style redraws [#8, #9, #10, #11].
+- Expedition revamp with hide-and-seek, superpowers, mini-games, realistic footprints and shadows [#11].
+- No waiting after right answers, and a Start over button [#12].
+- Level 2 with 12 surprising mammals, Level 2 coloring sheets and family tree, save up to 3 colorings [#13, #14].
+- Real photos for all 12 Level 1 animals [#15].
+- Teacher guide with verified NGSS standards and lesson supports, linked from the game [#26, #27].
+
+## Otter Evolution
+
+Platform game about otter evolution (`otter-game.html`, classroom edition `otter-classroom.html`).
+
+### v2 (Nov 30, 2026)
+- Down arrow dives, den and slide goals, an intro, and a nicer world [#32].
+- Thank-you note to Ms. Joyner's 4th and 5th graders at the bottom of the page [#34].
+
+### v1 (Nov 13 to 19, 2026)
+- First release as Otter Adventure, rebuilt the same day as Otter Evolution with brain size and three brain hypotheses.
+- Link preview image, offline play on tablets [#3].
+- Teacher guide and classroom edition [#25], linked from the game [#26].
+
+## Tadpole Trek
+
+3D tadpole game about brain development and metamorphosis (`tadpole-game.html`, classroom edition `tadpole-classroom.html`).
+
+### v2 (Nov 30, 2026)
+- Two frog levels, time of day that changes by level, a how-to-play intro, and a better tadpole and water [#33].
+- Thank-you note to Ms. Joyner's 4th and 5th graders at the bottom of the page [#34].
+
+### v1 (Nov 13 to 19, 2026)
+- First release with the science explainer, anatomy diagram, and brain collection.
+- More realistic pond habitat, real model colors, bigger minimap, Down arrow dives.
+- Metamorphosis journal card with stage drawings and nine new treasures.
+- Classroom edition, teacher guide, and printable worksheets.
+- Life story and brains grouped by tadpole [#2]. Offline play on tablets [#3]. Teacher guide linked from the game [#26].
+
+## Skull Detective (unlisted)
+
+CT skull game (`skull-detective.html`, classroom edition `skull-detective-classroom.html`). Hidden until it is announced.
+
+### v1 (Nov 16 to 19, 2026)
+- First release [#16], revised [#18].
+- Real photos on the animal intro cards [#20, #21]. Diet and hunting questions instead of habitat [#22].
+- Drawings beside photos, CT side view, Start over button [#23, #24]. Teacher guide linked from the game [#26].
+
+## Inside the Tadpole (unlisted)
+
+CT slice game (`inside-the-tadpole.html`, classroom edition `inside-the-tadpole-classroom.html`). Hidden until it is announced.
+
+### v1 (Nov 16 to 19, 2026)
+- First release [#16], revised [#18]. The fish is the eastern mosquitofish [#19].
+- Drawings beside photos, CT side view, Start over button [#23, #24]. Teacher guide linked from the game [#26].

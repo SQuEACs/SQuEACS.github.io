@@ -66,6 +66,7 @@ The unlisted classroom pages carry a `noindex` tag so search engines skip them. 
 | `*.webmanifest`, `assets/app/` | Home screen names and icons for each game |
 | `assets/qr/` | QR codes for `tablet-install.html` (made with the Python `segno` package) |
 | `assets/mammal-mystery/photos/` | Openly licensed animal photos for Mammal Mystery, with credits in `mammal-mystery-data.js` |
+| `CHANGELOG.md` | Version history for each game |
 | `CLAUDE.md` | Working notes, including the rule that game changes also go into the classroom editions |
 
 ## Common edits
@@ -126,6 +127,10 @@ Anyone who finds the address could send fake events, so treat the numbers as a g
 ## Custom domain
 
 The site uses the free `squeacs.github.io` address. To use your own domain, enter it under **Settings → Pages → Custom domain** and add the DNS records GitHub lists. Then update the addresses in `sitemap.xml`, `robots.txt`, and the `canonical` and `og:` tags at the top of each page.
+
+## Game versions
+
+Every game release gets an entry in [CHANGELOG.md](CHANGELOG.md) and a git tag named `<game>-v<number>` (for example `tadpole-trek-v3`) on `main` after it merges. Tag names: `mammal-mystery`, `otter-evolution`, `tadpole-trek`, `skull-detective`, `inside-the-tadpole`. A version covers the live game and its classroom edition. Small fixes go under the current version; a release players will notice gets the next number.
 
 ## License and credits
 

@@ -447,3 +447,98 @@
 .mm-lvtab.mm-shake { animation: mm-lockshake .45s; }
 @keyframes mm-lockshake { 20%, 60% { transform: rotate(-12deg); } 40%, 80% { transform: rotate(12deg); } }
 @media (prefers-reduced-motion: reduce) { .mm-lvtab.mm-shake { animation: none; } }
+
+/* ============================================================
+   Brighter look (2026-11, from 4th and 5th grade feedback):
+   a sunny sky backdrop, a color for every menu tile, bolder title.
+   ============================================================ */
+.mm-stage {
+  background:
+    radial-gradient(ellipse 9% 3.2% at 14% 12%, #fff 0 96%, transparent 100%),
+    radial-gradient(ellipse 6% 2.6% at 19% 10%, #fff 0 96%, transparent 100%),
+    radial-gradient(ellipse 8% 2.8% at 84% 20%, #fff 0 96%, transparent 100%),
+    radial-gradient(ellipse 5% 2.4% at 88% 18%, #fff 0 96%, transparent 100%),
+    radial-gradient(ellipse 60% 14% at 18% 104%, #8edc6a 0 97%, transparent 100%),
+    radial-gradient(ellipse 62% 12% at 86% 105%, #a9ec7f 0 97%, transparent 100%),
+    linear-gradient(180deg, #74d0ff 0%, #b5ebff 55%, #f4fbd8 100%);
+}
+.mm-logo span:first-child { color: #ff6a2b; } .mm-logo span:last-child { color: #7c4dff; }
+.mm-logo span { text-shadow: 0 5px 0 var(--mm-ink), 0 10px 18px rgba(42,34,51,.25); }
+.mm-q { text-shadow: 0 2px 0 rgba(255,255,255,.8); }
+.mm-act[data-k="case"] { background: linear-gradient(160deg, #6ff0c8, #23c9a6); }
+.mm-act[data-k="games"] { background: linear-gradient(160deg, #ffc27a, #ff8a3d); }
+.mm-act[data-k="guide"] { background: linear-gradient(160deg, #fff07a, #ffc928); }
+.mm-act[data-k="family"] { background: linear-gradient(160deg, #a9e4ff, #4fb4ff); }
+.mm-act[data-k="color"] { background: linear-gradient(160deg, #ffb6dc, #ff6fb5); }
+.mm-act:hover, .mm-tile:hover { filter: brightness(1.06) saturate(1.1); }
+.mm-grade:nth-child(1) { background: linear-gradient(160deg, #ffc2de, #ff7fb8); } .mm-grade:nth-child(2) { background: linear-gradient(160deg, #a6f5ea, #3fd6c4); }
+.mm-grade:nth-child(3) { background: linear-gradient(160deg, #fff27f, #ffcc2e); } .mm-grade:nth-child(4) { background: linear-gradient(160deg, #d8c8ff, #a07bff); }
+.mm-card { background: linear-gradient(180deg, #fff 60%, #fff4c9); }
+.mm-card.locked { background: rgba(255,255,255,.55); }
+.mm-ib, .mm-badge { background: #fff; }
+.mm-big.mm-go { background: linear-gradient(160deg, #6af58f, #22c45a); }
+
+/* animated intro */
+.mm-intro { display: flex; flex-direction: column; align-items: center; gap: .7rem; width: min(100%, 52rem); }
+.mm-in-stage { width: 100%; min-height: min(56svh, 440px); display: grid; place-items: center; }
+.mm-in-scene { display: flex; flex-direction: column; align-items: center; gap: .6rem; width: 100%; animation: mm-in-fade .5s ease-out both; }
+.mm-in-title { margin: 0; font: 700 clamp(1.6rem, 4.4vw, 2.6rem)/1.1 var(--mm-font); text-align: center; color: #fff; -webkit-text-stroke: 2px var(--mm-ink); paint-order: stroke fill; text-shadow: 0 4px 0 var(--mm-ink); animation: mm-in-drop .6s cubic-bezier(.3,1.6,.5,1) both; }
+.mm-in-art { position: relative; width: min(100%, 40rem, 72svh); aspect-ratio: 3 / 2; }
+.mm-in-map { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mm-in-hab { border: 4px solid var(--mm-ink); border-radius: 16px; overflow: hidden; animation: mm-in-pop .5s calc(var(--i) * .35s + .2s) cubic-bezier(.3,1.6,.5,1) both; }
+.mm-in-hab svg { width: 100%; height: 100%; }
+.mm-in-ollie { position: absolute; left: 50%; top: 50%; width: 36%; translate: -50% -50%; animation: mm-in-pop .6s 1.7s cubic-bezier(.3,1.6,.5,1) both, mm-bob 3s 2.4s ease-in-out infinite; filter: drop-shadow(0 6px 0 rgba(42,34,51,.35)); }
+.mm-in-ollie svg { width: 100%; height: auto; }
+.mm-in-clue { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 6%; }
+.mm-in-lens { width: 52%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #fff; border: 10px solid var(--mm-ink); box-shadow: 0 0 0 8px #ffd23f, 0 10px 0 8px var(--mm-ink); animation: mm-in-zoom 1.4s .2s cubic-bezier(.3,1.4,.5,1) both; }
+.mm-in-lens svg { width: 100%; height: 100%; }
+.mm-in-q { font: 700 clamp(4rem, 14vw, 8rem)/1 var(--mm-font); color: #ffd23f; -webkit-text-stroke: 4px var(--mm-ink); paint-order: stroke fill; animation: mm-in-pop .5s 1.2s cubic-bezier(.3,1.6,.5,1) both, mm-bob 1.6s 1.8s ease-in-out infinite; }
+.mm-in-find { position: absolute; inset: 0; border: 4px solid var(--mm-ink); border-radius: 20px; overflow: hidden; }
+.mm-in-bg, .mm-in-bg svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mm-in-peek { position: absolute; left: 38%; bottom: 24%; width: 26%; animation: mm-in-peek 2.4s .4s ease-in-out both; }
+.mm-in-bush { position: absolute; left: 30%; bottom: -2%; width: 42%; }
+.mm-in-peek svg, .mm-in-bush svg { width: 100%; height: auto; }
+.mm-in-tap { position: absolute; left: 51%; bottom: 30%; width: 64px; height: 64px; margin-left: -32px; border-radius: 50%; border: 6px solid #ff5fa2; opacity: 0; animation: mm-in-tap 1.2s 2.6s ease-out 2 both; }
+.mm-in-stickers { position: absolute; inset: 0 22% 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-content: center; }
+.mm-in-st { width: 100%; background: #fff; border: 4px solid var(--mm-ink); border-radius: 50%; padding: 6px; box-shadow: 0 5px 0 var(--mm-ink); animation: mm-stampin .5s calc(var(--i) * .3s + .2s) cubic-bezier(.3,1.6,.5,1) both; }
+.mm-in-badge { position: absolute; right: 0; top: 50%; width: 22%; translate: 0 -50%; animation: mm-in-pop .7s 2.2s cubic-bezier(.3,1.6,.5,1) both, mm-bob 2s 3s ease-in-out infinite; }
+.mm-in-badge svg { width: 100%; height: auto; }
+.mm-howchip { background: #fff; }
+@keyframes mm-in-fade { from { opacity: 0; transform: translateY(14px); } }
+@keyframes mm-in-drop { from { opacity: 0; transform: translateY(-30px) scale(.8); } }
+@keyframes mm-in-pop { from { opacity: 0; transform: scale(.3); } }
+@keyframes mm-in-zoom { from { opacity: 0; transform: scale(.2) rotate(-30deg); } }
+@keyframes mm-in-peek { 0% { transform: translateY(70%); } 35%, 100% { transform: translateY(0); } }
+@keyframes mm-in-tap { 0% { opacity: 1; transform: scale(.4); } 100% { opacity: 0; transform: scale(1.6); } }
+
+/* coloring: tools, 24 crayons, habitat layer */
+.mm-colorwrap { grid-template-areas: "pic palette" "row palette"; }
+.mm-palette { grid-area: palette; display: flex; flex-direction: column; gap: .6rem; align-items: center; }
+.mm-tools { display: grid; grid-template-columns: repeat(4, 54px); gap: .4rem; }
+.mm-tool { width: 54px; padding: 3px 0 2px; border: 3px solid var(--mm-ink); border-radius: 14px; background: #fff; box-shadow: 0 3px 0 var(--mm-ink); display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.mm-tool svg { width: 34px; height: 34px; }
+.mm-tool small { font: 700 .62rem/1 var(--mm-font); }
+.mm-tool[aria-checked="true"] { background: #ffd23f; outline: 4px solid var(--mm-ink); outline-offset: 1px; }
+.mm-crayons { grid-area: auto; grid-template-columns: repeat(4, 54px); gap: .35rem; }
+.mm-crayon { width: 54px; height: 50px; border-radius: 13px; }
+.mm-canvas { position: relative; overflow: hidden; }
+.mm-habslot, .mm-habslot svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mm-canvas .mm-animlayer { position: relative; }
+.mm-canvas.mm-withhab .mm-animlayer { pointer-events: none; }
+.mm-canvas.mm-withhab .mm-animlayer * { pointer-events: auto; }
+.mm-habbtn[aria-pressed="true"] { background: #6ff0c8; }
+.mm-stack { position: relative; display: block; width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: 10px; }
+.mm-stack svg { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
+@media (max-width: 700px) {
+  .mm-colorwrap { grid-template-areas: "pic" "palette" "row"; }
+  .mm-tools { grid-template-columns: repeat(4, 50px); }
+  .mm-crayons { grid-template-columns: repeat(8, minmax(0, 40px)); }
+  .mm-crayon { width: 40px; height: 44px; border-radius: 10px; }
+}
+.mm-colorwrap > .mm-row { align-items: center; }
+.mm-habbtn { align-self: center; height: 52px; min-height: 0; flex: none; }
+.mm-habbtn .mm-ic { width: 26px; height: 26px; }
+.mm-intro { padding-bottom: 3.6rem; }
+.mm-in-stage { min-height: 0; }
+.mm-in-art { width: min(100%, 38rem, calc((min(78svh, 780px) - 390px) * 1.5)); min-width: min(100%, 300px); }
+.mm-intro .mm-row { align-items: center; }

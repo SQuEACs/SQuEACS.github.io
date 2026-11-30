@@ -355,16 +355,17 @@
         path("M 302 234 C 300 200 344 188 360 236 C 342 226 320 226 302 234 Z", W) + hit(hitEll(330, 274, 46, 66)) },
       { p: "fur", s: path(SIT_BODY, F) + path("M 178 250 Q 200 326 222 250 Z", W, { "stroke-width": 3 }) + cLine("M 186 300 L 186 350 M 214 300 L 214 350") },
       { p: "paws", s: ell(180, 358, 20, 12, D) + ell(220, 358, 20, 12, D) + hit(H2(180, 358, 24, 16)) },
-      { p: "ears", head: 1, s: both(path("M 136 146 L 128 50 L 190 106 Z", F) + path("M 142 134 L 137 76 L 176 110 Z", D, { "stroke-width": 3 })) + hit(H2(152, 96, 30, 44)) },
-      // a fox face: wide at the ears, narrowing to a long pointed snout
-      { p: "fur", head: 1, s: path("M 200 100 C 150 100 120 128 118 160 C 116 184 128 198 144 210 C 164 228 184 252 200 278 C 216 252 236 228 256 210 C 272 198 284 184 282 160 C 280 128 250 100 200 100 Z", F) +
-        path("M 118 168 C 126 196 142 210 164 222 C 150 214 140 206 134 196 Z", W, { "stroke-width": 3 }) + `<g ${MIRROR}>` + path("M 118 168 C 126 196 142 210 164 222 C 150 214 140 206 134 196 Z", W, { "stroke-width": 3 }) + `</g>` +
-        path("M 200 196 C 184 196 170 204 160 216 C 176 232 190 252 200 278 C 210 252 224 232 240 216 C 230 204 216 196 200 196 Z", W, { "stroke-width": 3.5 }) +
-        cBlush(P, 150, 196) + cBlush(P, 250, 196) },
-      { p: "eyes", head: 1, s: cEye(168, 160, 11) + cEye(232, 160, 11) + hit(H2(168, 160, 18, 18)) },
-      { p: "nose", head: 1, s: ell(200, 266, 10, 8, P(INK, true), { "stroke-width": 2 }) + hit(hitEll(200, 266, 16, 12)) },
-      { p: "mouth", head: 1, s: cLine("M 200 274 L 200 280") + hit(hitEll(200, 280, 12, 8)) },
-      { p: "whiskers", head: 1, s: cLine("M 186 246 L 150 240 M 188 254 L 156 262 M 214 246 L 250 240 M 212 254 L 244 262", 3) + hit(H2(166, 250, 18, 14)) },
+      // Real red fox ears: rusty backs with black tips, and pale fur inside.
+      { p: "ears", head: 1, s: both(path("M 140 140 L 132 52 L 192 110 Z", F) + path("M 147 128 L 141 80 L 177 112 Z", W, { "stroke-width": 3 }) + path("M 132 52 L 134.7 82 L 153 72 Z", D, { "stroke-width": 3 })) + hit(H2(154, 98, 30, 44)) },
+      // A friendly fox face (redrawn 2026-11 after kids found the old one creepy): broad cheeks with a white
+      // ruff, big eyes set a little lower, and a shorter pointed snout that still says "fox, not cat".
+      { p: "fur", head: 1, s: path("M 200 104 C 152 104 122 130 120 160 C 119 176 124 188 134 198 C 154 214 176 232 190 250 Q 200 262 210 250 C 224 232 246 214 266 198 C 276 188 281 176 280 160 C 278 130 248 104 200 104 Z", F) +
+        path("M 200 184 C 186 184 172 190 161 198 C 150 194 136 186 123 174 C 127 194 142 208 162 220 C 174 230 186 240 194 252 Q 200 260 206 252 C 214 240 226 230 238 220 C 258 208 273 194 277 174 C 264 186 250 194 239 198 C 228 190 214 184 200 184 Z", W, { "stroke-width": 3 }) +
+        cBlush(P, 150, 200) + cBlush(P, 250, 200) },
+      { p: "eyes", head: 1, s: cEye(172, 166, 12) + cEye(228, 166, 12) + hit(H2(172, 166, 19, 19)) },
+      { p: "nose", head: 1, s: ell(200, 243, 9.5, 7, P(INK, true), { "stroke-width": 2 }) + hit(hitEll(200, 243, 16, 12)) },
+      { p: "mouth", head: 1, s: cLine("M 200 249 L 200 252 M 191 249 Q 196 255 200 252 Q 204 255 209 249", 3) + hit(hitEll(200, 252, 12, 7)) },
+      { p: "whiskers", head: 1, s: cLine("M 186 236 L 148 228 M 188 243 L 154 250 M 214 236 L 252 228 M 212 243 L 246 250", 3) + hit(H2(166, 240, 18, 14)) },
     ];
   }
 
@@ -468,7 +469,7 @@
       { p: "fur", s: path("M 200 226 C 154 226 134 262 134 304 C 134 340 142 356 156 364 L 244 364 C 258 356 266 340 266 304 C 266 262 246 226 200 226 Z", F) + ell(200, 312, 36, 44, B, { "stroke-width": 3 }) },
       { p: "paws", s: ell(166, 360, 28, 11, B) + ell(234, 360, 28, 11, B) + ell(168, 318, 12, 10, F) + ell(232, 318, 12, 10, F) + hit(H2(168, 360, 30, 15) + H2(168, 318, 16, 14)) },
       { p: "ears", head: 1, s: both(ell(168, 70, 19, 58, F, { transform: "rotate(-8 168 70)" }) + ell(168, 76, 9, 42, Pk, { transform: "rotate(-8 168 76)", "stroke-width": 0 })) + hit(H2(166, 72, 26, 62)) },
-      { p: "fur", head: 1, s: ell(200, 180, 74, 64, F) + ell(200, 210, 28, 20, B, { "stroke-width": 3.5 }) + cBlush(P, 148, 202) + cBlush(P, 252, 202) },
+      { p: "fur", head: 1, s: ell(200, 180, 74, 64, F) + ell(200, 210, 28, 20, B, { "stroke-width": 3.5 }) + cBlush(P, 150, 200) + cBlush(P, 250, 200) },
       { p: "eyes", head: 1, s: cEye(170, 172, 11) + cEye(230, 172, 11) + hit(H2(170, 172, 18, 18)) },
       { p: "nose", head: 1, s: path("M 192 196 L 208 196 L 200 205 Z", P("#e58fa3")) + hit(hitEll(200, 199, 13, 9)) },
       { p: "mouth", head: 1, s: cLine("M 200 205 L 200 209") + cSmile(200, 209, 8) + path("M 194 212 L 206 212 L 206 222 Q 200 224 194 222 Z", P("#ffffff", true), { "stroke-width": 2.5 }) + cLine("M 200 212 L 200 222", 2) + hit(hitEll(200, 214, 14, 10)) },

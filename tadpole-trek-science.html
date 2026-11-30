@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&display=swap">
-<link rel="stylesheet" href="styles.css?v=41">
+<link rel="stylesheet" href="styles.css?v=42">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -92,7 +92,7 @@
       <div class="section-head">
         <p class="label"><a class="crumb" href="open-science.html">Open Science</a> / <a class="crumb" href="tadpole-game.html">Tadpole Trek</a> / How it works</p>
         <h1 class="page-title">How Tadpole Trek works</h1>
-        <p>Tadpole Trek follows one tadpole from hatchling to froglet through a polluted pond. This page lays out exactly what the game does, so teachers, parents, and curious players can see the science behind it. The numbers are illustrative. They show how exposure could add up in a developing brain, not measurements from real tadpoles.</p>
+        <p>Tadpole Trek follows one tadpole from hatchling to adult frog through a polluted pond. This page lays out exactly what the game does, so teachers, parents, and curious players can see the science behind it. The numbers are illustrative. They show how exposure could add up in a developing brain, not measurements from real tadpoles.</p>
         <p><a class="btn primary" href="tadpole-game.html">Play Tadpole Trek →</a> <a class="btn" href="tadpole-teachers.html">Teacher guide and classroom edition</a></p>
       </div>
 
@@ -104,14 +104,16 @@
         <li><b>The brain feeds back into play.</b> A smaller region makes the next stage harder in a specific way, so the damage you take is something you feel.</li>
       </ul>
 
-      <h2 class="people-sub">Five stages, one tadpole</h2>
-      <p>The game uses five stages, named loosely after the standard Gosner scheme for staging frog embryos and larvae (Gosner, 1960) <span class="how-flag">[verify]</span>. The Gosner ranges are approximate, and the game does not model real developmental timing.</p>
-      <div class="how-table-wrap"><table class="how-table"><thead><tr><th scope="col">Stage</th><th scope="col">Name</th><th scope="col">Approximate Gosner stages</th><th scope="col">Algae to eat</th><th scope="col">Brain sensitivity</th><th scope="col">Predators (if on)</th></tr></thead><tbody>
+      <h2 class="people-sub">Seven stages, one frog</h2>
+      <p>The game uses five tadpole stages, named loosely after the standard Gosner scheme for staging frog embryos and larvae (Gosner, 1960) <span class="how-flag">[verify]</span>. The Gosner ranges are approximate, and the game does not model real developmental timing. Two frog levels follow, after metamorphosis is complete.</p>
+      <div class="how-table-wrap"><table class="how-table"><thead><tr><th scope="col">Stage</th><th scope="col">Name</th><th scope="col">Approximate Gosner stages</th><th scope="col">Food to eat</th><th scope="col">Brain sensitivity</th><th scope="col">Predators (if on)</th></tr></thead><tbody>
         <tr><th scope="row">1</th><td>Hatchling</td><td>20 to 25</td><td>5</td><td>1.0</td><td>Dragonfly nymph</td></tr>
         <tr><th scope="row">2</th><td>Feeding tadpole</td><td>26 to 30</td><td>7</td><td>0.9</td><td>Nymph, fish</td></tr>
         <tr><th scope="row">3</th><td>Hind-limb tadpole</td><td>31 to 40</td><td>8</td><td>0.7</td><td>Fish, heron</td></tr>
         <tr><th scope="row">4</th><td>Forelimb tadpole</td><td>41 to 45</td><td>6</td><td>0.5</td><td>Nymph, heron, fish</td></tr>
         <tr><th scope="row">5</th><td>Metamorph</td><td>46</td><td>4</td><td>0.3</td><td>Heron, fish</td></tr>
+        <tr><th scope="row">6</th><td>Froglet</td><td>Just after 46</td><td>6 insects</td><td>0.15</td><td>Heron, water snake</td></tr>
+        <tr><th scope="row">7</th><td>Adult frog</td><td>Adult</td><td>8 insects</td><td>0.1</td><td>Heron, water snake, fish (bass)</td></tr>
       </tbody></table></div>
       <p id="sens">The <b>brain sensitivity</b> column is a made-up number that falls across development. It stands in for the idea that a brain may be most vulnerable while its regions form fastest. That idea, often called a critical window or sensitive period, is a hypothesis being tested, and the numbers are invented for the game.</p>
 
@@ -141,13 +143,23 @@
       <h2 class="people-sub" id="litter">Litter, food, and growth</h2>
       <ul class="how-list">
         <li><b>Algae spawn away from litter.</b> A spot inside a litter plume loses 85% of its algae. Inside metal and PFAS plumes, extra algae spawn on purpose, so the richest food is often the most toxic.</li>
-        <li><b>Growth per stage</b> = 20 × (algae eaten ÷ target, held between 0.25 and 1) × (1 − 0.25 × litter meter ÷ 100).</li>
-        <li><b>Body size</b> adds up across five stages to at most 100, the clean-water value.</li>
+        <li><b>Growth per stage</b> = (100 ÷ 7) × (food eaten ÷ target, held between 0.25 and 1) × (1 − 0.25 × litter meter ÷ 100).</li>
+        <li><b>Body size</b> adds up across seven stages to at most 100, the clean-water value.</li>
         <li>Litter never changes a brain score. In real ponds, litter can do more, such as breaking into microplastics, and how much that matters for tadpoles is still being studied.</li>
       </ul>
 
-      <h2 class="people-sub">The final froglet</h2>
-      <p>After stage 5, the game picks the first rule that matches, using averages across your five stages:</p>
+      <h2 class="people-sub" id="frog">The frog levels</h2>
+      <p>After stage 5 the tail is gone, and stages 6 and 7 are played as a river frog. The frog floats at the surface, dives with the same button as before, and hops with Space (or Up on touch screens). It can land on lily pads.</p>
+      <ul class="how-list">
+        <li><b>Food:</b> frogs are carnivores, so insects replace algae. Insects flutter 0.5 to 2 units above the water, and the frog's tongue reaches about 2 units, so high insects need a hop. A few insects fly over metal and PFAS plumes.</li>
+        <li><b>Goals:</b> stage 6 asks you to bask on a lily pad (frogs are ectotherms that warm up in the sun). Stage 7 asks you to call from the clean habitat, which shows the vocal sac.</li>
+        <li><b>Exposure:</b> plumes work the same way while the frog is in the water. Because the frog sits at the surface, PFAS foam is harder to avoid. The made-up brain sensitivity is low (0.15 and 0.1), standing in for the idea that a brain that has finished forming may change less. That is an illustrative choice, not a finding.</li>
+        <li><b>New predators:</b> banded water snakes swim at the surface and chase a frog near the top. Dive below about 1.4 units or hide in plants. Herons work the same as before.</li>
+        <li>The briefing for each frog level has tap-to-open definitions of new body parts: lungs, hind limbs, tympanum, vocal sac, larynx, and nictitating membrane.</li>
+      </ul>
+
+      <h2 class="people-sub">The final frog</h2>
+      <p>After stage 7, the game picks the first rule that matches, using averages across all seven stages:</p>
       <ul class="how-list">
         <li><b>Clean Hopper:</b> average brain score 85 or more and body size 85 or more.</li>
         <li><b>Double Trouble:</b> metal and PFAS meters both averaged 35 or more, and average brain score under 70.</li>
@@ -163,6 +175,7 @@
         <li><b>Fish</b> patrol and chase at a speed just under yours. Hide in a plant cluster or outswim them.</li>
         <li><b>Herons</b> cast a shadow on the water for two seconds before striking the surface. Dive below 1.5 units deep to be safe.</li>
         <li>You have three hearts. Losing all three restarts the stage, and your brain scores and size stay as they were. Rare bubble treasures restore a heart.</li>
+        <li><b>Water snakes</b> (frog levels only) swim at the surface. Dive under them or hide in plants.</li>
         <li>You can turn predators off for relaxed play. Exposure and brain effects work the same.</li>
       </ul>
 

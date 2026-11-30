@@ -33,11 +33,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&display=swap">
-<link rel="stylesheet" href="styles.css?v=41">
+<link rel="stylesheet" href="styles.css?v=42">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
 <script src="assets/vendor/three-r149.min.js?v=1" defer></script>
 <script type="module" src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
-<script src="tadpole-game.js?v=16" defer></script>
+<script src="tadpole-game.js?v=17" defer></script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -141,13 +141,13 @@
       <div class="section-head">
         <p class="label"><a class="crumb" href="open-science.html">Open Science</a> / Tadpole Trek</p>
         <h1 class="page-title">Tadpole Trek</h1>
-        <p>Guide one tadpole from hatchling to froglet through a polluted pond. Swim out of heavy metals, PFAS, and litter toward clean habitat, eat algae, and see how your path shapes the developing brain.</p>
+        <p>Guide one river frog tadpole through five tadpole stages and two frog levels in a polluted pond. Swim out of heavy metals, PFAS, and litter toward clean habitat, eat algae, then hop out as a frog to catch insects and call. See how your path shapes the developing brain.</p>
       </div>
 
       <div class="og tg">
         <div class="og-stage">
           <canvas id="og-canvas" aria-hidden="true"></canvas>
-          <canvas id="og-3d" tabindex="0" hidden aria-label="Tadpole Trek 3D pond. Arrow keys or WASD to move, Space to swim up, Down arrow or S to dive."></canvas>
+          <canvas id="og-3d" tabindex="0" hidden aria-label="Tadpole Trek 3D pond. Arrow keys or WASD to move, Space to swim up (or hop, as a frog), Down arrow or S to dive."></canvas>
           <div class="og-flash" id="og-stage-flash" aria-hidden="true"></div>
           <div class="og-hud" id="og-hud" hidden>
             <div class="og-hud-top">
@@ -184,7 +184,7 @@
           <button type="button" class="og-slot" data-win="dex" aria-label="Pond-dex (X)"><svg viewBox="0 0 32 32" aria-hidden="true" stroke="#0b0a10" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="16" cy="19" rx="10" ry="8" fill="#5fae4e"/><circle cx="10" cy="11" r="4" fill="#7ccf68"/><circle cx="22" cy="11" r="4" fill="#7ccf68"/><circle cx="10" cy="11" r="1.6" fill="#0b0a10" stroke="none"/><circle cx="22" cy="11" r="1.6" fill="#0b0a10" stroke="none"/><path d="M11 21 Q16 25 21 21" fill="none" stroke-width="1.8"/></svg><span>Pond-dex</span><kbd>X</kbd><b class="og-badge-new" hidden>!</b></button>
           <button type="button" class="og-slot" data-win="treasure" aria-label="Treasures (T)"><svg viewBox="0 0 32 32" aria-hidden="true" stroke="#0b0a10" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 14 Q16 6 28 14 L28 26 L4 26 Z" fill="#8a6440"/><path d="M4 14 L28 14 M4 18 L28 18" fill="none"/><rect x="13" y="16" width="6" height="5" rx="1" fill="#ffd23f"/><path d="M9 9 L11 6 L13 9 Z M20 8 L23 5 L25 9 Z" fill="#a47bff" stroke-width="1.5"/></svg><span>Treasures</span><kbd>T</kbd><b class="og-badge-new" hidden>!</b></button>
         </nav>
-        <p class="og-help"><b>Touch:</b> left thumb to swim, right thumb to swipe and look, plus Up and Dive buttons. <b>Keyboard:</b> arrows or WASD to swim · Space to swim up · Down arrow or S to dive. Each stage ends when you finish its three goals (or tap End stage). Watch the three exposure meters: the longer your tadpole stays in a plume, the more it fills. Tap the menu slots, or press J, L, K, V, O, X, or T, to open your Journal, Life story, Anatomy, Growth chart, Wardrobe, Pond-dex, and Treasure chest. Opening a menu pauses the game.</p>
+        <p class="og-help"><b>Touch:</b> left thumb to swim, right thumb to swipe and look, plus Up and Dive buttons (Up becomes Hop in the frog levels). <b>Keyboard:</b> arrows or WASD to swim · Space to swim up, or to hop as a frog · Down arrow or S to dive. Each stage ends when you finish its three goals (or tap End stage). Watch the three exposure meters: the longer your tadpole stays in a plume, the more it fills. Tap the menu slots, or press J, L, K, V, O, X, or T, to open your Journal, Life story, Anatomy, Growth chart, Wardrobe, Pond-dex, and Treasure chest. Opening a menu pauses the game.</p>
 
         <div class="og-modal" id="og-modal" hidden role="dialog" aria-modal="true" aria-labelledby="og-modal-title">
           <div class="og-modal-box">
@@ -245,7 +245,7 @@
           </section>
           <section class="og-window" data-win="dex" hidden>
             <header><h2>Pond-dex</h2><span class="og-count" id="og-dex-count">0 of 7</span></header>
-            <p class="og-panel-sub">Each trek ends with a different kind of froglet, depending on the water you swam through. Finish treks to fill your collection.</p><div class="og-tiles" id="og-dex"></div>
+            <p class="og-panel-sub">Each trek ends with a different kind of adult frog, depending on the water you swam through. Finish treks to fill your collection.</p><div class="og-tiles" id="og-dex"></div>
           </section>
           <section class="og-window" data-win="treasure" hidden>
             <header><h2>Treasure chest</h2><span class="og-count" id="og-treasure-count">0 of 15</span></header>

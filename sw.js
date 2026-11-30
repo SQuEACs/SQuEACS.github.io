@@ -17,7 +17,7 @@
    one that only calls self.registration.unregister(); tablets pick
    it up the next time they open a game online.
    ============================================================ */
-const VERSION = "games-v19";
+const VERSION = "games-v20";
 
 const CORE = [
   "tadpole-game.html",
@@ -28,9 +28,9 @@ const CORE = [
   "tadpole-trek-science.html",
   "otter-evolution-science.html",
   "tadpole-teachers.html",
-  "styles.css?v=41",
+  "styles.css?v=42",
   "script.js?v=10",
-  "tadpole-game.js?v=16",
+  "tadpole-game.js?v=17",
   "otter-game.js?v=44",
   "assets/vendor/three-r149.min.js?v=1",
   "models/tadpole-cns.glb",

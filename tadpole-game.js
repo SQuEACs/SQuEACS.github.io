@@ -32,8 +32,22 @@
     { id: "hind",  name: "Hind-limb tadpole",gosner: "about Gosner 31 to 40", scale: 1.0,  eat: 8, sens: 0.7, preds: ["fish", "heron"],          fact: "windows" },
     { id: "fore",  name: "Forelimb tadpole", gosner: "about Gosner 41 to 45", scale: 1.15, eat: 6, sens: 0.5, preds: ["nymph", "heron", "fish"], fact: "mixture" },
     { id: "meta",  name: "Metamorph",        gosner: "about Gosner 46",       scale: 1.25, eat: 4, sens: 0.3, preds: ["heron", "fish"],          fact: "metamorph" },
+    // Frog levels: the tail is gone, so the frog hops at the surface and eats insects instead of algae.
+    { id: "froglet", name: "Froglet",        gosner: "just after Gosner 46: metamorphosis complete", scale: 1.0, eat: 6, sens: 0.15, preds: ["heron", "snake"], fact: "predator", frog: true, goal3: "pad" },
+    { id: "adult",   name: "Adult frog",     gosner: "adult river frog, months after metamorphosis", scale: 1.35, eat: 8, sens: 0.1, preds: ["heron", "snake", "fish"], fact: "call", frog: true, goal3: "call" },
   ];
-  const NSTAGE = STAGES.length;
+  // Each level has its own time of day: sky top, horizon, sun color and strength, hemisphere light strength.
+  const THEMES = [
+    { top: 0x6fb6e6, hor: 0xd8eef0, sun: 0xfff0d8, si: 0.8,  hi: 0.85 },   // early morning
+    { top: 0x4fa8e0, hor: 0xbfe3ee, sun: 0xfff4e0, si: 0.9,  hi: 0.85 },   // midday
+    { top: 0x3f9ad8, hor: 0xcfe8f0, sun: 0xffffff, si: 1.0,  hi: 0.9 },    // bright afternoon
+    { top: 0x8a9aa8, hor: 0xc8d0d6, sun: 0xe8eef2, si: 0.5,  hi: 0.95 },   // cloudy
+    { top: 0x5b8ccc, hor: 0xf2c58a, sun: 0xffc27a, si: 0.95, hi: 0.75 },   // golden hour
+    { top: 0x4a5a9a, hor: 0xf09a6a, sun: 0xff9a5a, si: 0.85, hi: 0.7 },    // sunset
+    { top: 0x1f2a5a, hor: 0x7a6a9a, sun: 0xb8c4ff, si: 0.55, hi: 0.75, flies: true },   // dusk, with fireflies
+  ];
+  const NSTAGE = STAGES.length, NTAD = STAGES.filter(s => !s.frog).length;
+  const isFrog = si => !!(STAGES[si] && STAGES[si].frog);
   const CL = !!window.TG_CLASSROOM;   // classroom edition: set by tadpole-classroom.html
   const OPT0 = { preds: true, young: false, speak: false, big: false, pat: true, quick: false };
   const eatN = x => CL && G.opts.quick ? Math.max(3, Math.round(x.eat * 0.6)) : x.eat;
@@ -71,6 +85,8 @@
     litter:    { t: "Litter and the food web", k: "Indirect effects; habitat degradation", x: "In this game plastic and paper don't touch the brain. They crowd out the algae tadpoles graze, so your tadpole eats less and grows slower. Real litter can do more, such as breaking into microplastics, and researchers are still working out how much that matters for tadpoles.", h: SC + "#litter", l: "How litter works in the game" },
     mixture:   { t: "Pollutants rarely come alone", k: "Mixture toxicity", x: "Ponds and rivers usually hold several pollutants at once, and combinations can act differently than single chemicals. Some studies find combined effects stronger than either alone and others weaker, depending on the chemicals and the effect measured. The game simply adds exposures together for each region.", h: SC + "#refs", l: "See the sources to verify" },
     metamorph: { t: "Metamorphosis is a hormone story", k: "Thyroid-hormone-driven metamorphosis", x: "A tadpole becomes a froglet when thyroid hormones trigger limb growth, tail loss, and a major rewiring of the brain and gut. That is why scientists pay close attention to chemicals that might disturb the thyroid axis.", h: SC + "#refs", l: "See the sources to verify" },
+    predator:  { t: "From grazer to hunter", k: "Metamorphic diet shift", x: "Tadpoles scrape algae with keratinized mouthparts and digest it in a long, coiled gut. During metamorphosis the gut shortens and the jaws and tongue rebuild, so the froglet becomes a carnivore that catches insects with a sticky tongue. A new predator also means new predators of its own: herons and water snakes hunt frogs at the surface.", h: SC + "#frog", l: "How the frog levels work" },
+    call:      { t: "Why frogs call", k: "Vocal sac and tympanum", x: "Adult male frogs push air from the lungs over the vocal cords (larynx) and into a stretchy vocal sac, which makes the call louder. Other frogs hear it with the tympanum, the round eardrum behind each eye. River frogs call from the water at night in spring and summer. A frog that grew up in polluted water may still call, and scientists ask whether early exposure changes later behavior.", h: SC + "#frog", l: "How the frog levels work" },
     species:   { t: "Why Lithobates heckscheri?", k: "River frog", x: "Lithobates heckscheri, the river frog, lives in swamps and river floodplains of the southeastern United States. Our 3D model comes from a microCT scan of a tadpole stained with buffered Lugol's iodine, which makes soft tissue like the brain show up in CT.", h: "models.html", l: "Open the 3D model" },
   };
 
@@ -79,7 +95,7 @@
     lily:   { name: "Lily-pad hat",  slot: "head", req: "Finish stage 1" },
     shades: { name: "Pond shades",   slot: "eyes", req: "Finish a stage without losing a heart" },
     scarf:  { name: "Algae scarf",   slot: "neck", req: "Eat 40 algae in total" },
-    crown:  { name: "Tiny crown",    slot: "head", req: "Become a froglet" },
+    crown:  { name: "Tiny crown",    slot: "head", req: "Finish the trek as an adult frog" },
     bow:    { name: "Tail bow",      slot: "tail", req: "Find 6 nature finds" },
     flower: { name: "Flower crown",  slot: "head", req: "Collect 3 bubble treasures" },
     badge:  { name: "Clean badge",   slot: "neck", req: "Finish with every brain region at 80 or more" },
@@ -96,6 +112,8 @@
     litter: "Plastic and paper do not change the brain in this game. But trash can cover algae, so the tadpole finds less food. Less food means slower growth.",
     mixture: "Real ponds can have more than one kind of pollution at once. Scientists are asking whether two pollutants together do more than one alone. We do not know yet. That is a question being tested.",
     metamorph: "At the end, a tadpole turns into a froglet. Its body changes a lot. Some parts of the brain change too. Scientists ask how dirty water in earlier stages might show up later.",
+    predator: "A tadpole eats plants with tiny scraping teeth. When it becomes a frog, its belly and mouth change. Now it eats bugs! It catches them with a long, sticky tongue.",
+    call: "Grown-up frogs sing to each other. A frog fills a stretchy pouch under its chin with air. That pouch is called a vocal sac. Other frogs hear the song with a round eardrum behind the eye, called a tympanum.",
     species: "Different kinds of frogs and tadpoles may react in different ways to the same pollution. The game uses one tadpole, so it cannot show every species. Scientists study many kinds to find out."
   };
   const factX = k => CL && G.opts.young && FACTS_Y[k] ? FACTS_Y[k] : FACTS[k].x;
@@ -211,6 +229,8 @@
       const o = osc("sawtooth", 120); o.frequency.exponentialRampToValueAtTime(70, t + 0.4); const f = lp(300); o.connect(f); f.connect(g); env(a, g, vol, 0.03, 0.45); o.start(t); o.stop(t + 0.5);
     } else if (kind === "splash") {
       const n = a.createBufferSource(); n.buffer = noise(a); const f = lp(700); n.connect(f); f.connect(g); env(a, g, vol, 0.02, 0.35); n.start(t); n.stop(t + 0.4);
+    } else if (kind === "croak") {   // frog call: a few low, buzzy pulses
+      for (let i = 0; i < 4; i++) { const st = t + i * 0.16, o = a.createOscillator(), gg = a.createGain(), f = lp(380); o.type = "sawtooth"; o.frequency.setValueAtTime(130, st); o.frequency.exponentialRampToValueAtTime(95, st + 0.12); o.connect(f); f.connect(gg); gg.connect(a.destination); gg.gain.setValueAtTime(0.0001, st); gg.gain.exponentialRampToValueAtTime(vol, st + 0.02); gg.gain.exponentialRampToValueAtTime(0.0001, st + 0.13); o.start(st); o.stop(st + 0.15); }
     } else if (kind === "gem") {     // soft low chime
       [196, 247, 294].forEach((fr, i) => { const o = a.createOscillator(), gg = a.createGain(); o.type = "sine"; o.frequency.value = fr; o.connect(gg); gg.connect(a.destination); const st = t + i * 0.08; gg.gain.setValueAtTime(0.0001, st); gg.gain.exponentialRampToValueAtTime(vol, st + 0.02); gg.gain.exponentialRampToValueAtTime(0.0001, st + 0.3); o.start(st); o.stop(st + 0.35); });
     }
@@ -302,6 +322,10 @@
     brain:   SV('<path d="M16 5 C10 3 5 7 6 13 C3 16 5 23 10 23 C12 27 16 26 16 24 C16 26 20 27 22 23 C27 23 29 16 26 13 C27 7 22 3 16 5Z" fill="#ff9fc8"/><path d="M16 5 V24" fill="none" stroke-width="1.6"/>'),
     eye:     SV('<path d="M3 16 Q16 4 29 16 Q16 28 3 16Z" fill="#fff"/><circle cx="16" cy="16" r="5" fill="#36ff00"/><circle cx="16" cy="16" r="2.2" fill="#0b0a10" stroke="none"/>'),
     nose:    SV('<path d="M16 5 C9 12 8 20 12 25 C14 27 18 27 20 25 C24 20 23 12 16 5Z" fill="#ffb3e6"/><path d="M13 19 Q16 22 19 19" fill="none" stroke-width="1.6"/>'),
+    bug:     SV('<ellipse cx="11" cy="12" rx="7" ry="4" fill="#dff3ff" transform="rotate(-25 11 12)" stroke-width="1.6"/><ellipse cx="21" cy="12" rx="7" ry="4" fill="#dff3ff" transform="rotate(25 21 12)" stroke-width="1.6"/><ellipse cx="16" cy="19" rx="3.6" ry="7" fill="#3a3326"/><circle cx="16" cy="11" r="3" fill="#2a2418"/>'),
+    snake:   SV('<path d="M3 22 Q8 12 13 20 T23 18 Q27 14 29 10" fill="none" stroke="#0b0a10" stroke-width="7"/><path d="M3 22 Q8 12 13 20 T23 18 Q27 14 29 10" fill="none" stroke="#8a7a52" stroke-width="4.2"/><circle cx="28.5" cy="9.5" r="1" fill="#0b0a10" stroke="none"/>'),
+    pad:     SV('<path d="M16 16 L27 11 A12 9 0 1 1 22 8 Z" fill="#4fa84f"/><circle cx="20" cy="13" r="3.4" fill="#ffd1e6" stroke-width="1.6"/>'),
+    call:    SV('<ellipse cx="13" cy="15" rx="9" ry="7" fill="#5c6b48"/><circle cx="10" cy="10" r="2.6" fill="#c9a240" stroke-width="1.4"/><ellipse cx="15" cy="23" rx="6" ry="4.5" fill="#efe6c8"/><path d="M24 10 Q28 15 24 20 M27 7 Q32 15 27 23" fill="none" stroke-width="2"/>'),
     legs:    SV('<ellipse cx="16" cy="14" rx="8" ry="6" fill="#5fae4e"/><path d="M9 17 L4 26 M23 17 L28 26" fill="none" stroke-width="3.4"/>'),
   };
   const KEY = k => `<kbd class="og-key">${k}</kbd>`;
@@ -333,24 +357,45 @@
     if (worn.flower) { [[-4, -15, "#ff8fc8"], [2, -18, "#ffe066"], [8, -15, "#c9a8ff"]].forEach(([fx, fy, col]) => { c.fillStyle = col; c.beginPath(); c.arc(fx, fy, 3.6, 0, 7); c.fill(); c.stroke(); }); }
     c.restore();
   }
-  function drawFrog2D(c, x, y, o = {}) {
-    const k = o.k || 1, worn = o.worn || {}, sm = o.small ? 0.78 : 1;
-    c.save(); c.translate(x, y); c.scale(k * sm, k * sm); c.lineWidth = 2.2; c.strokeStyle = "#0b0a10"; c.lineJoin = "round";
-    c.fillStyle = o.tint || "#5fae4e";
-    c.beginPath(); c.ellipse(-20, 14, 14, 7, 0.2, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.ellipse(20, 14, 14, 7, -0.2, 0, 7); c.fill(); c.stroke();
-    c.beginPath(); c.ellipse(0, 4, 26, 19, 0, 0, 7); c.fill(); c.stroke();
-    c.fillStyle = "rgba(255,255,255,0.22)"; c.beginPath(); c.ellipse(0, 12, 17, 8, 0, 0, 7); c.fill();
-    if (o.spots) { c.fillStyle = "rgba(11,10,16,0.28)"; [[-10, -2], [8, -4], [14, 6], [-4, 6]].forEach(([sx, sy]) => { c.beginPath(); c.arc(sx, sy, 3, 0, 7); c.fill(); }); }
-    [-1, 1].forEach(s => { c.fillStyle = o.tint || "#5fae4e"; c.beginPath(); c.arc(s * 11, -14, 8, 0, 7); c.fill(); c.stroke(); c.fillStyle = "#fff"; c.beginPath(); c.arc(s * 11, -14, 5, 0, 7); c.fill(); c.fillStyle = "#0b0a10"; c.beginPath(); c.arc(s * 11 + 1, -14, 2.6, 0, 7); c.fill(); });
-    c.strokeStyle = "#0b0a10"; c.beginPath(); c.moveTo(-9, 6); c.quadraticCurveTo(0, 12, 9, 6); c.stroke();
-    if (worn.shades) { c.fillStyle = "#0b0a10"; c.fillRect(-22, -20, 44, 8); }
-    if (worn.crown) { c.fillStyle = "#ffd23f"; c.beginPath(); c.moveTo(-10, -22); c.lineTo(-10, -32); c.lineTo(-4, -26); c.lineTo(0, -34); c.lineTo(4, -26); c.lineTo(10, -32); c.lineTo(10, -22); c.closePath(); c.fill(); c.stroke(); }
-    if (worn.lily) { c.fillStyle = "#4fa84f"; c.beginPath(); c.ellipse(0, -24, 14, 4, 0, 0, 7); c.fill(); c.stroke(); }
-    if (worn.flower) { [[-7, -26, "#ff8fc8"], [0, -29, "#ffe066"], [7, -26, "#c9a8ff"]].forEach(([fx, fy, col]) => { c.fillStyle = col; c.beginPath(); c.arc(fx, fy, 4, 0, 7); c.fill(); c.stroke(); }); }
-    if (worn.scarf) { c.fillStyle = "#7bd96b"; c.beginPath(); c.ellipse(0, 4, 22, 5, 0, 0, 7); c.fill(); c.stroke(); }
-    if (worn.badge) { c.fillStyle = "#ffd23f"; c.beginPath(); c.arc(0, 14, 4.5, 0, 7); c.fill(); c.stroke(); }
+  // Side view of a river frog (facing right): mottled back, pale-spotted lip, gold iris, tympanum, folded hind leg.
+  function drawFrogSide(c, x, y, o = {}) {
+    const k = (o.k || 1) * (o.small ? 0.8 : 1), base = o.tint || "#4a5636", ink = "#0b0a10", worn = o.worn || {};
+    const dark = shade(base, -0.45), pale = "#d8d2b4";
+    c.save(); c.translate(x, y); c.scale(k, k); c.lineJoin = "round"; c.lineCap = "round"; c.lineWidth = 2; c.strokeStyle = ink;
+    // far hind leg
+    c.fillStyle = dark; c.beginPath(); c.ellipse(-20, 8, 15, 7, -0.35, 0, 7); c.fill(); c.stroke();
+    // body and head
+    const body = () => { c.beginPath(); c.moveTo(44, 2); c.quadraticCurveTo(42, -10, 30, -14); c.quadraticCurveTo(18, -20, 4, -18); c.quadraticCurveTo(-22, -16, -34, -2); c.quadraticCurveTo(-34, 12, -16, 16); c.quadraticCurveTo(14, 20, 34, 10); c.quadraticCurveTo(44, 8, 44, 2); c.closePath(); };
+    c.fillStyle = base; body(); c.fill();
+    c.save(); body(); c.clip();
+    c.fillStyle = pale; c.beginPath(); c.ellipse(4, 16, 34, 9, 0, 0, 7); c.fill();
+    c.fillStyle = dark; [[-20, -8, 7, 4], [-6, -12, 6, 3.5], [8, -12, 5, 3], [-26, 4, 5, 3], [-10, 2, 6, 3], [18, -6, 3, 2]].forEach(([a, b, rx, ry]) => { c.globalAlpha = 0.7; c.beginPath(); c.ellipse(a, b, rx, ry, 0.3, 0, 7); c.fill(); });
+    if (o.spots) { c.fillStyle = ink; c.globalAlpha = 0.45; [[-14, -4], [0, -6], [-28, -2]].forEach(([a, b]) => { c.beginPath(); c.arc(a, b, 2.4, 0, 7); c.fill(); }); }
+    c.globalAlpha = 1; c.restore();
+    body(); c.stroke();
+    // lip line with pale spots
+    c.strokeStyle = pale; c.lineWidth = 2.4; c.beginPath(); c.moveTo(43, 4); c.quadraticCurveTo(32, 8, 20, 6); c.stroke();
+    c.fillStyle = "#f2ecd6"; [[38, 6], [31, 7.5], [24, 7]].forEach(([a, b]) => { c.beginPath(); c.arc(a, b, 1.6, 0, 7); c.fill(); });
+    c.strokeStyle = ink; c.lineWidth = 2;
+    // tympanum and eye
+    c.fillStyle = shade(base, -0.25); c.beginPath(); c.arc(16, -6, 5.5, 0, 7); c.fill(); c.stroke();
+    c.fillStyle = base; c.beginPath(); c.arc(27, -14, 7, Math.PI, 0); c.fill(); c.stroke();
+    c.fillStyle = "#c9a240"; c.beginPath(); c.arc(27, -14, 5, 0, 7); c.fill(); c.stroke();
+    c.fillStyle = ink; c.beginPath(); c.ellipse(27.5, -14, 3.4, 1.5, 0, 0, 7); c.fill();
+    c.fillStyle = "#fff"; c.beginPath(); c.arc(25.5, -16, 1, 0, 7); c.fill();
+    // near hind leg: thigh, shank, long webbed foot
+    c.fillStyle = base; c.beginPath(); c.ellipse(-16, 6, 17, 8, -0.5, 0, 7); c.fill(); c.stroke();
+    c.beginPath(); c.ellipse(-12, 16, 15, 5, 0.25, 0, 7); c.fill(); c.stroke();
+    c.fillStyle = dark; c.beginPath(); c.moveTo(-26, 20); c.lineTo(6, 20); c.lineTo(12, 24); c.lineTo(4, 25); c.lineTo(-2, 23); c.lineTo(-24, 24); c.closePath(); c.fill(); c.stroke();
+    // foreleg
+    c.fillStyle = base; c.beginPath(); c.moveTo(20, 10); c.quadraticCurveTo(26, 16, 24, 24); c.lineTo(30, 25); c.lineTo(20, 26); c.quadraticCurveTo(16, 18, 14, 12); c.closePath(); c.fill(); c.stroke();
+    if (worn.crown) { c.fillStyle = "#ffd23f"; c.beginPath(); c.moveTo(18, -23); c.lineTo(18, -33); c.lineTo(23, -28); c.lineTo(27, -36); c.lineTo(31, -28); c.lineTo(36, -33); c.lineTo(36, -23); c.closePath(); c.fill(); c.stroke(); }
+    if (worn.lily) { c.fillStyle = "#4fa84f"; c.beginPath(); c.ellipse(22, -21, 13, 3.5, 0, 0, 7); c.fill(); c.stroke(); }
+    if (worn.flower) [[18, -21, "#ff8fc8"], [25, -24, "#ffe066"], [32, -21, "#c9a8ff"]].forEach(([fx, fy, col]) => { c.fillStyle = col; c.beginPath(); c.arc(fx, fy, 3.4, 0, 7); c.fill(); c.stroke(); });
+    if (worn.shades) { c.fillStyle = ink; c.fillRect(20, -17, 14, 6); }
     c.restore();
   }
+  function shade(hex, f) { const n = parseInt(hex.slice(1), 16), ch = s => clamp(Math.round(f < 0 ? s * (1 + f) : s + (255 - s) * f), 0, 255); return "#" + [ch(n >> 16), ch((n >> 8) & 255), ch(n & 255)].map(v => v.toString(16).padStart(2, "0")).join(""); }
 
   // Top view of the tadpole brain. scores = {olf, tel, tect, cereb, med} out of 100; ghost draws the clean-water outline.
   function sizeCanvas(cv) { const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(r.width * d) || cv.width; cv.height = Math.round(r.height * d) || cv.height; const c = cv.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); return { c, w: cv.width, h: cv.height, d }; }
@@ -431,7 +476,7 @@
   function renderDex() {
     const box = $("og-dex");
     box.innerHTML = DEX.map(d => tile(d.id, d.name, G.dex[d.id] ? d.sub : "Finish a trek to find out.", G.dex[d.id])).join("");
-    DEX.forEach(d => { const cv = box.querySelector(`canvas[data-id="${d.id}"]`), c = cv.getContext("2d"); c.clearRect(0, 0, 156, 104); drawFrog2D(c, 78, 62, { k: 1.05, tint: d.tint, spots: d.id === "grit" || d.id === "double", small: d.id === "slow" || d.id === "lean" });
+    DEX.forEach(d => { const cv = box.querySelector(`canvas[data-id="${d.id}"]`), c = cv.getContext("2d"); c.clearRect(0, 0, 156, 104); drawFrogSide(c, 78, 52, { k: 1.25, tint: shade(d.tint, -0.3), spots: d.id === "grit" || d.id === "double", small: d.id === "slow" || d.id === "lean" });
       if (!G.dex[d.id]) { c.globalCompositeOperation = "source-atop"; c.fillStyle = "rgba(11,10,16,0.92)"; c.fillRect(0, 0, 156, 104); c.globalCompositeOperation = "source-over"; } });
     $("og-dex-count").textContent = `${DEX.filter(d => G.dex[d.id]).length} of ${DEX.length}`;
   }
@@ -496,14 +541,31 @@
   const strength = (z, x, zz) => Math.pow(clamp(1 - Math.hypot(x - z.x, zz - z.z) / z.r, 0, 1), 0.7);
 
   /* ----- Meshes ----- */
+  // Mottled skin: a base color with darker blotches and pale flecks, drawn once per color set.
+  const skinCache = {};
+  function skinTex(base, dark, fleck) {
+    const key = base + dark + fleck; if (skinCache[key]) return skinCache[key];
+    const c = document.createElement("canvas"); c.width = 256; c.height = 128; const x = c.getContext("2d");
+    x.fillStyle = base; x.fillRect(0, 0, 256, 128);
+    for (let i = 0; i < 70; i++) { x.fillStyle = dark; x.globalAlpha = rand(0.25, 0.6); x.beginPath(); x.ellipse(rand(0, 256), rand(0, 128), rand(3, 11), rand(2, 7), rand(0, 3), 0, 7); x.fill(); }
+    for (let i = 0; i < 160; i++) { x.fillStyle = fleck; x.globalAlpha = rand(0.3, 0.8); x.beginPath(); x.arc(rand(0, 256), rand(0, 128), rand(0.6, 1.8), 0, 7); x.fill(); }
+    x.globalAlpha = 1; const t = new T3.CanvasTexture(c); t.wrapS = t.wrapT = T3.RepeatWrapping; return (skinCache[key] = t);
+  }
+  // Tail fin: a muscular center with a thin, see-through fin above and below, tapering to a point.
+  function finGeo(L, H) {
+    const sh = new T3.Shape(); sh.moveTo(0, -H * 0.55); sh.bezierCurveTo(-L * 0.35, -H * 0.75, -L * 0.8, -H * 0.4, -L, 0); sh.bezierCurveTo(-L * 0.8, H * 0.45, -L * 0.35, H * 0.85, 0, H * 0.6); sh.lineTo(0, -H * 0.55);
+    const geo = new T3.ShapeGeometry(sh, 16); geo.rotateY(-Math.PI / 2); return geo;
+  }
   function buildTad(si, worn = {}) {
     const g = new T3.Group(), sc = STAGES[si].scale * 1.5;
-    const body = new T3.Mesh(new T3.SphereGeometry(0.5, 18, 14), M(0x5b6b3a)); body.scale.set(1, 0.8, 1.35); g.add(body);
-    const belly = new T3.Mesh(new T3.SphereGeometry(0.46, 14, 10), M(0xb9c78a)); belly.scale.set(0.9, 0.55, 1.2); belly.position.set(0, -0.14, 0.04); g.add(belly);
-    [-1, 1].forEach(s => { const e = new T3.Mesh(new T3.SphereGeometry(0.13, 10, 8), M(0xffffff)); e.position.set(s * 0.27, 0.3, 0.5); g.add(e); const p = new T3.Mesh(new T3.SphereGeometry(0.075, 8, 6), M(0x0b0a10)); p.position.set(s * 0.3, 0.31, 0.6); g.add(p); });
-    const tail = new T3.Group(); tail.position.set(0, 0, -0.6); g.add(tail);
+    const body = new T3.Mesh(new T3.SphereGeometry(0.5, 24, 18), M(0xffffff, { map: skinTex("#4f5c34", "#2a3018", "#c9b46a"), roughness: 0.55 })); body.scale.set(1, 0.8, 1.35); g.add(body);
+    const belly = new T3.Mesh(new T3.SphereGeometry(0.46, 16, 12), M(0xc9c9a0, { roughness: 0.5 })); belly.scale.set(0.9, 0.55, 1.2); belly.position.set(0, -0.14, 0.04); g.add(belly);
+    // eyes sit high on the sides of the head, with a gold iris around a dark pupil
+    [-1, 1].forEach(s => { const e = new T3.Mesh(new T3.SphereGeometry(0.12, 12, 10), M(0xc9a240, { roughness: 0.3 })); e.position.set(s * 0.27, 0.27, 0.5); g.add(e); const p = new T3.Mesh(new T3.SphereGeometry(0.075, 10, 8), M(0x0b0a10, { roughness: 0.15 })); p.position.set(s * 0.31, 0.28, 0.58); g.add(p); });
+    const tail = new T3.Group(); tail.position.set(0, 0, -0.55); g.add(tail);
     const tl = si === 4 ? 0.55 : 1;
-    const tm = new T3.Mesh(new T3.SphereGeometry(0.5, 14, 8), M(0x8aa860)); tm.scale.set(0.1, 0.4, 1.5 * tl); tm.position.z = -0.75 * tl; tail.add(tm);
+    const tm = new T3.Mesh(new T3.SphereGeometry(0.5, 14, 8), M(0xffffff, { map: skinTex("#5d6b3c", "#2f3a1c", "#d6c27a") })); tm.scale.set(0.16, 0.3, 1.4 * tl); tm.position.z = -0.6 * tl; tail.add(tm);
+    const fin = new T3.Mesh(finGeo(1.8 * tl, 0.75), new T3.MeshStandardMaterial({ color: 0x8a9a62, transparent: true, opacity: 0.5, roughness: 0.4, side: T3.DoubleSide, depthWrite: false })); fin.position.z = 0.05; tail.add(fin);
     if (si >= 2) [-1, 1].forEach(s => { const l = new T3.Mesh(new T3.SphereGeometry(0.2, 8, 6), M(0x6f9448)); l.scale.set(0.5, 0.4, 1.1); l.position.set(s * 0.42, -0.12, -0.55); l.rotation.y = s * 0.5; g.add(l); });
     if (si >= 3) [-1, 1].forEach(s => { const l = new T3.Mesh(new T3.SphereGeometry(0.15, 8, 6), M(0x6f9448)); l.scale.set(0.45, 0.4, 0.9); l.position.set(s * 0.46, -0.1, 0.3); l.rotation.y = -s * 0.4; g.add(l); });
     if (worn.lily) { const d = new T3.Mesh(new T3.CylinderGeometry(0.3, 0.3, 0.05, 14), M(0x4fa84f)); d.position.set(0, 0.46, 0.1); g.add(d); }
@@ -515,6 +577,62 @@
     if (worn.bow) [-1, 1].forEach(s => { const b = new T3.Mesh(new T3.ConeGeometry(0.1, 0.25, 4), M(0xff5fa2)); b.rotation.z = s * Math.PI / 2; b.position.set(s * 0.14, 0.05, -0.6); tail.add(b); });
     g.scale.setScalar(sc); g.userData = { tail, scale: sc };
     return g;
+  }
+  // A river frog (Lithobates heckscheri), built from simple shapes: dark mottled back, pale-spotted lips,
+  // bulging eyes with a gold iris, a tympanum behind each eye, short forelimbs, long webbed hind limbs.
+  function buildFrog(si, worn = {}) {
+    const g = new T3.Group(), sc = STAGES[si].scale * 1.5;
+    const skin = M(0xffffff, { map: skinTex("#3e4a2c", "#1b2113", "#a7a978"), roughness: 0.5 }), pale = M(0xc4bfa4, { roughness: 0.55 }), web = M(0x2f3822, { roughness: 0.6 });
+    const add = (geo, mat, p, s3, r) => { const m = new T3.Mesh(geo, mat); m.position.set(...p); if (s3) m.scale.set(...s3); if (r) m.rotation.set(...r); g.add(m); return m; };
+    const SPH = new T3.SphereGeometry(1, 22, 16);
+    add(SPH, skin, [0, 0.04, -0.08], [0.6, 0.38, 0.92], [-0.08, 0, 0]);                 // body
+    add(SPH, M(0x7d7f6c, { roughness: 0.6 }), [0, -0.12, -0.05], [0.5, 0.22, 0.8]);      // belly (river frogs have a dark, mottled belly)
+    add(SPH, skin, [0, 0.07, 0.62], [0.48, 0.28, 0.5]);                                  // head
+    add(SPH, pale, [0, -0.05, 0.66], [0.42, 0.15, 0.46]);                                // lower jaw
+    for (let i = 0; i < 6; i++) { const s = i % 2 ? 1 : -1, z = 0.5 + Math.floor(i / 2) * 0.13; add(SPH, M(0xe8e2c8), [s * (0.42 - (z - 0.5) * 0.55), 0.0, z], [0.04, 0.035, 0.04]); }   // pale lip spots
+    [-1, 1].forEach(s => {
+      add(SPH, skin, [s * 0.24, 0.27, 0.68], [0.15, 0.13, 0.15]);                        // eye bulge
+      add(SPH, M(0xc9a240, { roughness: 0.25 }), [s * 0.27, 0.3, 0.74], [0.11, 0.1, 0.1]); // gold iris
+      add(SPH, M(0x0b0a10, { roughness: 0.1 }), [s * 0.31, 0.31, 0.78], [0.045, 0.03, 0.06]); // horizontal pupil
+      add(new T3.CylinderGeometry(0.11, 0.11, 0.02, 16), M(0x5c5236, { roughness: 0.35 }), [s * 0.4, 0.13, 0.46], null, [0, 0, Math.PI / 2]);   // tympanum
+      add(SPH, skin, [s * 0.4, -0.2, 0.42], [0.08, 0.16, 0.08], [0.3, 0, s * 0.3]);      // forelimb
+      add(SPH, web, [s * 0.46, -0.32, 0.5], [0.09, 0.03, 0.1]);                          // hand
+    });
+    const legs = [-1, 1].map(s => {
+      const h = new T3.Group(); h.position.set(s * 0.38, -0.04, -0.72); g.add(h);
+      const part = (geo, mat, p, s3, r) => { const m = new T3.Mesh(geo, mat); m.position.set(...p); m.scale.set(...s3); m.rotation.set(...r); h.add(m); };
+      part(SPH, skin, [s * 0.18, 0, 0.22], [0.17, 0.15, 0.42], [0, s * 0.55, 0]);       // thigh
+      part(SPH, skin, [s * 0.38, -0.03, -0.05], [0.11, 0.1, 0.4], [0, -s * 0.35, 0]);   // shank
+      part(SPH, web, [s * 0.36, -0.07, -0.52], [0.2, 0.035, 0.36], [0, -s * 0.15, 0]);  // webbed foot
+      return h;
+    });
+    const sac = add(SPH, M(0xe6dfc4, { roughness: 0.3, transparent: true, opacity: 0.92 }), [0, -0.15, 0.74], [0.001, 0.001, 0.001]);   // vocal sac, hidden until it calls
+    if (worn.lily) add(new T3.CylinderGeometry(0.3, 0.3, 0.05, 14), M(0x4fa84f), [0, 0.4, 0.5]);
+    if (worn.crown) { add(new T3.CylinderGeometry(0.2, 0.18, 0.16, 8, 1, true), M(0xffd23f, { side: T3.DoubleSide }), [0, 0.44, 0.52]); for (let i = 0; i < 5; i++) { const a = i * 1.2566; add(new T3.ConeGeometry(0.05, 0.12, 4), M(0xffd23f), [Math.cos(a) * 0.19, 0.58, 0.52 + Math.sin(a) * 0.19]); } }
+    if (worn.flower) [[-0.15, 0, 0xff8fc8], [0, 0.1, 0xffe066], [0.15, 0, 0xc9a8ff]].forEach(([x, z, col]) => add(new T3.SphereGeometry(0.09, 8, 6), M(col), [x, 0.38, 0.5 + z]));
+    if (worn.shades) add(new T3.BoxGeometry(0.66, 0.09, 0.12), M(0x0b0a10), [0, 0.3, 0.8]);
+    if (worn.badge) add(new T3.SphereGeometry(0.08, 8, 6), M(0xffd23f), [0, -0.12, 0.3 + 0.55]);
+    const tail = new T3.Group(); g.add(tail);   // no tail, but the swim code wiggles this
+    g.scale.setScalar(sc); g.userData = { tail, scale: sc, legs, sac, frog: true };
+    return g;
+  }
+  // Flying insects for the frog levels: a dark body with two see-through wings that flap.
+  function bugMesh() {
+    const g = new T3.Group(), body = M(0x2e2a22, { roughness: 0.4, emissive: 0x2a2a10, emissiveIntensity: 0.5 });
+    const b = new T3.Mesh(new T3.SphereGeometry(0.12, 10, 8), body); b.scale.set(0.8, 0.8, 1.9); g.add(b);
+    const h = new T3.Mesh(new T3.SphereGeometry(0.08, 8, 6), body); h.position.z = 0.24; g.add(h);
+    const wm = new T3.MeshBasicMaterial({ color: 0xeaf6ff, transparent: true, opacity: 0.6, side: T3.DoubleSide, depthWrite: false });
+    const wings = [-1, 1].map(s => { const w = new T3.Mesh(new T3.PlaneGeometry(0.42, 0.16), wm); w.geometry.translate(s * 0.21, 0, 0); w.rotation.x = -Math.PI / 2; w.position.set(0, 0.08, 0.05); g.add(w); return w; });
+    const halo = new T3.Mesh(new T3.SphereGeometry(0.45, 10, 8), MB(0xfff6c0, 0.14)); g.add(halo);
+    g.scale.setScalar(1.6); g.userData.wings = wings; return g;
+  }
+  // Banded water snake (Nerodia fasciata): a chain of banded segments that swims at the surface.
+  function snakeMesh() {
+    const g = new T3.Group(), segs = [], N = 16;
+    for (let i = 0; i < N; i++) { const r = 0.2 * (1 - i / N * 0.75), m = new T3.Mesh(new T3.SphereGeometry(r, 10, 8), M(i % 3 === 0 ? 0x2e2216 : i % 3 === 1 ? 0x7a5a36 : 0x8f6b3f, { roughness: 0.45 })); m.scale.z = 1.6; m.position.z = -i * 0.34; g.add(m); segs.push(m); }
+    const head = new T3.Mesh(new T3.SphereGeometry(0.24, 12, 10), M(0x5a4228, { roughness: 0.4 })); head.scale.set(1, 0.6, 1.4); head.position.z = 0.32; g.add(head);
+    [-1, 1].forEach(s => { const e = new T3.Mesh(new T3.SphereGeometry(0.05, 8, 6), M(0x0b0a10)); e.position.set(s * 0.15, 0.08, 0.46); g.add(e); });
+    g.scale.setScalar(1.5); g.userData.segs = segs; return g;
   }
   function algaeMesh() {
     const g = new T3.Group(), mat = M(0x9be564, { emissive: 0x2f7a2f, emissiveIntensity: 0.9 });
@@ -610,10 +728,23 @@
   }
 
   const AIR = 0xbfe3ee, DEEP = 0x16525c;
-  function buildWorld(zones) {
-    const scene = new T3.Scene(); scene.background = new T3.Color(AIR); scene.fog = new T3.Fog(AIR, 45, 160);
+  // Sunlight dancing on the pond floor: a tileable pattern of bright ripple lines.
+  let causTex = null;
+  function caustics() {
+    if (causTex) return causTex;
+    const N = 128, c = document.createElement("canvas"); c.width = c.height = N; const x = c.getContext("2d"), img = x.createImageData(N, N), w = 2 * Math.PI / N;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const a = Math.sin(i * w * 3 + Math.sin(j * w * 2) * 2.2), b = Math.sin(j * w * 3 + Math.sin(i * w * 4) * 1.8), cc = Math.sin((i + j) * w * 2 + Math.sin((i - j) * w * 3) * 1.5);
+      const v = Math.pow(1 - Math.min(1, Math.abs(a + b + cc) / 1.4), 3), k = (j * N + i) * 4;
+      img.data[k] = img.data[k + 1] = img.data[k + 2] = Math.round(255 * v); img.data[k + 3] = 255;
+    }
+    x.putImageData(img, 0, 0); causTex = new T3.CanvasTexture(c); causTex.wrapS = causTex.wrapT = T3.RepeatWrapping; causTex.repeat.set(26, 26); return causTex;
+  }
+  function buildWorld(zones, si = 0) {
+    const th = THEMES[si] || THEMES[1], AIRC = th.hor, frog = isFrog(si);
+    const scene = new T3.Scene(); scene.background = new T3.Color(AIRC); scene.fog = new T3.Fog(AIRC, 45, 160);
     // Sky
-    const skyG = new T3.SphereGeometry(260, 32, 16), sp = skyG.attributes.position, sc = [], top = new T3.Color(0x4fa8e0), hor = new T3.Color(AIR), sk = new T3.Color();
+    const skyG = new T3.SphereGeometry(260, 32, 16), sp = skyG.attributes.position, sc = [], top = new T3.Color(th.top), hor = new T3.Color(AIRC), sk = new T3.Color();
     for (let i = 0; i < sp.count; i++) { sk.copy(hor).lerp(top, smooth(0, 160, sp.getY(i))); sc.push(sk.r, sk.g, sk.b); }
     skyG.setAttribute("color", new T3.Float32BufferAttribute(sc, 3));
     const sky = new T3.Mesh(skyG, new T3.MeshBasicMaterial({ vertexColors: true, side: T3.BackSide, fog: false, depthWrite: false })); scene.add(sky);
@@ -627,8 +758,8 @@
       im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.frustumCulled = false; parent.add(im); return im;
     }
     const GREENS = [0x2f7a4a, 0x3f8a45, 0x4f9a4f, 0x5aa84f, 0x6fc36a, 0x7a9a3c];
-    scene.add(new T3.HemisphereLight(0xffffff, 0x6b7a58, 0.85));
-    const sun = new T3.DirectionalLight(0xfff4e0, 0.9); sun.position.set(30, 60, 20); scene.add(sun);
+    scene.add(new T3.HemisphereLight(0xffffff, 0x6b7a58, th.hi));
+    const sun = new T3.DirectionalLight(th.sun, th.si); sun.position.set(30, 60, 20); scene.add(sun);
     // Terrain: pond floor stained by metals and PFAS, grassy banks
     const geo = new T3.PlaneGeometry(220, 220, 140, 140); geo.rotateX(-Math.PI / 2);
     const pos = geo.attributes.position, cols = [], mud = new T3.Color(0x6b5a40), sand = new T3.Color(0xcdb98a), grassA = new T3.Color(0x4a8a46), grassB = new T3.Color(0x3a7a3e), tmp = new T3.Color(), stain = new T3.Color(), wet = new T3.Color(0x4a3d2a);
@@ -643,6 +774,12 @@
     }
     geo.setAttribute("color", new T3.Float32BufferAttribute(cols, 3)); geo.computeVertexNormals();
     scene.add(new T3.Mesh(geo, new T3.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 })));
+    // Caustics: the same ground shape drawn again with a moving light pattern, faded out on dry land
+    const cgeo = geo.clone(), cp = cgeo.attributes.position, ccol = [];
+    for (let i = 0; i < cp.count; i++) { const d = pd(cp.getX(i), cp.getZ(i)), v = d < 0 ? 0.16 * smooth(0, 1.5, -d) * (1 - 0.5 * smooth(4, 14, -d)) : 0; ccol.push(v, v, v); }
+    cgeo.setAttribute("color", new T3.Float32BufferAttribute(ccol, 3));
+    const caus = new T3.Mesh(cgeo, new T3.MeshBasicMaterial({ map: caustics(), vertexColors: true, transparent: true, blending: T3.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4, color: new T3.Color(th.sun).multiplyScalar(0.5 + 0.5 * th.si) }));
+    scene.add(caus);
     // Water surface
     const wgeo = new T3.PlaneGeometry(220, 220, 60, 60); wgeo.rotateX(-Math.PI / 2);
     const water = new T3.Mesh(wgeo, new T3.MeshPhongMaterial({ color: 0x4aa8b8, transparent: true, opacity: 0.62, shininess: 100, specular: 0xbfeaff, side: T3.DoubleSide })); water.position.y = -0.05; scene.add(water);
@@ -668,15 +805,15 @@
     // Lily pads
     const padGeo = new T3.CircleGeometry(1, 18, 0.35, 5.6); padGeo.rotateX(-Math.PI / 2);
     const padMat = new T3.MeshStandardMaterial({ roughness: 0.6, side: T3.DoubleSide }), pads = [], flowers = [];
-    for (let i = 0; i < 30; i++) { const [x, z] = randWater(3), sx = rand(0.6, 1.2); pads.push({ x, y: 0.03 + (i % 5) * 0.004, z, ry: rand(0, 6.28), sx, sy: 1, sz: sx, c: pick([0x3f9a45, 0x4fa84f, 0x5aa84f, 0x2f8a4a]) }); if (i % 5 === 0) flowers.push({ x: x + 0.1, y: 0.12, z, sx: rand(0.28, 0.38), sy: 0.22, sz: rand(0.28, 0.38), c: pick([0xfff1f6, 0xffb3d1, 0xffffff]) }); }
+    for (let i = 0; i < 30; i++) { const [x, z] = randWater(3), sx = frog ? rand(1.3, 2.0) : rand(0.6, 1.2); pads.push({ x, y: 0.03 + (i % 5) * 0.004, z, ry: rand(0, 6.28), sx, sy: 1, sz: sx, c: pick([0x3f9a45, 0x4fa84f, 0x5aa84f, 0x2f8a4a]) }); if (i % 5 === 0) flowers.push({ x: x + 0.1, y: 0.12, z, sx: rand(0.28, 0.38), sy: 0.22, sz: rand(0.28, 0.38), c: pick([0xfff1f6, 0xffb3d1, 0xffffff]) }); }
     inst(padGeo, padMat, pads, plants); inst(new T3.IcosahedronGeometry(1, 0), M(0xffffff, { flatShading: true }), flowers, plants);
     // Clean habitat: dense plants, clear water, a beacon
     const ch = new T3.Group(); scene.add(ch);
     const cd = new T3.Mesh(new T3.CircleGeometry(CLEAN.r, 28), MB(0xbfffe8, 0.28)); cd.rotation.x = -Math.PI / 2; cd.position.set(CLEAN.x, 0.05, CLEAN.z); ch.add(cd);
     { const bl = [], pl = [], fl = [];
       for (let i = 0; i < 170; i++) { const a = rand(0, 6.28), d = Math.sqrt(Math.random()) * (CLEAN.r - 1), x = CLEAN.x + Math.cos(a) * d, z = CLEAN.z + Math.sin(a) * d, gy = groundY(x, z); bl.push({ x, y: gy, z, ry: rand(0, 6.28), rx: rand(-0.2, 0.2), sx: rand(0.9, 1.6), sy: rand(1.6, 3.8), sz: 1, c: pick([0x4fb85a, 0x7fd37a, 0x6fc36a, 0x8fe08a, 0x3f9a55]) }); }
-      for (let i = 0; i < 9; i++) { const a = rand(0, 6.28), d = rand(2, CLEAN.r - 2), x = CLEAN.x + Math.cos(a) * d, z = CLEAN.z + Math.sin(a) * d, sx = rand(0.8, 1.3); pl.push({ x, y: 0.04, z, ry: rand(0, 6.28), sx, sy: 1, sz: sx, c: 0x5fc45f }); if (i % 2) fl.push({ x: x + 0.1, y: 0.13, z, sx: 0.34, sy: 0.24, sz: 0.34, c: 0xffd1e6 }); }
-      inst(bladeGeo, bladeMat, bl, ch); inst(padGeo, padMat, pl, ch); inst(new T3.IcosahedronGeometry(1, 0), M(0xffffff, { flatShading: true }), fl, ch); }
+      for (let i = 0; i < 9; i++) { const a = rand(0, 6.28), d = rand(2, CLEAN.r - 2), x = CLEAN.x + Math.cos(a) * d, z = CLEAN.z + Math.sin(a) * d, sx = frog ? rand(1.3, 1.9) : rand(0.8, 1.3); pl.push({ x, y: 0.04, z, ry: rand(0, 6.28), sx, sy: 1, sz: sx, c: 0x5fc45f }); if (i % 2) fl.push({ x: x + 0.1, y: 0.13, z, sx: 0.34, sy: 0.24, sz: 0.34, c: 0xffd1e6 }); }
+      inst(bladeGeo, bladeMat, bl, ch); inst(padGeo, padMat, pl, ch); inst(new T3.IcosahedronGeometry(1, 0), M(0xffffff, { flatShading: true }), fl, ch); pads.push(...pl); }
     const beacon = new T3.Mesh(new T3.CylinderGeometry(0.5, 0.5, 34, 8, 1, true), MB(0xffe066, 0.35)); beacon.position.set(CLEAN.x, 17, CLEAN.z); ch.add(beacon);
     cover.push([CLEAN.x, CLEAN.z]);
     // Outfall pipe on the west bank
@@ -701,9 +838,14 @@
     const motes = new T3.Points(moteG, new T3.PointsMaterial({ color: 0xe8f7ee, size: 0.1, transparent: true, opacity: 0.55, depthWrite: false })); motes.frustumCulled = false; scene.add(motes);
     const shaftM = new T3.MeshBasicMaterial({ color: 0xcff6ff, transparent: true, opacity: 0.07, depthWrite: false, blending: T3.AdditiveBlending, side: T3.DoubleSide });
     for (let i = 0; i < 9; i++) { const [x, z] = randWater(6), sh = new T3.Mesh(new T3.CylinderGeometry(1.2, 3.4, 9, 10, 1, true), shaftM); sh.position.set(x, -4.4, z); sh.rotation.set(0.18, 0, -0.22); detail.add(sh); }
+    // Fireflies over the water at dusk
+    let flies = null;
+    if (th.flies) { const n = 140, fp = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const a = rand(0, 6.28), k = rand(0.4, 1.15); fp[i * 3] = Math.cos(a) * POND.rx * k; fp[i * 3 + 1] = rand(0.6, 4.5); fp[i * 3 + 2] = Math.sin(a) * POND.rz * k; }
+      const fg = new T3.BufferGeometry(); fg.setAttribute("position", new T3.BufferAttribute(fp, 3)); const dot = document.createElement("canvas"); dot.width = dot.height = 32; { const x = dot.getContext("2d"), gr = x.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.35, "rgba(255,255,255,0.6)"); gr.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = gr; x.fillRect(0, 0, 32, 32); }
+      flies = new T3.Points(fg, new T3.PointsMaterial({ map: new T3.CanvasTexture(dot), color: 0xe8ff6a, size: 0.6, transparent: true, opacity: 0.9, depthWrite: false, blending: T3.AdditiveBlending, fog: false })); flies.frustumCulled = false; scene.add(flies); }
     // Pollutant plumes
     const zm = zones.map(z => zoneMesh(z, scene));
-    return { scene, water, cover, sky, sun, zm, wbase: wgeo.attributes.position.array.slice(), beacon, motes };
+    return { scene, water, cover, sky, sun, zm, wbase: wgeo.attributes.position.array.slice(), beacon, motes, caus, flies, air: AIRC, pads: pads.map(p => ({ x: p.x, z: p.z, r: p.sx })) };
   }
 
   /* ============================================================
@@ -736,43 +878,58 @@
     const m = ringMesh(), y = Math.max(groundY(x, z) + 1.2, -2.2); m.position.set(x, y, z); S.scene.add(m);
     S.rings.push({ n, m, x, y, z, found: false });
   }
-  function makeGoals(st) { return [{ kind: "eat", n: eatN(st), have: 0 }, { kind: "ring", n: 1, have: 0 }, { kind: "reach", n: 1, have: 0 }]; }
+  function spawnBug(overToxic) {
+    let x, z;
+    for (let i = 0; i < 200; i++) {
+      if (overToxic) { const zn = pick(S.zones.filter(q => q.kind === "metal" || q.kind === "pfas")); if (!zn) return; const a = rand(0, 6.28), d = rand(0, zn.r * 0.7); x = zn.x + Math.cos(a) * d; z = zn.z + Math.sin(a) * d; }
+      else [x, z] = randWater(3);
+      if (pd(x, z) < -2.5) break;
+    }
+    const y = rand(0.5, 2.1), m = bugMesh(); m.position.set(x, y, z); S.scene.add(m);
+    S.items.push({ m, x, y, z, hx: x, hz: z, alive: true, respawn: 0, ph: rand(0, 6), bug: true });
+  }
+  const padAt = (x, z) => S.world.pads.find(p => Math.hypot(p.x - x, p.z - z) < p.r * 0.9 + 0.3);
+  function makeGoals(st) { return st.frog ? [{ kind: "bug", n: eatN(st), have: 0 }, { kind: "ring", n: 1, have: 0 }, { kind: st.goal3, n: 1, have: 0 }] : [{ kind: "eat", n: eatN(st), have: 0 }, { kind: "ring", n: 1, have: 0 }, { kind: "reach", n: 1, have: 0 }]; }
 
   function startStage(lab) {
     if (lab !== true) lab = false;
     const si = lab ? 2 : G.stage, st = STAGES[si];
     if (!init3D()) { toast("Your browser can't show the 3D pond, so this stage was skipped."); S = { zones: [], E: { metal: 0, pfas: 0, litter: 0 }, eaten: eatN(st), finds: [], ev: {}, hurts: 0, reached: true, dead: false, quick: true }; endStage(); return; }
-    const zones = lab ? labZones() : makeZones(si), world = buildWorld(zones), scene = world.scene;
-    const tad = buildTad(si, G.worn); scene.add(tad);
-    S = { scene, world, zones, tad, t: 0, x: -54, y: -1.6, z: 0, vy: 0, heading: Math.PI / 2, speed: 0, hearts: 3, energy: 100, inv: 0, E: { metal: 0, pfas: 0, litter: 0 }, zt: { metal: 0, pfas: 0, plastic: 0, paper: 0 },
+    const zones = lab ? labZones() : makeZones(si), world = buildWorld(zones, si), scene = world.scene, frog = !lab && isFrog(si);
+    const tad = frog ? buildFrog(si, G.worn) : buildTad(si, G.worn); scene.add(tad);
+    S = { scene, world, zones, tad, frog, air: false, onPad: false, called: 0, tongue: null, kick: 0, t: 0, x: -54, y: frog ? -0.2 : -1.6, z: 0, vy: 0, heading: Math.PI / 2, speed: 0, hearts: 3, energy: 100, inv: 0, E: { metal: 0, pfas: 0, litter: 0 }, zt: { metal: 0, pfas: 0, plastic: 0, paper: 0 },
       eaten: 0, finds: [], gems: [], ev: {}, dead: false, cause: "", hurts: 0, reached: false, ending: 0, items: [], rings: [], bonus: [], bonusT: rand(7, 10), preds: [], goals: lab ? [{ kind: "fix", n: zones.length, have: 0 }] : makeGoals(st), lab, brain: lab ? newBrain() : null, starve: 0, tipT: 0, flash: 0, seenKinds: {}, camInit: false, paused: false, frame: 0 };
     S.camYaw = S.heading;
-    for (let i = 0; i < 24; i++) spawnAlgae(false);
-    for (let i = 0; i < 8; i++) spawnAlgae(true);
+    if (frog) { for (let i = 0; i < 18; i++) spawnBug(false); for (let i = 0; i < 6; i++) spawnBug(true); }
+    else { for (let i = 0; i < 24; i++) spawnAlgae(false); for (let i = 0; i < 8; i++) spawnAlgae(true); }
     const pool = NATURE.slice().sort((a, b) => (G.nature[a.id] ? 1 : 0) - (G.nature[b.id] ? 1 : 0) || Math.random() - 0.5).slice(0, 3);
     if (!lab) pool.forEach((n, i) => spawnRing(n, i === 0));
     if (G.opts.preds && !lab) st.preds.forEach(p => {
       if (p === "heron") { const m = heronMesh(); m.visible = false; scene.add(m); const sh = new T3.Mesh(new T3.CircleGeometry(2.2, 20), MB(0x000000, 0)); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.06; scene.add(sh); S.preds.push({ kind: "heron", m, sh, state: "away", cd: rand(9, 13), t: 0, tx: 0, tz: 0, near: false }); }
       if (p === "nymph") { for (let i = 0; i < (si === 0 ? 2 : 1); i++) { const far = S.world.cover.filter(q => Math.hypot(q[0] + 54, q[1]) > 24), c = pick(far.length ? far : S.world.cover), x = c[0] + rand(-2, 2), z = c[1] + rand(-2, 2); const m = nymphMesh(); m.position.set(x, groundY(x, z) + 0.4, z); scene.add(m); S.preds.push({ kind: "nymph", m, state: "idle", x, z, y: groundY(x, z) + 0.4, t: 0, dx: 0, dz: 0, hit: false }); } }
+      if (p === "snake") { let x, z; for (let i = 0; i < 40; i++) { [x, z] = randWater(6); if (Math.hypot(x + 54, z) > 30) break; } const m = snakeMesh(); scene.add(m); S.preds.push({ kind: "snake", m, state: "patrol", x, z, y: -0.15, h: rand(0, 6), tx: x, tz: z, cd: 0, lost: 0 }); }
       if (p === "fish") { let x, z; for (let i = 0; i < 40; i++) { [x, z] = randWater(8); if (Math.hypot(x + 54, z) > 28) break; } const m = fishMesh(); scene.add(m); S.preds.push({ kind: "fish", m, state: "patrol", x, z, y: -2, h: rand(0, 6), tx: x, tz: z, cd: 0, lost: 0 }); }
     });
     G.screen = "season"; screen("");
     canvas.hidden = true; glc.hidden = false; size3D();
     $("og-hud").hidden = false; document.querySelector(".og-hud-top").appendChild($("og-corner"));
+    const jb = document.querySelector(".og-jump"); if (jb) { jb.textContent = frog ? "Hop" : "Up"; jb.setAttribute("aria-label", frog ? "Hop" : "Swim up"); }
     $("og-gen").textContent = lab ? "POND LAB" : "STAGE " + (si + 1); $("og-hab").textContent = lab ? "Fix the pond" : st.name; $("og-end").textContent = lab ? "See results" : "End stage"; if (CL) $("tg-lab").hidden = !lab;
     if (touchMode && smallLandscape() && !stageEl.classList.contains("og-fs-on")) setFull(true); showTouch();
     renderTasks(); renderHearts(); renderExposure(); paintMapBase();
     if (!lab) setTimeout(() => S && S.t < 12 && showFact(st.fact), 1500);
     if (si === 0 && !lab) setTimeout(() => S && showFact("cumulative"), 11000);
     if (si === 1 && !lab) setTimeout(() => S && showFact("species"), 9000);
+    if (frog) setTimeout(() => S && toast(touchMode ? "You're a frog now! Tap Up to hop and catch flying insects." : "You're a frog now! Press Space to hop and catch flying insects.", 4), 600);
     keys = {}; running = true; lastT = performance.now(); glc.focus({ preventScroll: true }); requestAnimationFrame(loop);
   }
 
   /* ----- HUD ----- */
-  function goalLabel(g) { return g.kind === "fix" ? `Clean up every source (${Math.max(0, g.n - g.have)} left)` : g.kind === "eat" ? `Eat ${g.n} algae` : g.kind === "ring" ? "Swim through a nature ring" : "Reach the clean habitat"; }
-  function goalIcon(g) { return g.kind === "eat" ? ICON.algae : g.kind === "ring" ? ICON.ring : ICON.flag; }
+  const GOAL_TXT = { eat: g => `Eat ${g.n} algae`, bug: g => `Catch ${g.n} flying insects`, ring: () => "Swim through a nature ring", reach: () => "Reach the clean habitat", pad: () => "Hop onto a lily pad to bask", call: () => "Call from the clean habitat" };
+  function goalLabel(g) { return g.kind === "fix" ? `Clean up every source (${Math.max(0, g.n - g.have)} left)` : GOAL_TXT[g.kind](g); }
+  function goalIcon(g) { return { eat: ICON.algae, bug: ICON.bug, ring: ICON.ring, pad: ICON.pad, call: ICON.call }[g.kind] || ICON.flag; }
   function renderTasks() {
-    $("og-tasks").innerHTML = `<b>Goals</b>` + S.goals.map(g => `<span class="${g.have >= g.n ? "done" : ""}">${goalIcon(g)}${goalLabel(g)} ${g.kind === "eat" ? `<em>${Math.min(g.have, g.n)}/${g.n}</em>` : ""}</span>`).join("");
+    $("og-tasks").innerHTML = `<b>Goals</b>` + S.goals.map(g => `<span class="${g.have >= g.n ? "done" : ""}">${goalIcon(g)}${goalLabel(g)} ${g.kind === "eat" || g.kind === "bug" ? `<em>${Math.min(g.have, g.n)}/${g.n}</em>` : ""}</span>`).join("");
   }
   function renderHearts() { $("og-hearts").innerHTML = [0, 1, 2].map(i => `<i class="${i < S.hearts ? "" : "lost"}">♥</i>`).join(""); }
   function renderExposure() {
@@ -827,7 +984,7 @@
     const L = alive && (k.ArrowLeft || k.a || k.A), Rr = alive && (k.ArrowRight || k.d || k.D), U = alive && (k.ArrowUp || k.w || k.W), D = alive && (k.ArrowDown || k.s || k.S);
     const UP = alive && k[" "], DV = alive && (k.ArrowDown || k.s || k.S || k.dive);
     // Cerebellum: coordination sets steering and top speed
-    const agi = 0.7 + 0.3 * b.cereb / 100, turn = 2.7 * agi, top = (S.energy <= 0 ? 3.2 : 6.2) * (0.8 + 0.2 * b.cereb / 100);
+    const agi = 0.7 + 0.3 * b.cereb / 100, turn = 2.7 * agi, top = (S.energy <= 0 ? 3.2 : 6.2) * (0.8 + 0.2 * b.cereb / 100) * (S.air ? 1.3 : 1);
     let target = 0;
     if (stick.active && alive) {
       const m = Math.min(1, Math.hypot(stick.x, stick.y));
@@ -838,8 +995,10 @@
     let nx = S.x + Math.sin(S.heading) * S.speed * dt, nz = S.z + Math.cos(S.heading) * S.speed * dt;
     if (!isWater(nx, nz) || pd(nx, nz) > -1) { if (isWater(nx, S.z) && pd(nx, S.z) < -1) nz = S.z; else if (isWater(S.x, nz) && pd(S.x, nz) < -1) nx = S.x; else { nx = S.x; nz = S.z; S.speed *= 0.5; } }
     S.x = nx; S.z = nz;
-    const fl = groundY(S.x, S.z) + 0.3, vt = UP ? 3 : DV ? -3 : 0; S.vy = lerp(S.vy, vt, 0.15);
-    S.y = clamp(S.y + S.vy * dt, fl, -0.3);
+    const fl = groundY(S.x, S.z) + 0.3;
+    if (!S.frog) { const vt = UP ? 3 : DV ? -3 : 0; S.vy = lerp(S.vy, vt, 0.15); S.y = clamp(S.y + S.vy * dt, fl, -0.3); }
+    else frogVertical(dt, UP, DV, fl, b);
+    if (S.called > 0) S.called -= dt;
     // Exposure: the longer you stay in a plume, the more it fills. Metals hug the bottom; PFAS foam floats near the top.
     let sm = { metal: 0, pfas: 0, litter: 0 };
     S.zones.forEach(z => {
@@ -852,13 +1011,23 @@
     if (alive) Object.keys(sm).forEach(g => { S.E[g] = Math.min(100, S.E[g] + dt * RATE * sm[g]); });
     // Energy: the medulla sets how fast it drains
     if (alive) S.energy = clamp(S.energy - 1.3 * (1 + (100 - b.med) * 0.007) * dt, 0, 100);
-    if (S.energy <= 0 && alive) { if (G.opts.preds && !S.lab) { S.starve += dt; if (S.starve > 3.5) { S.starve = 0; S.inv = 0; hurt("Too hungry!"); } } else if (S.tipT <= 0) { S.tipT = 6; toast("So hungry! Eat some algae."); } }
+    if (S.energy <= 0 && alive) { if (G.opts.preds && !S.lab) { S.starve += dt; if (S.starve > 3.5) { S.starve = 0; S.inv = 0; hurt("Too hungry!"); } } else if (S.tipT <= 0) { S.tipT = 6; toast(S.frog ? "So hungry! Catch some insects." : "So hungry! Eat some algae."); } }
     // Food
     const hx = S.x + Math.sin(S.heading) * 0.7, hz = S.z + Math.cos(S.heading) * 0.7, er = 0.9 + 0.5 * st.scale;
     S.items.forEach(it => {
       if (!it.alive) { if (S.t > it.respawn) { it.alive = true; it.m.visible = true; } return; }
-      it.m.position.y = it.y + Math.sin(S.t * 1.3 + it.ph) * 0.05;
-      if (alive && Math.hypot(it.x - hx, it.z - hz) < er && Math.abs(it.m.position.y - S.y) < er + 0.4) {
+      let got;
+      if (it.bug) {   // insects flutter around a home spot; the frog's tongue reaches about 2 m
+        it.x = it.hx + Math.sin(S.t * 0.6 + it.ph) * 1.6; it.z = it.hz + Math.cos(S.t * 0.5 + it.ph * 1.3) * 1.6;
+        it.m.position.set(it.x, it.y + Math.sin(S.t * 2.2 + it.ph) * 0.25, it.z); it.m.rotation.y = S.t * 0.6 + it.ph;
+        it.m.userData.wings.forEach((w, i) => { w.rotation.y = (i ? 1 : -1) * Math.sin(S.t * 38 + it.ph) * 0.7; });
+        got = alive && Math.hypot(it.x - S.x, it.z - S.z) < 2 && Math.abs(it.m.position.y - S.y) < 1.5;
+        if (got) S.tongue = { t: 0.2, x: it.x, y: it.m.position.y, z: it.z };
+      } else {
+        it.m.position.y = it.y + Math.sin(S.t * 1.3 + it.ph) * 0.05;
+        got = alive && Math.hypot(it.x - hx, it.z - hz) < er && Math.abs(it.m.position.y - S.y) < er + 0.4;
+      }
+      if (got) {
         it.alive = false; it.m.visible = false; it.respawn = S.t + 14; S.eaten++; G.totals.eaten++; S.energy = Math.min(100, S.energy + 14); sfx("pop", 0.07);
         if (!S.lab) { const g = S.goals[0]; g.have++; renderTasks(); checkGoals(); }
       }
@@ -885,11 +1054,38 @@
       if (g.life <= 0) { S.scene.remove(g.m); return false; } return true;
     });
     // Reaching clean habitat
-    if (!S.reached && !S.lab && alive && Math.hypot(S.x - CLEAN.x, S.z - CLEAN.z) < CLEAN.r - 2) { S.reached = true; S.goals[2].have = 1; toast("Clean habitat! The water is clear here.", 2.6); sfx("gem", 0.08); renderTasks(); checkGoals(); }
+    const inClean = Math.hypot(S.x - CLEAN.x, S.z - CLEAN.z) < CLEAN.r - 2, g3 = S.goals[2];
+    if (!S.reached && !S.lab && alive && inClean && g3) {
+      if (g3.kind === "reach") { S.reached = true; g3.have = 1; toast("Clean habitat! The water is clear here.", 2.6); sfx("gem", 0.08); renderTasks(); checkGoals(); }
+      else if (g3.kind === "call" && S.y > -0.8) { S.reached = true; g3.have = 1; S.called = 2.4; sfx("croak", 0.14); toast("Ribbit! Air from your lungs fills your vocal sac, and your call carries across the clean water.", 3.6); renderTasks(); checkGoals(); }
+    }
     updatePreds(dt, alive);
     updateExposure();
   }
 
+  // Frog levels: float at the surface, hop with Space or Up, land on lily pads, dive with Down.
+  function frogVertical(dt, UP, DV, fl, b) {
+    const SURF = -0.2, PAD = 0.14;
+    S.jumpCd = Math.max(0, (S.jumpCd || 0) - dt);
+    if (S.air) {
+      S.vy -= 15 * dt; S.y += S.vy * dt;
+      if (S.vy < 0) {
+        const p = padAt(S.x, S.z);
+        if (p && S.y <= PAD) { S.air = false; S.onPad = true; S.y = PAD; S.vy = 0; sfx("pop", 0.05); landPad(); }
+        else if (S.y <= SURF) { S.air = false; S.vy = Math.max(S.vy, -2); sfx("splash", 0.06); }
+      }
+      return;
+    }
+    const top = S.onPad ? PAD : SURF;
+    if (UP && S.y >= top - 0.12 && S.jumpCd <= 0) { S.air = true; S.onPad = false; S.vy = 6.6 * (0.85 + 0.15 * b.cereb / 100); S.jumpCd = 0.25; S.kick = 1; return; }
+    if (S.onPad && (DV || !padAt(S.x, S.z))) { S.onPad = false; S.y = SURF - 0.05; sfx("splash", 0.05); }
+    const vt = DV ? -3 : UP ? 3 : S.y < SURF - 0.05 ? 0.9 : 0;   // frogs float back up to breathe
+    S.vy = lerp(S.vy, vt, 0.15); S.y = S.onPad ? PAD : clamp(S.y + S.vy * dt, fl, SURF);
+  }
+  function landPad() {
+    const g = S.goals[2];
+    if (g && g.kind === "pad" && !g.have) { g.have = 1; S.reached = true; toast("Basking on a lily pad! Frogs are ectotherms: their body heat comes from their surroundings, so sunshine warms them up.", 4); sfx("gem", 0.08); renderTasks(); checkGoals(); }
+  }
   function updatePreds(dt, alive) {
     const hidden = isHidden();
     S.preds.forEach(p => {
@@ -911,6 +1107,15 @@
         p.y = lerp(p.y, p.state === "chase" ? S.y : clamp(-2, groundY(p.x, p.z) + 0.8, -0.8), 0.04);
         p.m.position.set(p.x, p.y, p.z); p.m.rotation.y = p.h; p.m.userData.tail.rotation.z = Math.sin(S.t * 10) * 0.4;
         if (alive && p.cd <= 0 && d < 1.5 && Math.abs(p.y - S.y) < 1.5) { hurt("A fish caught you!"); p.cd = 2.5; p.state = "patrol"; const [x, z] = randWater(6); p.tx = x; p.tz = z; }
+      } else if (p.kind === "snake") {   // swims at the surface; dive under it or hide in plants
+        const d = Math.hypot(p.x - S.x, p.z - S.z), up = S.y > -1.4; p.cd -= dt;
+        if (p.state === "patrol") { if (Math.hypot(p.tx - p.x, p.tz - p.z) < 2) { const [x, z] = randWater(6); p.tx = x; p.tz = z; } if (alive && !hidden && up && d < 10) { p.state = "chase"; p.lost = 0; sfx("swish", 0.08); toast("A water snake! Dive under it.", 2.2); } }
+        else { if (hidden || !up || d > 16) { p.lost += dt; if (p.lost > 1.6) { p.state = "patrol"; bump(hidden ? "hide:snake" : "escape:snake"); const [x, z] = randWater(6); p.tx = x; p.tz = z; } } else p.lost = 0; p.tx = S.x; p.tz = S.z; }
+        const sp = p.state === "chase" ? 4.4 : 2.4, ta = Math.atan2(p.tx - p.x, p.tz - p.z); p.h = lerpAngle(p.h, ta, Math.min(1, 2.4 * dt));
+        const nx = p.x + Math.sin(p.h) * sp * dt, nz = p.z + Math.cos(p.h) * sp * dt; if (isWater(nx, nz) && pd(nx, nz) < -1.5) { p.x = nx; p.z = nz; } else { p.h += 1.5 * dt; }
+        p.m.position.set(p.x, -0.15, p.z); p.m.rotation.y = p.h;
+        p.m.userData.segs.forEach((sg, i) => { sg.position.x = Math.sin(S.t * 6 - i * 0.55) * 0.28 * (0.3 + i / 16); });
+        if (alive && p.cd <= 0 && d < 1.5 && S.y > -1.2) { hurt("A water snake caught you!"); p.cd = 2.5; p.state = "patrol"; const [x, z] = randWater(6); p.tx = x; p.tz = z; }
       } else if (p.kind === "heron") {
         p.t += dt;
         if (p.state === "away") { p.cd -= dt; if (p.cd <= 0 && alive) { p.state = "warn"; p.t = 0; p.near = false;
@@ -930,15 +1135,30 @@
     o.userData.tail.rotation.y = Math.sin(t * (4 + Math.abs(S.speed) * 1.6)) * (0.25 + Math.min(0.45, Math.abs(S.speed) * 0.08));
     o.visible = !(S.inv > 0 && Math.floor(t * 12) % 2) || S.dead;
     if (S.dead) o.rotation.z = Math.min(Math.PI / 2, o.rotation.z + 0.08);
+    if (S.frog) {
+      const u = o.userData, k = S.air ? 1 : Math.max(0, Math.sin(t * 7)) * Math.min(1, Math.abs(S.speed) / 3);
+      u.legs.forEach((h, i) => { const s = i ? 1 : -1; h.rotation.y = -s * 0.55 * k; h.position.z = -0.72 - 0.3 * k; });
+      o.rotation.x = S.air ? clamp(-S.vy * 0.06, -0.4, 0.4) : 0;
+      const sv = S.called > 0 ? 0.26 + 0.06 * Math.sin(t * 22) : 0.001; u.sac.scale.set(sv * 1.2, sv, sv);
+      if (S.tongue) {
+        if (!S.tongueM) { const tg = new T3.CylinderGeometry(0.035, 0.05, 1, 6); tg.rotateX(Math.PI / 2); tg.translate(0, 0, 0.5); S.tongueM = new T3.Mesh(tg, M(0xe87a8a, { roughness: 0.3 })); S.scene.add(S.tongueM); }
+        const mx = S.x + Math.sin(S.heading) * 0.9 * u.scale, mz = S.z + Math.cos(S.heading) * 0.9 * u.scale, my = S.y + 0.02 * u.scale, tv = new T3.Vector3(S.tongue.x, S.tongue.y, S.tongue.z);
+        S.tongueM.visible = true; S.tongueM.position.set(mx, my, mz); S.tongueM.lookAt(tv); S.tongueM.scale.set(1, 1, Math.max(0.1, tv.distanceTo(S.tongueM.position)));
+        S.tongue.t -= 0.016; if (S.tongue.t <= 0) { S.tongue = null; S.tongueM.visible = false; }
+      }
+    }
     // water waves
     const wp = S.world.water.geometry.attributes.position, base = S.world.wbase;
     for (let i = 0; i < wp.count; i++) { const x = base[i * 3], z = base[i * 3 + 2]; wp.array[i * 3 + 1] = Math.sin(x * 0.3 - t * 1.4) * 0.05 + Math.cos(z * 0.27 + t * 1.1) * 0.035; }
     wp.needsUpdate = true; if ((S.frame = S.frame + 1) % 3 === 0) S.world.water.geometry.computeVertexNormals();
     S.world.zm.forEach(zm => zm.items.forEach(it => { it.m.position.y = it.by + Math.sin(t * 1.2 + it.ph) * it.amp; it.m.rotation.y += it.spin * 0.016; }));
     S.world.beacon.rotation.y = t * 0.4; S.world.motes.rotation.y = t * 0.004;
+    const ct = S.world.caus.material.map; ct.offset.set(t * 0.018, t * 0.011);
+    if (S.world.flies) { S.world.flies.material.opacity = 0.55 + 0.35 * Math.sin(t * 2.3); S.world.flies.rotation.y = t * 0.01; }
     // camera
     const cam = R3.cam, back = 3.2 + 2.2 * sc, up = 1.0 + 0.7 * sc, cy = S.camYaw;
-    const want = new T3.Vector3(S.x - Math.sin(cy) * back, S.y + up, S.z - Math.cos(cy) * back); want.y = Math.min(want.y, -0.25);
+    const want = new T3.Vector3(S.x - Math.sin(cy) * back, S.y + up, S.z - Math.cos(cy) * back);
+    if (S.frog && S.y > -0.9) want.y = Math.max(0.7, S.y + up + 0.6); else want.y = Math.min(want.y, -0.25);   // frogs: camera above the water unless diving
     if (!S.camInit) { cam.position.copy(want); S.camInit = true; } else cam.position.lerp(want, look ? 0.3 : 0.1);
     cam.lookAt(S.x + Math.sin(cy) * 2.4, S.y + 0.1, S.z + Math.cos(cy) * 2.4);
     // Underwater look: the optic tectum sets how far you can see. Plumes tint the water.
@@ -946,7 +1166,7 @@
     let tint = new T3.Color(DEEP);
     S.zones.forEach(z => { const s = strength(z, S.x, S.z); if (s > 0) tint.lerp(new T3.Color(ZK[z.kind].color), Math.min(0.32, s * 0.4)); });
     if (under) { S.scene.fog.color.copy(tint); S.scene.background.copy(tint); S.scene.fog.near = 1; S.scene.fog.far = vis; }
-    else { S.scene.fog.color.setHex(AIR); S.scene.background.setHex(AIR); S.scene.fog.near = 45; S.scene.fog.far = 160; }
+    else { S.scene.fog.color.setHex(S.world.air); S.scene.background.setHex(S.world.air); S.scene.fog.near = 45; S.scene.fog.far = 160; }
     S.world.sky.visible = !under; S.world.sky.position.copy(cam.position);
     S.world.water.material.opacity = under ? 0.3 : 0.62;
     R3.renderer.render(S.scene, cam);
@@ -983,7 +1203,7 @@
     if (!S.reached && !wasQuick) { ["metal", "pfas", "litter"].forEach(k => E[k] = Math.min(100, E[k] + 20)); penalty = true; }
     const before = { ...G.brain }, loss = lossFor(E, st.sens), after = {};
     RK.forEach(k => { after[k] = clamp(before[k] - loss[k], 25, 100); });
-    const gain = 20 * clamp(S.eaten / eatN(st), 0.25, 1) * (1 - 0.25 * E.litter / 100), size = Math.min(100, G.size + gain);
+    const gain = (100 / NSTAGE) * clamp(S.eaten / eatN(st), 0.25, 1) * (1 - 0.25 * E.litter / 100), size = Math.min(100, G.size + gain);
     const entry = { stage: G.stage, name: st.name, E, eaten: S.eaten, target: eatN(st), gain, size, before, after, loss, hurts: S.hurts, finds: S.finds.slice(), ev: { ...S.ev }, gems: S.gems.slice(), reached: S.reached, penalty, retries: G.retry, zt: { ...S.zt } };
     G.brain = after; G.size = size; G.history.push(entry); G.gallery.push({ label: `Stage ${G.stage + 1}: ${st.name}`, scores: { ...after }, run: G.runId || 0 });
     G.inRun = true; logLife({ stage: G.stage, name: st.name, dead: false, E, eaten: S.eaten, finds: entry.finds, ev: entry.ev, gems: entry.gems, gain, reached: S.reached, after: { ...after } });
@@ -1022,6 +1242,7 @@
   }
   function addSay(card) { const b = document.createElement("button"); b.type = "button"; b.className = "tg-say"; b.textContent = "🔊 Read to me"; b.addEventListener("click", () => speak(card)); card.insertBefore(b, card.firstChild); }
   function screen(html) { const el = $("og-screen"); if (CL && "speechSynthesis" in window) speechSynthesis.cancel(); el.innerHTML = html; el.hidden = !html;
+    const isIntro = html.includes("tg-intro"); el.classList.toggle("tg-intro-on", isIntro); if (!isIntro && intro) { clearTimeout(intro.tm); intro = null; }
     if (html && CL && G.opts.speak) { const c = el.querySelector(".og-card"); if (c) addSay(c); } if (html) { const b = el.querySelector(".og-btn:not([disabled]), .og-opt, button:not(.og-back)"); if (b) b.focus({ preventScroll: true }); } }
   const BACK = '<button type="button" class="og-back" id="og-back">◀ Back</button>';
   const onBack = fn => { const b = $("og-back"); if (b) b.addEventListener("click", () => { beep(220, 0.06, "triangle", 0.04); fn(); }); };
@@ -1045,7 +1266,7 @@
   function newGame() {
     G.inRun = false; G.stage = 0; G.brain = newBrain(); G.size = 0; G.history = []; G.retry = 0; PRED = {}; G.runId = (G.runId || 0) + 1; save(); updatePanels();
     if (window.SQ_track && !CL) window.SQ_track("play", "tadpole-game");
-    screenSettings(() => screenBriefing());
+    screenSettings(() => G.opts.intro ? screenBriefing() : screenIntro(screenBriefing));
   }
   function screenTitle() {
     G.screen = "title";
@@ -1053,20 +1274,22 @@
     screen(`<div class="og-card og-title">
       <p class="og-badge">SQuEACs Lab presents</p>
       <h2 class="og-logo">Tadpole<br><span>Trek</span></h2>
-      ${saved ? `<div class="og-welcome"><b>Welcome back!</b><span>Your tadpole is ready for stage ${G.stage + 1} of ${NSTAGE}: ${STAGES[G.stage].name}. Keep going, or start a new tadpole?</span></div>` : `<p class="og-sub">Guide one tadpole from hatchling to froglet through a polluted pond.</p>
+      ${saved ? `<div class="og-welcome"><b>Welcome back!</b><span>Your ${isFrog(G.stage) ? "frog" : "tadpole"} is ready for stage ${G.stage + 1} of ${NSTAGE}: ${STAGES[G.stage].name}. Keep going, or start a new tadpole?</span></div>` : `<p class="og-sub"><b>Your goal:</b> help one river frog tadpole grow up into a healthy adult frog in a polluted pond.</p>
       <ol class="og-steps">
         <li><span><b>Swim out of the plumes.</b> Heavy metals, PFAS, and litter fill exposure meters the longer you stay.</span></li>
-        <li><span><b>Eat algae and reach clean habitat.</b> Litter means less food. Metals and PFAS change the developing brain.</span></li>
-        <li><span><b>Become a froglet</b> and see how your path shaped your brain.</span></li>
+        <li><span><b>Finish ${NTAD} tadpole stages.</b> In each one, eat algae, swim through a nature ring, and reach the clean habitat.</span></li>
+        <li><span><b>Hop out as a frog for the last ${NSTAGE - NTAD}.</b> Catch insects, bask on a lily pad, and call. Then see how your path shaped your brain.</span></li>
       </ol>`}
       <div class="og-actions">${saved ? `<button type="button" class="og-btn" id="og-continue">▶ Continue · Stage ${G.stage + 1}</button><button type="button" class="og-btn ghost" id="og-play">New tadpole</button>` : '<button type="button" class="og-btn" id="og-play">Play</button>'}</div>
       ${saved ? '<p class="og-sub og-small">A new tadpole erases your current trek. Your outfits, Pond-dex, treasures, and journal stay.</p>' : ""}
+      <button type="button" class="og-link" id="og-intro">▶ Watch the how-to-play intro</button>
       ${CL ? '<div class="tg-cl-links"><button type="button" class="og-btn ghost" id="og-lab-go">🔬 Pond lab</button><button type="button" class="og-link" id="og-sci">Meet the scientists</button><a class="og-link" href="tadpole-teachers.html">For teachers</a></div>' : ""}
       ${hasCollections() || saved ? '<button type="button" class="og-link" id="og-erase">Erase everything and start fresh</button>' : ""}</div>`);
     if (CL) { $("og-lab-go").addEventListener("click", screenLab); $("og-sci").addEventListener("click", screenScientists); }
     const cont = $("og-continue"); if (cont) cont.addEventListener("click", () => { beep(260, 0.1, "triangle"); screenBriefing(); });
     $("og-play").addEventListener("click", () => { beep(260, 0.1, "triangle"); newGame(); });
     const er = $("og-erase"); if (er) er.addEventListener("click", screenErase);
+    $("og-intro").addEventListener("click", () => { beep(260, 0.1, "triangle"); screenIntro(screenTitle); });
   }
   function screenErase() {
     G.screen = "erase";
@@ -1089,13 +1312,18 @@
   }
   function screenBriefing() {
     G.screen = "brief"; const st = st0(), goals = makeGoals(st);
-    const ESC = { heron: [ICON.heron, [ICON.dive], "Dive deep when its shadow shows"], nymph: [ICON.nymph, [ICON.away], "Swim away fast"], fish: [ICON.fish, [ICON.hide], "Hide in the plants"] };
+    const ESC = { heron: [ICON.heron, [ICON.dive], "Dive deep when its shadow shows"], nymph: [ICON.nymph, [ICON.away], "Swim away fast"], fish: [ICON.fish, [ICON.hide], st.frog ? "Bass: hide in the plants" : "Hide in the plants"], snake: [ICON.snake, [ICON.dive], "Water snake: dive under it"] };
+    const fr = !!st.frog, upTxt = fr ? "Hop (catch insects, jump onto lily pads)" : "Swim up";
     const controls = (coarse || touchMode)
-      ? `<div class="og-ctl"><span class="og-keys-row"><span class="og-mini-stick"><i></i></span></span><small>Left thumb: swim</small></div><div class="og-ctl"><span class="og-keys-row">${KEY("↔")}</span><small>Right thumb: swipe to look</small></div><div class="og-ctl"><span class="og-keys-row">${KEY("Up")}</span><small>Swim up</small></div><div class="og-ctl"><span class="og-keys-row">${KEY("Dive")}</span><small>Dive</small></div>`
-      : `<div class="og-ctl"><span class="og-arrows">${KEY("▲")}<span>${KEY("◀")}${KEY("▼")}${KEY("▶")}</span></span><small>Swim</small></div><div class="og-ctl"><span class="og-keys-row">${KEY("Space")}</span><small>Swim up</small></div><div class="og-ctl"><span class="og-keys-row">${KEY("▼")}</span><small>Dive</small></div>`;
+      ? `<div class="og-ctl"><span class="og-keys-row"><span class="og-mini-stick"><i></i></span></span><small>Left thumb: swim</small></div><div class="og-ctl"><span class="og-keys-row">${KEY("↔")}</span><small>Right thumb: swipe to look</small></div><div class="og-ctl"><span class="og-keys-row">${KEY(fr ? "Hop" : "Up")}</span><small>${upTxt}</small></div><div class="og-ctl"><span class="og-keys-row">${KEY("Dive")}</span><small>Dive</small></div>`
+      : `<div class="og-ctl"><span class="og-arrows">${KEY("▲")}<span>${KEY("◀")}${KEY("▼")}${KEY("▶")}</span></span><small>Swim</small></div><div class="og-ctl"><span class="og-keys-row">${KEY("Space")}</span><small>${upTxt}</small></div><div class="og-ctl"><span class="og-keys-row">${KEY("▼")}</span><small>Dive</small></div>`;
+    const term = (t, d) => `<details class="tg-term"><summary>${t}</summary><p>${d}</p></details>`;
+    const frogTerms = fr ? `<section class="tg-terms"><h3 class="og-mini">${G.stage === NTAD ? "Your new frog body" : "Adult frog body parts"} <small>(tap a word)</small></h3><div>${
+      (G.stage === NTAD ? [["Lungs", "Air sacs inside the chest. A froglet breathes air with lungs, and also takes in some oxygen through its thin, moist skin."], ["Hind limbs", "The long back legs. Big thigh muscles and webbed feet push the frog through water and launch its hops."], ["Ectotherm", "An animal whose body heat comes from its surroundings. Frogs bask in the sun to warm up."], ["Carnivore", "An animal that eats other animals. Tadpoles graze algae, but frogs catch insects with a sticky tongue."]]
+        : [["Tympanum", "The round eardrum behind each eye. Frogs hear calls with it."], ["Vocal sac", "A stretchy pouch of skin. Air pushed out of the lungs fills it, which makes the call louder."], ["Larynx", "The voice box in the throat. Air rushing over its vocal cords makes the sound."], ["Nictitating membrane", "A see-through third eyelid. It sweeps over the eye to protect it and keep it moist."]]).map(([a, b]) => term(a, b)).join("")}</div></section>` : "";
     screen(`<div class="og-card og-wide og-brief">${G.history.length ? BACK : ""}
       <p class="og-badge">Stage ${G.stage + 1} of ${NSTAGE} · ${st.name}</p>
-      <p class="og-sub og-small">${st.gosner} (stage names follow the standard Gosner scheme, simplified)</p>
+      <p class="og-sub og-small">${st.frog ? st.gosner.replace(/^./, c => c.toUpperCase()) : st.gosner + " (stage names follow the standard Gosner scheme, simplified)"}</p>
       <h2 class="og-h">Your mission</h2>
       <div class="og-modes"><span>${G.opts.preds ? "Predators on" : "No predators"}</span><button type="button" class="og-link" id="og-change">Change settings</button></div>
       <ul class="og-goals">${goals.map(g => `<li>${goalIcon(g)}<span>${goalLabel(g)}</span></li>`).join("")}</ul>
@@ -1103,20 +1331,21 @@
         <section><h3 class="og-mini">Pollution!</h3>
           <div class="og-row">${ICON.metal}<b class="og-arrow">➜</b>${ICON.brain}<small>Metals shrink brain regions. They hug the bottom.</small></div>
           <div class="og-row">${ICON.pfas}<b class="og-arrow">➜</b>${ICON.brain}<small>PFAS shrink brain regions. Foam floats on top.</small></div>
-          <div class="og-row">${ICON.plastic}${ICON.paper}<b class="og-arrow">➜</b>${ICON.algae}<small>Litter means less food, slower growth.</small></div>
+          <div class="og-row">${ICON.plastic}${ICON.paper}<b class="og-arrow">➜</b>${fr ? ICON.bug : ICON.algae}<small>Litter means less food, slower growth.</small></div>
         </section>
         <section><h3 class="og-mini">Danger!</h3>
           ${G.opts.preds ? st.preds.map(p => { const [who, how, txt] = ESC[p]; return `<div class="og-row">${who}<b class="og-arrow">➜</b>${how.join("")}<small>${txt}</small></div>`; }).join("") : `<div class="og-row">${ICON.algae}<small>Relaxed mode: no predators. Swim freely!</small></div>`}
           <div class="og-row">${ICON.heart}${ICON.heart}${ICON.heart}<small>3 hearts</small></div>
-          <div class="og-row">${ICON.algae}<b class="og-arrow">➜</b>${ICON.bolt}<small>Eat for energy</small></div>
+          <div class="og-row">${fr ? ICON.bug : ICON.algae}<b class="og-arrow">➜</b>${ICON.bolt}<small>Eat for energy</small></div>
         </section>
-        <section><h3 class="og-mini">Your tadpole now</h3>
+        <section><h3 class="og-mini">Your ${fr ? "frog" : "tadpole"} now</h3>
           ${brainTips().map(([ic, txt]) => `<div class="og-row">${ICON[ic]}<small>${txt}</small></div>`).join("")}
         </section>
       </div>
+      ${frogTerms}
       ${CL ? predBlock() : ""}
       <div class="og-controls">${controls}</div>
-      <p class="og-sub og-small">Take your time! The stage ends when you finish all 3 goals. If you leave before reaching clean habitat, you spend the rest of the stage in the polluted pond and your meters rise. Plume sizes and brain effects are illustrative.</p>${(coarse || touchMode) && matchMedia("(orientation: portrait)").matches ? '<p class="og-sub og-small">📱 Tip: turn your phone sideways for a bigger view.</p>' : ""}
+      <p class="og-sub og-small">Take your time! The stage ends when you finish all 3 goals. ${fr ? "Insects fly above the water, so hop to reach the high ones. Plumes still count when you are in the water, and PFAS foam sits right at the surface." : ""} If you leave before ${st.goal3 === "pad" ? "basking on a lily pad" : "reaching clean habitat"}, you spend the rest of the stage in the polluted pond and your meters rise. Plume sizes and brain effects are illustrative.</p>${(coarse || touchMode) && matchMedia("(orientation: portrait)").matches ? '<p class="og-sub og-small">📱 Tip: turn your phone sideways for a bigger view.</p>' : ""}
       <button type="button" class="og-btn" id="og-go">Start stage ▶</button></div>`);
     $("og-go").addEventListener("click", () => { beep(260, 0.1, "triangle"); startStage(); });
     if (CL) document.querySelectorAll(".tg-pred-opts button").forEach(b => b.addEventListener("click", () => { PRED[G.stage] = b.dataset.p; document.querySelectorAll(".tg-pred-opts button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); beep(220, 0.06, "triangle", 0.04); }));
@@ -1135,7 +1364,9 @@
     "Metals sink and PFAS float. How did that change where you swam?",
     "Did the early stage or this stage seem to matter more for the brain? What is your evidence?",
     "If two pollutants overlapped, what do you predict would happen? How could scientists test that?",
-    "What is one thing people could do to keep litter and chemicals out of ponds?"
+    "What is one thing people could do to keep litter and chemicals out of ponds?",
+    "Your tadpole is now a froglet. Which body parts changed, and how does each change help it live in water and on land?",
+    "Adult frogs call to find mates. If pollution changed a frog's brain early in life, how could scientists test whether its call changes later?"
   ];
   function reflectBlock(e) {
     const top = ["metal", "pfas", "litter"].map(k => [k, e.E[k]]).sort((a, b) => b[1] - a[1])[0], pr = PRED[e.stage];
@@ -1225,10 +1456,10 @@
     const line = e.E.metal + e.E.pfas < 10 ? "You kept your tadpole almost entirely out of metals and PFAS. Its brain barely changed." : `Metals and PFAS cost the most in the ${REGIONS.find(r => r.k === dom[0]).name.toLowerCase()} this stage (−${pct(dom[1])}).`;
     screen(`<div class="og-card og-wide">
       <p class="og-badge">Stage ${e.stage + 1} complete · ${e.name}</p>
-      <h2 class="og-h">${e.reached ? "You reached clean habitat!" : "You stayed in the polluted pond."}</h2>
-      ${e.penalty ? '<p class="og-sub og-small">Leaving without reaching clean habitat added 20 points to each exposure meter.</p>' : ""}
+      <h2 class="og-h">${e.reached ? { pad: "You basked on a lily pad!", call: "You called from the clean habitat!" }[STAGES[e.stage].goal3] || "You reached clean habitat!" : "You stayed in the polluted pond."}</h2>
+      ${e.penalty ? `<p class="og-sub og-small">Leaving before you ${STAGES[e.stage].goal3 === "pad" ? "basked on a lily pad" : "reached clean habitat"} added 20 points to each exposure meter.</p>` : ""}
       <h3 class="og-mini">Exposure this stage</h3><div class="tg-bars">${expBars(e.E)}</div>
-      <h3 class="og-mini">Growth</h3><div class="tg-bars">${bar("Algae eaten", e.eaten / e.target * 100, "#7bd96b", ICON.algae)}${bar("Body size", e.size, "#ff5fa2")}</div>
+      <h3 class="og-mini">Growth</h3><div class="tg-bars">${bar(STAGES[e.stage].frog ? "Insects caught" : "Algae eaten", e.eaten / e.target * 100, "#7bd96b", STAGES[e.stage].frog ? ICON.bug : ICON.algae)}${bar("Body size", e.size, "#ff5fa2")}</div>
       <p class="og-sub og-small">Ate ${e.eaten} of ${e.target}${e.E.litter > 20 ? `, and litter exposure slowed growth by ${pct(25 * e.E.litter / 100)}%` : ""}. Size gained: ${e.gain.toFixed(1)} points.</p>
       <h3 class="og-mini">Brain</h3>
       <div class="tg-pair"><figure><canvas id="tg-b0"></canvas>Before</figure><figure><canvas id="tg-b1"></canvas>After</figure></div>
@@ -1236,7 +1467,8 @@
       <p class="og-sub">${line}</p>
       ${CL ? reflectBlock(e) : ""}
       <p class="tg-flag">Scores are illustrative game values, with 100 meaning the clean-water value. The sizes of the effects are made up. The hypotheses behind them are being tested.</p>
-      <div class="og-actions"><button type="button" class="og-btn" id="og-next">Next stage ▶</button></div></div>`);
+      ${e.stage + 1 === NTAD ? `<p class="og-sub"><b>Metamorphosis complete!</b> Your tadpole's tail is gone, its legs are strong, and it breathes air with lungs. The last ${NSTAGE - NTAD} stages are frog levels.</p>` : ""}
+      <div class="og-actions"><button type="button" class="og-btn" id="og-next">${e.stage + 1 === NTAD ? "Become a frog ▶" : "Next stage ▶"}</button></div></div>`);
     requestAnimationFrame(() => { drawBrain(e.before, $("tg-b0"), { noGhost: true }); drawBrain(e.after, $("tg-b1")); });
     $("og-next").addEventListener("click", () => { beep(260, 0.1, "triangle"); screenBriefing(); });
   }
@@ -1247,16 +1479,16 @@
     const rows = REGIONS.map(r => bar(r.name, G.brain[r.k], r.color)).join("");
     screen(`<div class="og-card og-wide">
       <p class="og-badge">Trek complete</p>
-      <h2 class="og-h">You're a froglet! <span style="color:#7a3fd0">${d.name}</span></h2>
+      <h2 class="og-h">You're an adult frog! <span style="color:#7a3fd0">${d.name}</span></h2>
       <canvas id="tg-frog" width="260" height="130" style="justify-self:center;max-width:100%"></canvas>
       <p class="og-sub">${d.sub}${first ? " <b>New in your Pond-dex!</b>" : ""}</p>
-      <h3 class="og-mini">Your froglet compared with a clean-water froglet (100)</h3>
+      <h3 class="og-mini">Your frog compared with a clean-water frog (100)</h3>
       <div class="tg-bars">${bar("Body size", G.size, "#ff5fa2")}${rows}</div>
-      <h3 class="og-mini">Average exposure across five stages</h3><div class="tg-bars">${expBars({ metal: avg("metal"), pfas: avg("pfas"), litter: avg("litter") })}</div>
-      <p class="og-sub">In real ponds, the longer tadpoles live in contaminated water, the more chances a pollutant has to act. Our lab asks that question with CT scans of tadpole brains. Your Journal holds the hypotheses behind each effect.</p>
+      <h3 class="og-mini">Average exposure across all ${NSTAGE} stages</h3><div class="tg-bars">${expBars({ metal: avg("metal"), pfas: avg("pfas"), litter: avg("litter") })}</div>
+      <p class="og-sub">From egg to calling frog, your river frog's life cycle is complete. In real ponds, the longer tadpoles live in contaminated water, the more chances a pollutant has to act. Our lab asks that question with CT scans of tadpole brains. Your Journal holds the hypotheses behind each effect.</p>
       <p class="tg-flag">Every number here is an illustrative game value, not a measurement.</p>
       <div class="og-actions"><button type="button" class="og-btn" id="og-again">Play again</button><button type="button" class="og-btn ghost" id="og-journal">Open Journal</button></div></div>`);
-    const c = $("tg-frog").getContext("2d"); drawFrog2D(c, 130, 76, { k: 1.5, tint: d.tint, spots: kind === "grit" || kind === "double", small: kind === "slow" || kind === "lean", worn: G.worn });
+    const c = $("tg-frog").getContext("2d"); drawFrogSide(c, 130, 66, { k: 2, tint: shade(d.tint, -0.3), spots: kind === "grit" || kind === "double", small: kind === "slow" || kind === "lean", worn: G.worn });
     $("og-again").addEventListener("click", newGame); $("og-journal").addEventListener("click", () => openWin("journal"));
     jingle();
   }
@@ -1326,9 +1558,101 @@
   }
   $("tg-mv-load").addEventListener("click", loadModel);
 
+  /* ---------- How-to-play intro: a short animated story drawn on the menu canvas ---------- */
+  const INTRO = [
+    { cap: "This is you: a river frog tadpole (<i>Lithobates heckscheri</i>), just hatched in a pond.", d: 5 },
+    { cap: "A pipe leaks pollution into your pond. Heavy metals sink to the bottom, PFAS foam floats on top, and litter covers up food.", d: 7 },
+    { cap: "Your mission in every stage: eat algae, swim through a nature ring, and reach the clean water.", d: 6.5 },
+    { cap: "Predators are hunting! Hide in the plants from fish, dive deep from a heron's shadow, and swim away from dragonfly nymphs.", d: 7 },
+    { cap: `Grow through ${NTAD} tadpole stages. Then your tail is gone, and you hop out as a frog for the last ${NSTAGE - NTAD} stages!`, d: 7 },
+    { cap: "Metals and PFAS you swim through change how your brain grows. Plan your path, and see what kind of frog you become.", d: 6 },
+  ];
+  let intro = null;
+  function screenIntro(next) { G.screen = "intro"; intro = { i: 0, t0: performance.now(), next, tm: 0 }; introCard(); }
+  function introCard() {
+    const n = INTRO.length, i = intro.i, last = i === n - 1;
+    clearTimeout(intro.tm); intro.t0 = reduce ? performance.now() - 1e5 : performance.now();
+    screen(`<div class="og-card tg-intro"><p class="og-badge">How to play · ${i + 1} of ${n}</p><p class="tg-intro-cap">${INTRO[i].cap}</p>
+      <div class="tg-dots" aria-hidden="true">${INTRO.map((_, j) => `<i class="${j <= i ? "on" : ""}"></i>`).join("")}</div>
+      <div class="og-actions"><button type="button" class="og-btn" id="tg-next">${last ? (intro.next === screenBriefing ? "Let's play ▶" : "Got it ✓") : "Next ▶"}</button>${last ? "" : '<button type="button" class="og-btn ghost" id="tg-skip">Skip intro</button>'}</div></div>`);
+    $("tg-next").addEventListener("click", () => { beep(240, 0.06, "triangle", 0.04); if (intro.i < n - 1) { intro.i++; introCard(); } else introDone(); });
+    if ($("tg-skip")) $("tg-skip").addEventListener("click", introDone);
+    if (!last && !(CL && G.opts.speak)) intro.tm = setTimeout(() => { if (intro) { intro.i++; introCard(); } }, INTRO[i].d * 1000);
+    if (reduce) drawIdle();
+  }
+  function introDone() { if (!intro) return; const nx = intro.next; clearTimeout(intro.tm); intro = null; G.opts.intro = true; save(); beep(260, 0.1, "triangle"); nx(); }
+  function drawIntro() {
+    const t = (performance.now() - intro.t0) / 1000, f = Math.min(1, viewW / 660), i = intro.i, SURF = 44, MUD = 228;
+    // On narrow (portrait) screens the whole scene shrinks, so move it down toward the middle of the space above the caption card.
+    const oy = Math.max(0, (VIEW_H * 0.58 - 250 * f) / 2), c = ctx;
+    c.fillStyle = "#bfe3ee"; c.fillRect(0, 0, viewW, VIEW_H);
+    c.save(); c.translate(0, oy); c.scale(f, f);
+    const W = viewW / f, BOT = (VIEW_H - oy) / f + 10;
+    // pond cut-away: sky, water, mud
+    const g = c.createLinearGradient(0, SURF, 0, MUD); g.addColorStop(0, "#3f9fb0"); g.addColorStop(1, "#1d5f6a"); c.fillStyle = g; c.fillRect(0, SURF, W, BOT - SURF);
+    c.fillStyle = "#5a4a34"; c.beginPath(); c.moveTo(0, MUD); for (let x = 0; x <= W + 20; x += 20) c.lineTo(x, MUD + Math.sin(x * 0.05) * 4); c.lineTo(W, BOT); c.lineTo(0, BOT); c.fill();
+    c.strokeStyle = "rgba(255,255,255,0.7)"; c.lineWidth = 2; c.beginPath(); for (let x = 0; x <= W; x += 8) c.lineTo(x, SURF + Math.sin(x * 0.06 + t * 2) * 1.5); c.stroke();
+    c.save(); c.translate(W / 2, 0);
+    const txt = (s, x, y, col = "#fff", size = 15) => { c.font = `700 ${size}px Fredoka, Arial, sans-serif`; c.textAlign = "center"; c.lineWidth = 4; c.strokeStyle = "rgba(11,10,16,0.75)"; c.strokeText(s, x, y); c.fillStyle = col; c.fillText(s, x, y); };
+    const ap = (a, d = 0.5) => smooth(a, a + d, t);   // fade-in helper
+    const weeds = (x, n = 5) => { c.lineWidth = 4; c.lineCap = "round"; for (let k = 0; k < n; k++) { const bx = x + (k - n / 2) * 9; c.strokeStyle = k % 2 ? "#3f8a45" : "#6fc36a"; c.beginPath(); c.moveTo(bx, MUD + 4); c.quadraticCurveTo(bx + Math.sin(t * 1.5 + k) * 10, MUD - 60, bx + Math.sin(t + k) * 6, MUD - 110 - (k % 3) * 18); c.stroke(); } };
+    const fish = (x, y, dir) => { c.save(); c.translate(x, y); c.scale(dir, 1); c.lineWidth = 2; c.strokeStyle = "#0b0a10"; c.fillStyle = "#6f8f5a"; c.beginPath(); c.moveTo(-34, 0); c.lineTo(-48, -12); c.lineTo(-48, 12); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.ellipse(0, 0, 36, 14, 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = "#cfd8b0"; c.beginPath(); c.ellipse(4, 6, 26, 5, 0, 0, 7); c.fill(); c.fillStyle = "#0b0a10"; c.beginPath(); c.arc(24, -3, 2.6, 0, 7); c.fill(); c.restore(); };
+    if (i === 0) {
+      [[-230, MUD - 12], [-214, MUD - 20], [-244, MUD - 24], [-226, MUD - 30]].forEach(([x, y]) => { c.fillStyle = "rgba(210,235,225,0.6)"; c.strokeStyle = "#9bc8b4"; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 9, 0, 7); c.fill(); c.stroke(); c.fillStyle = "#0b0a10"; c.beginPath(); c.arc(x, y, 3.4, 0, 7); c.fill(); });
+      const x = lerp(-240, 10, smooth(0, 2.6, t)); weeds(200, 6);
+      drawTad2D(c, x, 140 + Math.sin(t * 2) * 6, { k: 1.8, stage: 0, time: t });
+      c.globalAlpha = ap(2.2); txt("You!", x + 14, 92, "#ffe066", 22); c.strokeStyle = "#ffe066"; c.lineWidth = 3; c.beginPath(); c.moveTo(x + 14, 98); c.lineTo(x + 14, 112); c.stroke(); c.globalAlpha = 1;
+    } else if (i === 1) {
+      c.fillStyle = "#7a7488"; c.strokeStyle = "#0b0a10"; c.lineWidth = 2.5; c.fillRect(-340, 70, 70, 30); c.strokeRect(-340, 70, 70, 30);
+      const r = smooth(0, 3, t);
+      c.globalAlpha = 0.55; c.fillStyle = "#d9822b"; c.beginPath(); c.ellipse(-190, MUD - 14, 40 + 80 * r, 18 + 10 * r, 0, 0, 7); c.fill();
+      c.fillStyle = "#e0923a"; for (let k = 0; k < 14; k++) { const px = -270 + ((k * 37 + t * 20) % (200 * r + 10)), py = 100 + ((k * 53) % 100) + t * 6 * (k % 3); c.beginPath(); c.arc(px, Math.min(MUD - 8, py), 3, 0, 7); c.fill(); }
+      c.globalAlpha = 0.9; c.fillStyle = "#f2eaff"; for (let k = 0; k < Math.floor(2 + 10 * smooth(0.8, 3.5, t)); k++) { c.beginPath(); c.ellipse(-250 + k * 22, SURF + 3, 14, 6, 0, 0, 7); c.fill(); }
+      c.globalAlpha = 0.35; c.fillStyle = "#b06cff"; c.fillRect(-270, SURF, 30 + 230 * smooth(0.8, 3.5, t), 34); c.globalAlpha = 1;
+      const la = ap(3.2); c.globalAlpha = la;
+      [[60, 120, 0.3], [110, 96, -0.5], [150, 150, 0.8], [200, 112, 0.1], [92, 170, -0.2]].forEach(([x, y, a], k) => { c.save(); c.translate(x, y + Math.sin(t + k) * 4); c.rotate(a + t * 0.2); c.lineWidth = 2; c.strokeStyle = "#0b0a10"; if (k % 2) { c.fillStyle = "#7fd1ff"; c.fillRect(-7, -14, 14, 28); c.strokeRect(-7, -14, 14, 28); } else { c.fillStyle = "#faf6ea"; c.fillRect(-14, -10, 28, 20); c.strokeRect(-14, -10, 28, 20); } c.restore(); });
+      c.globalAlpha = ap(1.5); txt("Heavy metals sink", -170, MUD - 44, "#ffc27a"); c.globalAlpha = ap(2.6); txt("PFAS foam floats", -150, SURF + 56, "#e0d0ff"); c.globalAlpha = la; txt("Litter covers food", 130, 70, "#bfeaff"); c.globalAlpha = 1;
+    } else if (i === 2) {
+      const cx = 230, x = lerp(-290, cx, smooth(0.3, 5, t)), y = 145 + Math.sin(t * 2) * 5;
+      const glow = c.createRadialGradient(cx, 140, 10, cx, 140, 110); glow.addColorStop(0, "rgba(220,255,235,0.8)"); glow.addColorStop(1, "rgba(220,255,235,0)"); c.fillStyle = glow; c.fillRect(cx - 120, SURF, 240, MUD - SURF);
+      c.fillStyle = "rgba(255,224,102,0.35)"; c.fillRect(cx - 8, 0, 16, MUD); weeds(cx - 40, 4); weeds(cx + 50, 4);
+      [-230, -190, -150, -110, 40, 80, 120].forEach((ax, k) => { if (x > ax + 8) return; c.fillStyle = "#7bd96b"; c.strokeStyle = "#0b0a10"; c.lineWidth = 1.6; c.beginPath(); c.arc(ax, 150 + (k % 2) * 14, 7, 0, 7); c.fill(); c.stroke(); });
+      const ringDone = x > -20; c.lineWidth = 7; c.strokeStyle = "#0b0a10"; c.beginPath(); c.ellipse(-20, 145, 14, 32, 0, 0, 7); c.stroke(); c.lineWidth = 3.5; c.strokeStyle = ringDone ? "#ffe066" : "#3ddc6f"; c.stroke();
+      drawTad2D(c, x, y, { k: 1.3, stage: 1, time: t });
+      txt("1. Eat algae", -170, 112); txt("2. Nature ring", -20, 98); txt("3. Clean water", cx, 90, "#eaffd0");
+      if (x >= cx - 2) { c.globalAlpha = smooth(5, 5.4, t); txt("Stage complete!", cx - 30, 210, "#ffe066", 20); c.globalAlpha = 1; }
+    } else if (i === 3) {
+      weeds(110, 7);
+      const tx = lerp(-120, 110, smooth(0, 2.2, t)); drawTad2D(c, tx, 150 + Math.sin(t * 3) * 4, { k: 1.1, stage: 2, time: t });
+      const fx = t < 3 ? lerp(-330, 20, smooth(0, 2.6, t)) : lerp(20, -360, smooth(3.4, 5.5, t)); fish(fx, 150, t < 3.2 ? 1 : -1);
+      c.globalAlpha = ap(0.8); txt("Fish: hide in plants", 10, 104); c.globalAlpha = 1;
+      const hs = smooth(2.5, 4, t); if (hs > 0) { c.fillStyle = `rgba(11,10,16,${0.45 * hs})`; c.beginPath(); c.ellipse(-180, SURF + 4, 70 * hs, 12 * hs, 0, 0, 7); c.fill(); c.globalAlpha = hs; txt("Heron shadow: dive deep", -180, SURF + 46); c.globalAlpha = 1; }
+      const na = ap(4.4); if (na > 0) { c.globalAlpha = na; c.fillStyle = "#7a5a38"; c.strokeStyle = "#0b0a10"; c.lineWidth = 2; c.beginPath(); c.ellipse(240, MUD - 10, 30, 10, 0, 0, 7); c.fill(); c.stroke(); for (let k = -1; k <= 1; k++) { c.beginPath(); c.moveTo(240 + k * 14, MUD - 4); c.lineTo(234 + k * 18, MUD + 6); c.stroke(); } txt("Nymph: swim away", 230, MUD - 36); c.globalAlpha = 1; }
+    } else if (i === 4) {
+      for (let k = 0; k < NTAD; k++) { const a = ap(k * 0.6, 0.4); if (!a) continue; c.globalAlpha = a; const x = -300 + k * 108; drawTad2D(c, x, 150 + Math.sin(t * 2 + k) * 4, { k: 0.72, stage: k, time: t + k }); txt(String(k + 1), x, 200, "#ffe066", 18); }
+      c.globalAlpha = 1;
+      const fa = ap(3.3); if (fa > 0) {
+        c.globalAlpha = fa; c.fillStyle = "#4fa84f"; c.strokeStyle = "#0b0a10"; c.lineWidth = 2; c.beginPath(); c.ellipse(260, SURF + 1, 46, 8, 0, 0.3, Math.PI * 2 - 0.1); c.lineTo(260, SURF + 1); c.closePath(); c.fill(); c.stroke();
+        const h = smooth(3.6, 5.2, t), hx = lerp(170, 258, h), hy = lerp(SURF + 8, SURF - 16, h) - Math.sin(h * Math.PI) * 50;
+        drawFrogSide(c, hx, hy, { k: 0.85 });
+        if (h < 0.55) { c.fillStyle = "#2e2a22"; c.beginPath(); c.ellipse(232, 4 + Math.sin(t * 9) * 2, 4, 2.4, 0, 0, 7); c.fill(); c.fillStyle = "rgba(234,246,255,0.8)"; c.beginPath(); c.ellipse(229, 1, 4, 2, -0.5, 0, 7); c.ellipse(235, 1, 4, 2, 0.5, 0, 7); c.fill(); }
+        txt(`${NTAD + 1}–${NSTAGE}: frog!`, 215, SURF + 70, "#ffe066", 18); c.globalAlpha = 1;
+      }
+    } else {
+      const R = { olf: [-8, -44, 6, 8, "#ff00e4"], tel: [-14, -26, 12, 15, "#ff5900"], die: [-6, -8, 7, 6, "#ffbf00"], tect: [-14, 6, 11, 11, "#36ff00"], cereb: [0, 22, 17, 5, "#0000ff"], med: [0, 38, 8, 14, "#8300ff"] };
+      const shrink = 1 - 0.25 * smooth(1.5, 3, t) * (0.5 + 0.5 * Math.sin(t * 1.4 - 1.6));
+      c.save(); c.translate(0, 142); c.scale(1.4, 1.4); c.lineWidth = 1.2; c.strokeStyle = "#0b0a10";
+      Object.entries(R).forEach(([k2, [x, y, rx, ry, col]]) => { const s2 = k2 === "die" ? 1 : shrink; c.fillStyle = col; (k2 === "cereb" || k2 === "med" ? [1] : [1, -1]).forEach(m => { c.beginPath(); c.ellipse(x * m, y, rx * s2, ry * s2, 0, 0, 7); c.fill(); c.stroke(); }); });
+      c.restore(); txt("Your brain", 0, 66, "#fff", 18);
+      drawTad2D(c, -230, 150, { k: 1.2, stage: 3, time: t }); drawFrogSide(c, 230, 150, { k: 1.1 });
+    }
+    c.restore(); c.restore();
+  }
+
   /* ---------- Idle canvas (behind menus) ---------- */
   function drawIdle() {
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+    if (intro) { drawIntro(); return; }
     const g = ctx.createLinearGradient(0, 0, 0, VIEW_H); g.addColorStop(0, "#1c3b5c"); g.addColorStop(0.55, "#2a7f8e"); g.addColorStop(1, "#16525c");
     ctx.fillStyle = g; ctx.fillRect(0, 0, viewW, VIEW_H);
     const t = performance.now() / 1000;

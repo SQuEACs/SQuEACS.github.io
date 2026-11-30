@@ -70,6 +70,8 @@
     agility:    { t: "Hypothesis: fast water and the canals", k: "Agility hypothesis (Spoor et al., 2007); canal orthogonality (Malinzak et al., 2012)", x: "Rapids spin and toss a swimming otter. Canals set close to right angles may sense head rotation more evenly. We test whether canal shape and orientation differ among otters from different waters.", h: R + "#inner-ear", l: "Inner ear research" },
     relaxed:    { t: "Hypothesis: calm water and the canals", k: "Relaxed selection (Lahti et al., 2009)", x: "In slow, calm water the demands on balance may ease, so canals can drift away from right angles without cost. We test this by comparing otters from different water systems.", h: R + "#inner-ear", l: "Inner ear research" },
     sensory:    { t: "Hypothesis: murky water and the senses", k: "Sensory drive hypothesis (Endler, 1992)", x: "When water is too muddy to see through, senses tuned to local conditions matter more, such as hearing and whiskers. We test how environment shapes otter sensory anatomy.", h: R + "#inner-ear", l: "Inner ear research" },
+    den:        { t: "Otter dens", k: "Dens and natal dens", x: "River otters rarely dig their own dens. They move into burrows dug by beavers, muskrats, or woodchucks, or hide in tree roots and log piles near the water. They line the den with grass, leaves, and moss. A mother gives birth to her pups in a dry, hidden den called a natal den.", h: R, l: "Our research" },
+    slide:      { t: "Why otters slide", k: "Play behavior", x: "River otters slide down muddy or snowy banks on their bellies. Sliding is a fast way to travel, especially over snow. Scientists think it may also be play, which can help young animals practice moves they need later.", h: R, l: "Our research" },
     cochlea:    { t: "Hypothesis: water and the cochlea", k: "Cochlear shape and hearing range (West, 1985; Manoussaki et al., 2008)", x: "Sound travels differently in water than in air. One prediction is that aquatic life favors a flatter, longer cochlear spiral. We test whether cochlear shape differs among otters from different environments.", h: R + "#inner-ear", l: "Inner ear research" },
   };
 
@@ -154,9 +156,9 @@
 
   /* ---------- Game state ---------- */
   let G = { screen: "title", hab: "lake", gen: 1, pop: [], history: [], runs: [], seen: {}, unlocked: {}, worn: {}, habSeasons: {}, dex: {}, treasure: {}, opts: { preds: true, timer: false, pred: true }, gallery: [], inRun: false, nature: {}, life: [], runCount: 0, runId: 0 };
-  try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}"); if (s.unlocked) { G.unlocked = s.unlocked; G.worn = s.worn || {}; G.runs = s.runs || []; G.dex = s.dex || {}; G.treasure = s.treasure || {}; if (s.opts) G.opts = s.opts; G.opts.timer = false;   // timer mode retired: seasons end when goals are done G.gallery = s.gallery || []; G.seen = s.seen || {}; G.runCount = s.runCount || 0; G.nature = s.nature || {};
-    G.met = !!s.met; if (s.run && s.run.pop && s.run.pop.length) { Object.assign(G, s.run); G.inRun = true; if (s.run.gens) GENS = s.run.gens; } } } catch (e) {}
-  const save = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ unlocked: G.unlocked, worn: G.worn, runs: G.runs.slice(-4), dex: G.dex, treasure: G.treasure, opts: G.opts, gallery: G.gallery.slice(-90), seen: G.seen, runCount: G.runCount, nature: G.nature, met: G.met,
+  try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}"); if (s.unlocked) { G.unlocked = s.unlocked; G.worn = s.worn || {}; G.runs = s.runs || []; G.dex = s.dex || {}; G.treasure = s.treasure || {}; if (s.opts) G.opts = s.opts; G.opts.timer = false; G.gallery = s.gallery || []; G.seen = s.seen || {}; G.runCount = s.runCount || 0; G.nature = s.nature || {};   // timer mode retired: seasons end when goals are done
+    G.met = !!s.met; G.intro = !!s.intro; if (s.run && s.run.pop && s.run.pop.length) { Object.assign(G, s.run); G.inRun = true; if (s.run.gens) GENS = s.run.gens; } } } catch (e) {}
+  const save = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ unlocked: G.unlocked, worn: G.worn, runs: G.runs.slice(-4), dex: G.dex, treasure: G.treasure, opts: G.opts, gallery: G.gallery.slice(-90), seen: G.seen, runCount: G.runCount, nature: G.nature, met: G.met, intro: G.intro,
     run: G.inRun && G.pop.length ? { pop: G.pop, gen: G.gen, hab: G.hab, history: G.history, startHab: G.startHab, habSeasons: G.habSeasons, life: G.life, contrib: G.contrib, runId: G.runId, gens: GENS } : null })); } catch (e) {} };
 
   const startTraits = () => ({ size: 50 + gauss() * 14, fur: 50 + gauss() * 14, ext: 50 + gauss() * 14, cochlea: 50 + gauss() * 14, canal: valOfDeg(84) + gauss() * 11, brain: 50 + gauss() * 14 });
@@ -550,7 +552,10 @@
     });
     if (!G.opts.preds) t = t.map(x => ["dodge", "escape", "under"].includes(x[0]) ? ["treasure", "sparkly treasure", 1] : x);
     t = t.map(x => x[0] === "eat" ? ["eat", x[1], Math.max(2, x[2] + Y.eat)] : ["dodge", "under", "friends"].includes(x[0]) ? [x[0], x[1], clamp(x[2] + Y.other, 1, 3)] : x);
-    const lab = x => x[0] === "treasure" ? (x[2] > 1 ? `Grab ${x[2]} sparkly treasures` : "Grab a sparkly treasure") : label(x);
+    t.push(G.gen % 2 ? ["den", "den", 3] : ["slide", "slide", 2]);
+    const slideWord = hab === "snow" ? "snow slide" : "mud slide";
+    const lab = x => x[0] === "treasure" ? (x[2] > 1 ? `Grab ${x[2]} sparkly treasures` : "Grab a sparkly treasure") :
+      x[0] === "den" ? `Line your den with ${x[2]} bundles of grass` : x[0] === "slide" ? `Slide down the ${slideWord} ${x[2]} times` : label(x);
     return t.map(x => ({ kind: x[0], what: x[1], need: x[2], have: 0, label: lab(x) }));
   }
 
@@ -634,7 +639,8 @@
       [-1, 1].forEach(sd => { const cl = new T3.Mesh(new T3.SphereGeometry(0.13, 12, 8), mat); cl.scale.set(0.8, 0.5, 1.4); cl.position.set(sd * 0.25, 0, 0.42); cl.rotation.y = -sd * 0.4; g.add(cl); });
     } else {
       const b = new T3.Mesh(new T3.SphereGeometry(0.3, 18, 12), mat); b.scale.set(0.55, 0.8, 1.55); g.add(b);
-      const tail = new T3.Mesh(new T3.ConeGeometry(0.26, 0.42, 3), mat); tail.rotation.x = Math.PI / 2; tail.scale.set(1, 0.25, 1); tail.position.z = -0.6; g.add(tail);
+      const tail = new T3.Mesh(new T3.ConeGeometry(0.26, 0.42, 3), mat); tail.rotation.x = Math.PI / 2; tail.scale.set(1, 0.25, 1); tail.position.z = -0.16;
+      const pivot = new T3.Group(); pivot.position.z = -0.44; pivot.add(tail); g.add(pivot); g.userData.tail = pivot;
       const fin = new T3.Mesh(new T3.ConeGeometry(0.12, 0.3, 3), mat); fin.scale.set(0.25, 1, 1); fin.position.set(0, 0.26, -0.05); g.add(fin);
       const eye = new T3.Mesh(new T3.SphereGeometry(0.04, 8, 6), new T3.MeshBasicMaterial({ color: 0x0b0a10 })); eye.position.set(0.13, 0.06, 0.32); g.add(eye); const eye2 = eye.clone(); eye2.position.x = -0.13; g.add(eye2);
       if (f.rare) { const glow = new T3.Mesh(new T3.SphereGeometry(0.75, 14, 10), new T3.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.25 })); g.add(glow); }
@@ -699,6 +705,44 @@
     else if (hab === "murky") { const hull = new T3.Mesh(new T3.BoxGeometry(2.4, 1, 5), M(0x6b4a2b)); hull.rotation.set(0.25, 0.4, 0.2); g.add(hull); }
     else { const sl = new T3.Mesh(new T3.BoxGeometry(2.2, 0.3, 8), M(0x8a6440)); sl.rotation.x = 0.35; sl.position.y = 1.4; g.add(sl); }
     g.position.set(x, y, z); return g;
+  }
+  // Den: an earthen bank burrow under tree roots, like the old beaver or muskrat burrows river otters move into
+  function denMesh(hab) {
+    const g = new T3.Group(), earth = hab === "snow" ? 0xeef4ff : hab === "desert" ? 0xa8784a : 0x5a3f2a;
+    const dome = new T3.IcosahedronGeometry(1, 2), dp = dome.attributes.position;
+    for (let i = 0; i < dp.count; i++) { const x = dp.getX(i), y = dp.getY(i), z = dp.getZ(i), k = 1 + 0.07 * Math.sin(x * 5.1 + z * 2.3) * Math.cos(z * 4.3 - y * 3.1); dp.setXYZ(i, x * k, Math.max(y, -0.3) * k, z * k); }   // same bump for shared corners, so no cracks
+    dome.computeVertexNormals();
+    const mound = new T3.Mesh(dome, M(earth, { roughness: 1 })); mound.scale.set(2.6, 1.8, 2.4); mound.position.y = 0.35; g.add(mound);
+    const hole = new T3.Mesh(new T3.CircleGeometry(0.75, 18), new T3.MeshBasicMaterial({ color: 0x120c08 })); hole.scale.y = 0.85; hole.position.set(0, 0.85, 2.2); hole.rotation.x = -0.3; g.add(hole);
+    const root = M(0x4a3020, { roughness: 0.9 });
+    for (let i = 0; i < 6; i++) { const r = new T3.Mesh(new T3.TorusGeometry(rand(0.9, 1.5), 0.07, 5, 10, Math.PI * rand(0.5, 0.8)), root); r.position.set(rand(-1, 1), rand(1.0, 1.5), rand(1.4, 2.1)); r.rotation.set(rand(-0.4, 0.4), rand(-0.6, 0.6), rand(0, 3)); g.add(r); }
+    if (hab !== "desert") { const tr = tree(0, 0, hab === "snow", 6); tr.position.set(0.4, 0, -1.2); g.add(tr); }
+    const lining = [], straw = M(0xd8c070, { roughness: 1 });
+    for (let i = 0; i < 3; i++) { const b = beddingMesh(true, straw); b.position.set((i - 1) * 0.45, 0.6, 2.3); b.scale.setScalar(0.75); b.visible = false; g.add(b); lining.push(b); }
+    g.userData.lining = lining; return g;
+  }
+  function beddingMesh(bare, mat = M(0xcdbb5f, { roughness: 1 })) {
+    const g = new T3.Group();
+    for (let i = 0; i < 9; i++) { const bl = new T3.Mesh(new T3.CylinderGeometry(0.02, 0.035, 1, 4), mat); bl.position.set(rand(-0.12, 0.12), 0.18, 0); bl.rotation.set(rand(-0.25, 0.25), 0, Math.PI / 2 + rand(-0.3, 0.3)); g.add(bl); }
+    const band = new T3.Mesh(new T3.TorusGeometry(0.11, 0.035, 5, 10), M(0x6b4a2b)); band.rotation.y = Math.PI / 2; band.position.y = 0.18; g.add(band);
+    if (!bare) { const ring = new T3.Mesh(new T3.TorusGeometry(0.75, 0.035, 6, 24), new T3.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: 0.85 })); ring.rotation.x = Math.PI / 2; ring.position.y = 0.05; g.add(ring); g.userData.ring = ring; }
+    return g;
+  }
+  // Slide: a slick chute worn into the bank, following the ground down into the water
+  function slideMesh(pts, hab) {
+    const g = new T3.Group(), mat = M(hab === "snow" ? 0xf6faff : 0x4a3220, { roughness: hab === "snow" ? 0.25 : 0.3, metalness: 0.05 }), rim = M(hab === "snow" ? 0xdfe8f6 : 0x6b4a30, { roughness: 1 });
+    // A raised bank at the top, so there's a real drop
+    const bank = new T3.Mesh(new T3.SphereGeometry(1, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(hab === "snow" ? 0xeef4ff : 0x6b4a30, { flatShading: true, roughness: 1 }));
+    bank.scale.set(2.6, 2.0, 2.6); bank.position.set(pts[0][0], pts[0][1] - 1.95, pts[0][2]); g.add(bank);
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], len = Math.hypot(dx, dy, dz);
+      const seg = new T3.Group(); seg.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
+      seg.rotation.order = "YXZ"; seg.rotation.y = Math.atan2(dx, dz); seg.rotation.x = -Math.atan2(dy, Math.hypot(dx, dz));
+      const strip = new T3.Mesh(new T3.BoxGeometry(1.7, 0.12, len + 0.08), mat); seg.add(strip);
+      [-1, 1].forEach(sd => { const r = new T3.Mesh(new T3.BoxGeometry(0.25, 0.3, len + 0.08), rim); r.position.set(sd * 0.95, 0.08, 0); seg.add(r); });
+      g.add(seg);
+    }
+    return g;
   }
   function eagleMesh() {
     const g = new T3.Group(), br = M(0x3b2a1e);
@@ -842,7 +886,33 @@
     if (hab === "slow" || hab === "murky") for (let i = 0; i < 70; i++) { const x = rand(-60, 60), z = rand(-60, 60), d = sdf(x, z); if (d > -2.5 && d < 1.5) { const r = new T3.Mesh(new T3.CylinderGeometry(0.05, 0.05, rand(1.5, 2.6), 4), M(0x5f8a3a)); r.position.set(x, groundY(x, z) + 1, z); props.add(r); } }
     if (hab === "murky") for (let i = 0; i < 20; i++) { const [x, z] = randWater(2); const p = new T3.Mesh(new T3.CircleGeometry(rand(0.6, 1.1), 10), M(0x4f7a3a)); p.rotation.x = -Math.PI / 2; p.position.set(x, 0.02, z); props.add(p); }
     if (hab === "snow") for (let i = 0; i < 14; i++) { const [x, z] = randWater(3); const ice = new T3.Mesh(new T3.CircleGeometry(rand(2, 4), 7), M(0xf2f8ff)); ice.rotation.x = -Math.PI / 2; ice.position.set(x, 0.03, z); props.add(ice); }
-    return { scene, water, cover, sky, sun, wbase: wgeo.attributes.position.array.slice() };
+    // Distant hills fade into the haze, so the world feels bigger
+    const HILL = { snow: 0xdde6f6, desert: 0xc98a5a, fast: 0x4f7f5a, slow: 0x6f8f5a, murky: 0x5f6a48, lake: 0x4f8a5f };
+    for (let i = 0; i < 24; i++) {
+      const a = i / 24 * Math.PI * 2 + rand(-0.1, 0.1), r = rand(100, 125), h = rand(12, 30);
+      const hill = new T3.Mesh(new T3.ConeGeometry(rand(18, 30), h, 7), M(HILL[hab], { flatShading: true, roughness: 1 }));
+      hill.position.set(Math.cos(a) * r, h / 2 - 4, Math.sin(a) * r); hill.rotation.y = rand(0, 6); hill.userData.noShadow = true; scene.add(hill);
+    }
+    // Puffy clouds drift slowly overhead
+    const clouds = new T3.Group(), cmat = new T3.MeshLambertMaterial({ color: 0xffffff, emissive: 0x9aa4b8, transparent: true, opacity: hab === "murky" ? 0.7 : 0.92, fog: false });
+    for (let i = 0; i < (hab === "desert" ? 5 : 11); i++) {
+      const cg = new T3.Group(), a = rand(0, 6.28), r = rand(20, 85);
+      for (let j = 0; j < 5; j++) { const b = new T3.Mesh(new T3.SphereGeometry(rand(2.5, 4.5), 12, 8), cmat); b.position.set((j - 2) * rand(2.5, 3.5), rand(-0.5, 1.5), rand(-1.5, 1.5)); b.scale.y = 0.6; cg.add(b); }
+      cg.position.set(Math.cos(a) * r, rand(38, 52), Math.sin(a) * r); cg.rotation.y = rand(0, 6); clouds.add(cg);
+    }
+    clouds.traverse(o => o.userData.noShadow = true); scene.add(clouds);
+    // Swaying water plants on the riverbed, seen when you dive
+    {
+      const blade = new T3.PlaneGeometry(0.16, 1.4, 1, 4).translate(0, 0.7, 0), n = 900;
+      const im = new T3.InstancedMesh(blade, M(hab === "murky" ? 0x5a6a2a : 0x3f8a4a, { side: T3.DoubleSide, roughness: 0.8 }), n); let k = 0;
+      for (let i = 0; i < n * 6 && k < n; i++) {
+        const x = rand(-62, 62), z = rand(-62, 62), gy = groundY(x, z); if (sdf(x, z) > -1.5 || gy > -1.6) continue;
+        const sc = Math.min(rand(0.6, 1.3), (-gy - 0.3) / 1.4);
+        dummy.position.set(x, gy, z); dummy.rotation.set(rand(-0.25, 0.25), rand(0, 6), rand(-0.25, 0.25)); dummy.scale.set(1, sc, 1); dummy.updateMatrix(); im.setMatrixAt(k++, dummy.matrix);
+      }
+      im.count = k; im.userData.noShadow = true; scene.add(im);
+    }
+    return { scene, water, cover, sky, sun, clouds, wbase: wgeo.attributes.position.array.slice() };
   }
 
   function startSeason() {
@@ -854,7 +924,8 @@
     const otter = buildOtter(me.t, G.worn); scene.add(otter);
     S = { scene, world, otter, t: 0, x: sx, z: sz, y: groundY(sx, sz) + 0.5, vy: 0, heading: Math.atan2(-sx, -sz), speed: 0,
           inWater: false, depth: 0, hearts: 3, energy: 100, inv: 0, food: 0, counts: {}, hits: 0, dead: false, cause: "", plastic: 0, plasticRebuilt: 0, starve: 0,
-          tasks: planSeason().tasks.map(t => ({ ...t, have: 0 })), items: [], bonus: [], bonusT: rand(5, 9), sndT: 0, preds: [], logs: [], friends: [], ending: 0, golden: false, camPos: new T3.Vector3(), tipT: 0 };
+          tasks: planSeason().tasks.map(t => ({ ...t, have: 0 })), items: [], bonus: [], bonusT: rand(5, 9), sndT: 0, preds: [], logs: [], friends: [], ending: 0, golden: false, camPos: new T3.Vector3(), tipT: 0,
+          fx: [], fxT: 0, dy: 0, carry: 0, bedding: [], den: null, slide: null };
     S.camYaw = S.heading;
     // Food
     Object.entries(MENU[G.hab]).forEach(([k, n]) => { for (let i = 0; i < Math.round(n * yr().food); i++) spawnFood(k); });
@@ -880,6 +951,31 @@
       const beacon = new T3.Mesh(new T3.CylinderGeometry(0.4, 0.4, 30, 8, 1, true), new T3.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.35, side: T3.DoubleSide, depthWrite: false }));
       beacon.position.set(lx, 15, lz); scene.add(beacon);
       S.place = { x: lx, z: lz, beacon, found: false }; beacon.visible = S.tasks.some(t => t.kind === "visit");
+    }
+    const beam = (x, z, color) => { const b = new T3.Mesh(new T3.CylinderGeometry(0.4, 0.4, 30, 8, 1, true), new T3.MeshBasicMaterial({ color, transparent: true, opacity: 0.35, side: T3.DoubleSide, depthWrite: false })); b.position.set(x, 15, z); scene.add(b); return b; };
+    const toWater = (x, z) => { let wx = 0, wz = 0; for (let a = 0; a < 6.28; a += 0.3) if (sdf(x + Math.cos(a) * 5, z + Math.sin(a) * 5) < 0) { wx += Math.cos(a); wz += Math.sin(a); } const d = Math.hypot(wx, wz) || 1; return [wx / d, wz / d]; };
+    const awayFrom = (pts, minD) => { let best = shorePoint(), bd = -1; for (let i = 0; i < 25; i++) { const p = shorePoint(), d = Math.min(...pts.map(([x, z]) => Math.hypot(p[0] - x, p[1] - z))); if (d > bd) { bd = d; best = p; } if (d > minD) break; } return best; };
+    const taken = [[sx, sz]].concat(S.place ? [[S.place.x, S.place.z]] : []);
+    if (S.tasks.some(t => t.kind === "den")) {
+      const [dx, dz] = awayFrom(taken, 22), [wx, wz] = toWater(dx, dz), m = denMesh(G.hab);
+      m.position.set(dx, groundY(dx, dz), dz); m.rotation.y = Math.atan2(wx, wz); scene.add(m);
+      S.den = { x: dx + wx * 1.6, z: dz + wz * 1.6, m, beacon: beam(dx, dz, 0xffa64d), lined: 0 };
+      // Bundles of dry grass scattered on land between the start and the den
+      for (let i = 0; i < 6; i++) {
+        let x, z; for (let j = 0; j < 200; j++) { [x, z] = randLand(2.5); if (Math.hypot(x - dx, z - dz) > 8 && Math.hypot(x - dx, z - dz) < 40) break; }
+        const b = beddingMesh(false); b.position.set(x, groundY(x, z), z); b.rotation.y = rand(0, 6); scene.add(b); S.bedding.push({ m: b, x, z, got: false });
+      }
+      S.carryM = beddingMesh(true); S.carryM.scale.setScalar(0.7); S.carryM.visible = false; scene.add(S.carryM);
+    }
+    if (S.tasks.some(t => t.kind === "slide")) {
+      let pts = null;
+      for (let i = 0; i < 60 && !pts; i++) {
+        const [px, pz] = awayFrom(taken, 18), [wx, wz] = toWater(px, pz), ax = px - wx * 6, az = pz - wz * 6, bx = px + wx * 4, bz = pz + wz * 4;
+        if (sdf(ax, az) < 3 || sdf(bx, bz) > -1) continue;
+        pts = Array.from({ length: 11 }, (_, j) => { const k = j / 10, x = lerp(ax, bx, k), z = lerp(az, bz, k); return [x, Math.max(groundY(x, z), -0.7) + 0.1 + 1.9 * (1 - k) ** 2, z]; });
+      }
+      if (pts) { scene.add(slideMesh(pts, G.hab)); S.slide = { pts, beacon: beam(pts[0][0], pts[0][2], 0x6fe0ff), armed: true, t: -1 }; }
+      else S.tasks = S.tasks.filter(t => t.kind !== "slide");
     }
     // Predators
     (G.opts.preds ? PREDS[G.hab] : []).forEach(p => {
@@ -936,6 +1032,11 @@
 
     if (goal("treasure")) S.bonus.forEach(b => { const [x, y] = P(b.x, b.z); c.fillStyle = b.tr.color; c.strokeStyle = "#fff"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, y - 5); c.lineTo(x + 4, y); c.lineTo(x, y + 5); c.lineTo(x - 4, y); c.closePath(); c.fill(); c.stroke(); });
     if (S.place && !S.place.found && goal("visit")) { const [x, y] = P(S.place.x, S.place.z); c.fillStyle = "#ffe066"; c.strokeStyle = "#0b0a10"; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill(); c.stroke(); }
+    if (S.den && goal("den")) {
+      if (S.carry < 3) S.bedding.forEach(b => { if (b.got) return; const [x, y] = P(b.x, b.z); c.fillStyle = "#ffd23f"; c.strokeStyle = "#0b0a10"; c.lineWidth = 1; c.beginPath(); c.arc(x, y, 3, 0, 7); c.fill(); c.stroke(); });
+      const [x, y] = P(S.den.x, S.den.z); c.fillStyle = "#ffa64d"; c.strokeStyle = "#0b0a10"; c.lineWidth = 1.5; c.fillRect(x - 4.5, y - 4.5, 9, 9); c.strokeRect(x - 4.5, y - 4.5, 9, 9);
+    }
+    if (S.slide && goal("slide")) { const [x, y] = P(S.slide.pts[0][0], S.slide.pts[0][2]); c.fillStyle = "#6fe0ff"; c.strokeStyle = "#0b0a10"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, y - 5); c.lineTo(x + 5, y + 4); c.lineTo(x - 5, y + 4); c.closePath(); c.fill(); c.stroke(); }
     if (goal("friends")) S.friends.forEach(f => { if (f.met) return; const [x, y] = P(f.x, f.z); c.fillStyle = "#a47bff"; c.beginPath(); c.arc(x, y, 4, 0, 7); c.fill(); });
     S.preds.forEach(p => { if (p.kind === "eagle" && p.state === "circle") return; const [x, y] = P(p.x, p.z); c.fillStyle = "#ff3b5c"; c.beginPath(); c.arc(x, y, 4, 0, 7); c.fill(); });
     const [px, py] = P(S.x, S.z); c.save(); c.translate(px, py); c.rotate(-S.heading + Math.PI); c.fillStyle = "#ff5fa2"; c.strokeStyle = "#0b0a10"; c.lineWidth = 1.5;
@@ -952,6 +1053,30 @@
     return true;
   }
 
+  /* ----- Little effects: splashes, wake rings, bubbles ----- */
+  function fx(kind, x, z, y = 0) {
+    if (!S || !S.scene) return;
+    const g = S.fxg || (S.fxg = { ring: new T3.RingGeometry(0.5, 0.7, 24).rotateX(-Math.PI / 2), drop: new T3.SphereGeometry(0.08, 6, 4) });
+    const mat = (color, opacity) => new T3.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
+    if (kind === "splash" || kind === "wake") {
+      const big = kind === "splash", m = new T3.Mesh(g.ring, mat(0xffffff, big ? 0.8 : 0.4));
+      m.position.set(x, 0.05, z); S.scene.add(m); S.fx.push({ m, kind: "ring", life: big ? 1 : 0.9, max: big ? 1 : 0.9, grow: big ? 3.5 : 2, op: big ? 0.8 : 0.4 });
+      if (big) for (let i = 0; i < 10; i++) { const d = new T3.Mesh(g.drop, mat(0xe8fbff, 0.9)), a = rand(0, 6.28), sp = rand(1.5, 3.2); d.position.set(x, 0.2, z); S.scene.add(d); S.fx.push({ m: d, kind: "drop", life: 1, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp, vy: rand(3, 6) }); }
+    } else if (kind === "bubble") {
+      const d = new T3.Mesh(g.drop, mat(0xdff6ff, 0.7)); d.position.set(x + rand(-0.25, 0.25), y, z + rand(-0.25, 0.25)); d.scale.setScalar(rand(0.6, 1.5)); S.scene.add(d); S.fx.push({ m: d, kind: "bubble", life: 3, vy: rand(1.2, 2.2) });
+    }
+  }
+  function updateFx(dt) {
+    S.fx = S.fx.filter(p => {
+      p.life -= dt; const o = p.m.position;
+      if (p.kind === "ring") { const k = 1 - p.life / p.max; p.m.scale.setScalar(1 + k * p.grow); p.m.material.opacity = p.op * (1 - k); }
+      else if (p.kind === "drop") { p.vy -= 14 * dt; o.x += p.vx * dt; o.y += p.vy * dt; o.z += p.vz * dt; if (o.y < 0) p.life = 0; }
+      else { o.y += p.vy * dt; o.x += Math.sin(p.life * 9) * 0.01; if (o.y > -0.05) p.life = 0; }
+      if (p.life <= 0) { S.scene.remove(p.m); p.m.material.dispose(); return false; }
+      return true;
+    });
+  }
+
   /* ----- Main update ----- */
   function update(dt) {
     const W = WATER[G.hab], me = lead(), t = me.t;
@@ -959,8 +1084,9 @@
     if (S.ending > 0) { S.ending -= dt; if (S.ending <= 0) { endSeason(); return; } }
     const k = keys, alive = !S.dead;
     const L = alive && (k.ArrowLeft || k.a || k.A), Rr = alive && (k.ArrowRight || k.d || k.D), U = alive && (k.ArrowUp || k.w || k.W), D = alive && (k.ArrowDown || k.s || k.S);
-    const J = alive && k[" "], DV = alive && (k.Shift || k.e || k.E || k.q || k.Q || k.c || k.C || k.dive);
-    const wasWet = S.inWater; S.inWater = isWater(S.x, S.z) && S.y < 0.6; if (S.inWater && !wasWet && S.t > 0.5) sfx("splash", 0.06);
+    const wasWet = S.inWater; S.inWater = isWater(S.x, S.z) && S.y < 0.6; if (S.inWater && !wasWet && S.t > 0.5) { sfx("splash", 0.06); fx("splash", S.x, S.z); }
+    // In water the down arrow (or S) dives; on land it backs up. Shift, E, Q, C, and the touch Dive button also dive.
+    const J = alive && k[" "], DV = alive && (k.Shift || k.e || k.E || k.q || k.Q || k.c || k.C || k.dive || (D && S.inWater));
     // Steering: in fast water, canals near right angles turn more sharply
     let turn = 2.6;
     if (W.flow && S.inWater) turn *= 0.55 + 0.45 * clamp(1 - Math.abs(degOf(t.canal) - 93) / 22, 0, 1);
@@ -975,7 +1101,7 @@
       }
     } else {
       if (L) S.heading += turn * dt; if (Rr) S.heading -= turn * dt;
-      target = U ? top : D ? -top * 0.45 : 0;
+      target = U ? top : D && !S.inWater ? -top * 0.45 : 0;
     }
     if (!touchMode) S.camYaw = S.heading;
     else if (!look && Math.abs(S.speed) > 1) S.camYaw = lerpAngle(S.camYaw, S.heading, Math.min(1, 0.7 * dt));
@@ -994,6 +1120,20 @@
       S.vy -= 22 * dt; S.y += S.vy * dt;
       if (S.y <= gy + 0.5) { S.y = gy + 0.5; S.vy = J ? 8 : 0; if (J) beep(330, 0.05, "triangle", 0.03); }
     }
+    // Belly-slide: step onto the top of the slide and you whoosh down into the water
+    const sl = S.slide;
+    if (sl) {
+      const top = sl.pts[0], dTop = Math.hypot(S.x - top[0], S.z - top[2]);
+      if (sl.t < 0) { if (!sl.armed && dTop > 3.5) sl.armed = true; if (sl.armed && alive && dTop < 2.6) { sl.t = 0; sl.armed = false; sfx("splash", 0.03); beep(520, 0.25, "sine", 0.04); } }
+      if (sl.t >= 0) {
+        sl.t += dt / 1.1; const u = Math.min(1, sl.t) * (sl.pts.length - 1), i = Math.min(sl.pts.length - 2, Math.floor(u)), f = u - i, a = sl.pts[i], b = sl.pts[i + 1];
+        S.x = lerp(a[0], b[0], f); S.z = lerp(a[2], b[2], f); S.y = lerp(a[1], b[1], f) + 0.35; S.vy = 0;
+        S.heading = Math.atan2(sl.pts[10][0] - top[0], sl.pts[10][2] - top[2]); S.camYaw = S.heading;
+        if (sl.t >= 1) { sl.t = -1; S.speed = 13; S.y = Math.min(S.y, -0.2); fx("splash", S.x, S.z); sfx("splash", 0.09); bump("slide", "slide"); showFact("slide"); toast(G.hab === "snow" ? "Wheee! Otters slide on snow to travel fast." : "Wheee! Otters slide down muddy banks for fun."); }
+      }
+      sl.beacon.visible = S.tasks.some(t => t.kind === "slide" && t.have < t.need);
+    }
+    S.dy = lerp(S.dy, (S.y - (S.prevY ?? S.y)) / Math.max(dt, 0.001), 0.2); S.prevY = S.y;
     S.depth = Math.min(0, S.y);
     const diving = S.y < -0.9, exposed = !diving && !(S.world.cover.some(([x, z]) => Math.hypot(x - S.x, z - S.z) < 2.2));
     // Energy: climate and traits set the cost of staying warm or cool
@@ -1018,6 +1158,7 @@
         it.a += it.sp * dt; const nx2 = it.hx + Math.cos(it.a) * it.r, nz2 = it.hz + Math.sin(it.a) * it.r;
         if (isWater(nx2, nz2)) { it.x = nx2; it.z = nz2; }
         it.m.rotation.y = Math.atan2(-Math.sin(it.a), Math.cos(it.a)) + Math.PI;
+        if (it.m.userData.tail) it.m.userData.tail.rotation.y = Math.sin(S.t * 11 + it.a * 5) * 0.45;
         if (W.murky) it.m.visible = Math.hypot(it.x - S.x, it.z - S.z) < 6 + t.cochlea * 0.12 || !isWater(S.x, S.z);
       } else { it.m.rotation.y += dt * 0.5; }
       it.m.position.set(it.x, it.y + (it.f.crawl ? 0 : Math.sin(S.t * 3 + it.a) * 0.08), it.z);
@@ -1029,6 +1170,32 @@
         if (it.f.rare) { S.golden = true; jingle(); toast("You caught the golden fish! Bonus pup!"); }
       }
     });
+    // Den: pick up bundles of grass and carry them home
+    if (S.den) {
+      S.bedding.forEach(b => {
+        if (b.got) return; b.m.userData.ring.scale.setScalar(1 + Math.sin(S.t * 4) * 0.12);
+        if (alive && S.carry < 3 && Math.hypot(b.x - S.x, b.z - S.z) < 1.9) {
+          b.got = true; S.scene.remove(b.m); S.carry++; beep(700, 0.06, "triangle", 0.04);
+          toast(S.carry === 1 ? "You picked up some dry grass. Carry it to your den!" : `Carrying ${S.carry} bundles of grass.`);
+        }
+      });
+      const need = S.tasks.find(t => t.kind === "den");
+      if (alive && S.carry > 0 && Math.hypot(S.den.x - S.x, S.den.z - S.z) < 3.4) {
+        for (; S.carry > 0; S.carry--) { if (S.den.lined < 3) S.den.m.userData.lining[S.den.lined].visible = true; S.den.lined++; bump("den", "den"); }
+        sfx("sparkle", 0.07); showFact("den");
+        if (need && need.have < need.need) toast(`Your den is cozier! ${need.need - need.have} more to go.`);
+      }
+      S.den.beacon.visible = !!need && need.have < need.need;
+      S.den.beacon.material.opacity = 0.25 + Math.sin(S.t * 3) * 0.1;
+    }
+    // Bubbles while diving, wake ripples while swimming at the surface
+    S.fxT -= dt;
+    if (S.inWater && alive && S.fxT <= 0) {
+      if (S.y < -0.6) { fx("bubble", S.x, S.z, S.y + 0.4); S.fxT = 0.14; }
+      else if (Math.abs(S.speed) > 3) { fx("wake", S.x - Math.sin(S.heading) * 0.9, S.z - Math.cos(S.heading) * 0.9); S.fxT = 0.28; }
+      else S.fxT = 0.1;
+    }
+    updateFx(dt);
     // Landmark and friends
     if (S.place && !S.place.found && Math.hypot(S.place.x - S.x, S.place.z - S.z) < 4.5) { S.place.found = true; S.place.beacon.visible = false; bump("visit"); }
     if (S.place) S.place.beacon.material.opacity = 0.25 + Math.sin(S.t * 3) * 0.1;
@@ -1174,7 +1341,10 @@
   function draw3D() {
     const W = WATER[G.hab], Lc = LAND[G.hab], o = S.otter, t = S.t;
     o.position.set(S.x, S.y, S.z); o.rotation.y = S.heading;
-    o.rotation.x = S.inWater ? clamp(-S.speed * 0.01, -0.2, 0.2) : 0;
+    // Nose tips down when diving and up when surfacing; belly flat on the slide
+    o.rotation.x = S.slide && S.slide.t >= 0 ? 0.35 : S.inWater || S.y < 0 ? clamp(-S.dy * 0.16, -0.55, 0.55) : 0;
+    if (S.carryM) { const sc = o.userData.scale; S.carryM.visible = S.carry > 0; S.carryM.position.set(S.x + Math.sin(S.heading) * 1.75 * sc, S.y + 0.15 * sc, S.z + Math.cos(S.heading) * 1.75 * sc); S.carryM.rotation.y = S.heading; S.carryM.scale.setScalar(0.55 + S.carry * 0.15); }
+    if (S.world.clouds) S.world.clouds.rotation.y = t * 0.004;
     const moving = Math.abs(S.speed) > 0.5;
     o.userData.legs.forEach((l, i) => l.rotation.x = moving && !S.inWater ? Math.sin(t * 14 + (i % 2) * Math.PI) * 0.6 : 0);
     o.userData.tail.rotation.y = Math.sin(t * (S.inWater ? 8 : 4)) * 0.3;
@@ -1239,6 +1409,9 @@
     brain:    SV('<path d="M16 6 C10 4 5 8 6 14 C3 17 5 24 10 24 C12 28 16 27 16 25 C16 27 20 28 22 24 C27 24 29 17 26 14 C27 8 22 4 16 6Z" fill="#ff9fc8"/><path d="M16 6 V25 M10 12 Q13 14 11 17 M22 12 Q19 14 21 17" fill="none" stroke-width="1.6"/>'),
     body:     SV('<ellipse cx="16" cy="18" rx="12" ry="8" fill="#9a6440"/><circle cx="26" cy="12" r="5" fill="#9a6440"/>'),
   };
+  ICON.den = SV('<path d="M3 27 Q5 10 16 9 Q27 10 29 27 Z" fill="#8a6440"/><path d="M11 27 Q11 18 16 18 Q21 18 21 27 Z" fill="#2a1a10"/><path d="M12 25 L20 25" stroke="#d8c070" stroke-width="2.4"/><path d="M8 13 Q5 9 3 10 M24 12 Q27 8 29 10" fill="none" stroke="#4a3020"/>');
+  ICON.grass = SV('<path d="M10 28 L13 6 M16 28 L16 4 M22 28 L19 6 M7 28 L5 10 M25 28 L27 10" fill="none" stroke="#c8b050" stroke-width="2.6"/><path d="M8 20 L24 20" stroke="#6b4a2b" stroke-width="3.2"/>');
+  ICON.slide = SV('<path d="M3 7 L3 28 L29 28 Q14 23 3 7 Z" fill="#8a6440"/><path d="M19 28 Q24 25 30 27" fill="none" stroke="#2b8fc0" stroke-width="2.6"/><ellipse cx="11" cy="17" rx="5.5" ry="2.6" fill="#5a3520" transform="rotate(48 11 17)"/>');
   ICON.storm = SV('<path d="M7 17 Q3 17 3 13 Q3 9 8 9 Q9 4 15 4 Q21 4 22 9 Q28 9 28 14 Q28 17 24 17 Z" fill="#8a93ad"/><path d="M15 17 L11 24 L15 24 L13 30 L20 21 L16 21 L18 17" fill="#ffd23f"/>');
   const TICON = {
     size: ICON.body,
@@ -1255,7 +1428,7 @@
   };
   const KEY = k => `<kbd class="og-key">${k}</kbd>`;
   const coarse = matchMedia("(pointer: coarse)").matches;
-  function taskIcon(t) { return t.kind === "eat" ? ICON[t.what] : t.kind === "dodge" ? ICON.eagle : t.kind === "escape" ? ICON[t.what] : t.kind === "under" ? ICON.logs : t.kind === "treasure" ? ICON.gem : t.kind === "friends" ? ICON.friends : ICON.flag; }
+  function taskIcon(t) { return t.kind === "eat" ? ICON[t.what] : t.kind === "dodge" ? ICON.eagle : t.kind === "escape" ? ICON[t.what] : t.kind === "under" ? ICON.logs : t.kind === "treasure" ? ICON.gem : t.kind === "friends" ? ICON.friends : t.kind === "den" ? ICON.den : t.kind === "slide" ? ICON.slide : ICON.flag; }
   /* ----- Briefing before each season ----- */
   function traitTips() {
     const t = lead().t, tips = [];
@@ -1284,7 +1457,7 @@
          <div class="og-ctl"><span class="og-keys-row">${KEY("Dive")}</span><small>Dive</small></div>`
       : `<div class="og-ctl"><span class="og-arrows">${KEY("▲")}<span>${KEY("◀")}${KEY("▼")}${KEY("▶")}</span></span><small>Move</small></div>
          <div class="og-ctl"><span class="og-keys-row">${KEY("Space")}</span><small>Jump / swim up</small></div>
-         <div class="og-ctl"><span class="og-keys-row">${KEY("Shift")}</span><small>Dive</small></div>`;
+         <div class="og-ctl"><span class="og-keys-row">${KEY("▼")}<span class="og-or">or</span>${KEY("Shift")}</span><small>Dive (in water)</small></div>`;
     screen(`<div class="og-card og-wide og-brief">${BACK}
       <p class="og-badge">Generation ${G.gen - 1} · ${HAB[G.hab].name}</p>
       ${plan.year !== "normal" ? `<div class="og-year og-year-${plan.year}">${ICON[Y.icon]}<b>${Y.name}!</b><span>${YEAR_TEXT[plan.year][G.hab]} ${plan.year === "hard" ? "Goals are tougher and fewer otters will survive." : "Goals are easier and more otters will survive."}</span></div>` : ""}
@@ -1299,6 +1472,8 @@
           <div class="og-row">${ICON.heart}${ICON.heart}${ICON.heart}<small>3 hearts</small></div>
           <div class="og-row">${ICON.trout}<b class="og-arrow">➜</b>${ICON.bolt}<small>Eat for energy</small></div>
           <div class="og-row">${ICON.gem}<b class="og-arrow">➜</b>${ICON.heart}<small>Grab sparkly treasure</small></div>
+          ${tasks.some(t => t.kind === "den") ? `<div class="og-row">${ICON.grass}<b class="og-arrow">➜</b>${ICON.den}<small>Carry grass to the orange beam</small></div>` : ""}
+          ${tasks.some(t => t.kind === "slide") ? `<div class="og-row">${ICON.slide}<b class="og-arrow">➜</b>${ICON.water}<small>Walk to the blue beam and slide</small></div>` : ""}
         </section>
         <section><h3 class="og-mini">Your otter here</h3>
           ${traitTips().map(([ic, txt]) => `<div class="og-row">${ICON[ic]}<small>${txt}</small></div>`).join("")}
@@ -1306,7 +1481,7 @@
       </div>
       ${CL && G.opts.pred !== false ? predBlock() : ""}
       <div class="og-controls">${controls}</div>
-      <p class="og-sub og-small">Take your time! The season ends when you finish all 3 goals. Stuck? Tap <b>End season</b>. Finishing at least 2 goals still keeps your otter safe.</p>${(coarse || touchMode) && matchMedia("(orientation: portrait)").matches ? '<p class="og-sub og-small">📱 Tip: turn your phone sideways for a bigger view.</p>' : ""}
+      <p class="og-sub og-small">Take your time! The season ends when you finish all ${tasks.length} goals. Stuck? Tap <b>End season</b>. Finishing at least 2 goals still keeps your otter safe.</p>${(coarse || touchMode) && matchMedia("(orientation: portrait)").matches ? '<p class="og-sub og-small">📱 Tip: turn your phone sideways for a bigger view.</p>' : ""}
       <button type="button" class="og-btn" id="og-go">Start season ▶</button></div>`);
     $("og-go").addEventListener("click", () => { beep(660, 0.1, "triangle"); startSeason(); });
     onBack(G.back);
@@ -1333,10 +1508,10 @@
     let alive = G.pop.filter(o => o.alive);
     while (alive.length < 3) { const i = ranked.find(j => !G.pop[j].alive && !(G.pop[j].lead && S.dead)); if (i === undefined) break; G.pop[i].alive = true; alive = G.pop.filter(o => o.alive); }
     const drift = ranked.slice(0, 3).some(i => !G.pop[i].alive && !G.pop[i].lead);
-    Object.assign(G, { lastFood: S.food, lastDone: done, lastAll: all, lastDead: S.dead, lastCause: S.cause, lastGolden: S.golden, drift });
+    Object.assign(G, { lastFood: S.food, lastDone: done, lastTotal: S.tasks.length || 3, lastAll: all, lastDead: S.dead, lastCause: S.cause, lastGolden: S.golden, drift });
     const me = G.pop.find(o => o.lead);
     G.life.push({ gen: G.gen, hab: G.hab, year: G.lastYear, food: S.counts || {}, ev: S.ev || {}, finds: S.finds || [], hits: S.hits || 0, dead: !!S.dead, cause: S.cause || "",
-      done: G.lastDone, survived: !!(me && me.alive), pups: me && me.alive ? G.lastDone + (S.golden ? 1 : 0) : 0, golden: !!S.golden });
+      done: G.lastDone, survived: !!(me && me.alive), pups: me && me.alive ? Math.min(3, G.lastDone) + (S.golden ? 1 : 0) : 0, golden: !!S.golden });
     G.life = G.life.slice(-40);
     G.plan = null; screenSurvival(f); idleLoop(); flag("life");
   }
@@ -1346,7 +1521,7 @@
     const fw = surv.map(o => 0.02 + fitness(o.t, G.hab) ** 2);   // fitter parents raise many more pups
     const pick = () => { let r = Math.random() * fw.reduce((a, b) => a + b, 0); for (let i = 0; i < surv.length; i++) { r -= fw[i]; if (r <= 0) return surv[i]; } return surv[surv.length - 1]; };
     const leadParent = surv.find(o => o.lead);
-    const extra = leadParent ? G.lastDone + (G.lastGolden ? 1 : 0) : 0;
+    const extra = leadParent ? Math.min(3, G.lastDone) + (G.lastGolden ? 1 : 0) : 0;
     const pups = []; let mutated = false;
     const before = meanTraits(G.pop), survM = meanTraits(surv), rec = [];
     for (let i = 0; i < POP; i++) {
@@ -1406,6 +1581,7 @@
     vibrissae: ["Vibrissae", "Stiff, sensitive whiskers. Otters use them to feel the water move when a fish swims by.", /\bvibrissae\b/i],
     cochlea: ["Cochlea", "The snail-shaped spiral in the inner ear that senses sound.", /\bcochleas?\b/i],
     canals: ["Semicircular canals", "Three looping tubes in the inner ear that sense balance and turning of the head.", /\b(semicircular )?canals?\b/i],
+    den: ["Natal den", "A dry, hidden den where a mother otter gives birth to and raises her pups. River otters often move into old burrows dug by other animals.", /\bnatal dens?\b/i],
     endocast: ["Endocast", "A model of the space inside the skull where the brain sat. Scientists use endocasts to study brain size and shape.", /\bendocasts?\b/i],
   };
   function linkTerms(root) {
@@ -1477,6 +1653,81 @@
     $("og-meet-go").addEventListener("click", () => { beep(660, 0.1, "triangle"); next(); });
     onBack(screenTitle);
   }
+  /* ----- Intro: a short animated story that explains the goal ----- */
+  const INTRO = [
+    { h: "You are a river otter", p: "Each season you play as one otter in a 3D world. Swim, explore, and find food." },
+    { h: "Finish the season's goals", p: "Eat fish, dodge predators, and finish your goals. In the water, press ▼ (or the Dive button) to dive deep." },
+    { h: "Make a home and play", p: "Carry dry grass to line your den, and slide down muddy banks like real otters. Every goal you finish means extra pups." },
+    { h: "Watch your otters evolve", p: "Pups inherit their parents' traits. Over many generations, the whole population evolves to fit its habitat. That is your mission!" },
+  ];
+  function introFrame(c, scene, tt) {
+    const W = 480, H = 270, sea = 168;
+    const sky = c.createLinearGradient(0, 0, 0, sea); sky.addColorStop(0, scene === 3 ? "#2b1d5c" : "#5fb4ef"); sky.addColorStop(1, scene === 3 ? "#ff8fb8" : "#d6f0ff");
+    c.fillStyle = sky; c.fillRect(0, 0, W, sea);
+    if (scene !== 3) { c.fillStyle = "rgba(255,255,255,0.9)"; [[80, 40], [300, 28], [420, 55]].forEach(([x, y], i) => { const dx = ((x + tt * 6 * (i + 1)) % (W + 80)) - 40; c.beginPath(); c.ellipse(dx, y, 30, 10, 0, 0, 7); c.ellipse(dx + 18, y - 6, 18, 9, 0, 0, 7); c.fill(); }); }
+    c.fillStyle = "#4f8a5f"; c.beginPath(); c.moveTo(0, sea); for (let x = 0; x <= W; x += 40) c.lineTo(x, sea - 22 - Math.sin(x * 0.03) * 12); c.lineTo(W, sea); c.fill();
+    const wg = c.createLinearGradient(0, sea, 0, H); wg.addColorStop(0, "#58c6e0"); wg.addColorStop(1, "#1f5f8a"); c.fillStyle = wg; c.fillRect(0, sea, W, H - sea);
+    c.strokeStyle = "rgba(255,255,255,0.6)"; c.lineWidth = 2; c.beginPath(); for (let x = 0; x <= W; x += 8) c.lineTo(x, sea + Math.sin(x * 0.06 + tt * 3) * 2); c.stroke();
+    const fish = (x, y, f = 1, col = "#ff8fb0") => { c.save(); c.translate(x, y); c.scale(f, 1); c.fillStyle = col; c.strokeStyle = "#0b0a10"; c.lineWidth = 1.5; c.beginPath(); c.ellipse(0, 0, 11, 6, 0, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.moveTo(-10, 0); c.lineTo(-18, -6); c.lineTo(-18, 6); c.closePath(); c.fill(); c.stroke(); c.restore(); };
+    const T = { size: 55, fur: 55, ext: 50, cochlea: 50, canal: valOfDeg(84), brain: 50 };
+    const plant = (x, h) => { c.strokeStyle = "#3f8a4a"; c.lineWidth = 3; c.beginPath(); c.moveTo(x, H); c.quadraticCurveTo(x + Math.sin(tt * 2 + x) * 8, H - h / 2, x + Math.sin(tt * 2 + x) * 4, H - h); c.stroke(); };
+    [40, 52, 210, 380, 395, 450].forEach((x, i) => plant(x, 40 + (i % 3) * 14));
+    if (scene === 0) {
+      const x = ((tt * 60) % (W + 140)) - 70;
+      drawOtter(c, x, sea + 16, T, { swim: true, time: tt, moving: true, k: 0.9 });
+      fish(((W - tt * 40) % (W + 60) + W + 60) % (W + 60) - 30, 225, -1); fish(((W + 200 - tt * 30) % (W + 60) + W + 60) % (W + 60) - 30, 240, -1, "#c9d6e8");
+    } else if (scene === 1) {
+      const k = (tt % 4) / 4, dive = Math.sin(Math.min(1, k * 1.6) * Math.PI), x = 90 + k * 280, y = sea + 16 + dive * 70;
+      fish(330 - k * 40, 235, -1);
+      const ex = 360 - k * 200, ey = 40 + Math.sin(tt * 3) * 6; c.fillStyle = "#3b2a1e"; c.beginPath(); c.moveTo(ex - 40, ey); c.quadraticCurveTo(ex - 15, ey - 18 * Math.sin(tt * 8), ex, ey); c.quadraticCurveTo(ex + 15, ey - 18 * Math.sin(tt * 8), ex + 40, ey); c.quadraticCurveTo(ex, ey + 12, ex - 40, ey); c.fill(); c.fillStyle = "#fff"; c.beginPath(); c.arc(ex - 2, ey - 2, 7, 0, 7); c.fill();
+      drawOtter(c, x, y, T, { swim: true, time: tt, moving: true, k: 0.85, tilt: dive > 0.05 && k < 0.31 ? 0.5 : k > 0.31 && dive > 0.05 ? -0.4 : 0 });
+      if (dive > 0.3) for (let i = 0; i < 4; i++) { c.fillStyle = "rgba(230,250,255,0.8)"; c.beginPath(); c.arc(x - 20 - i * 8, y - 14 - ((tt * 40 + i * 9) % 30), 2.5, 0, 7); c.fill(); }
+      c.fillStyle = "#fff"; c.strokeStyle = "#0b0a10"; c.lineWidth = 2; c.beginPath(); c.roundRect ? c.roundRect(W - 62, H - 54, 44, 40, 8) : c.rect(W - 62, H - 54, 44, 40); c.fill(); c.stroke();
+      c.fillStyle = k < 0.31 ? "#ff5fa2" : "#0b0a10"; c.beginPath(); c.moveTo(W - 40, H - 22); c.lineTo(W - 52, H - 44); c.lineTo(W - 28, H - 44); c.closePath(); c.fill();
+    } else if (scene === 2) {
+      c.fillStyle = "#6b4a30"; c.beginPath(); c.moveTo(250, sea - 20); c.quadraticCurveTo(330, sea - 110, 420, sea - 20); c.fill(); c.fillStyle = "#120c08"; c.beginPath(); c.ellipse(335, sea - 30, 22, 18, 0, 0, 7); c.fill();
+      c.strokeStyle = "#4a3020"; c.lineWidth = 3; c.beginPath(); c.arc(335, sea - 30, 30, Math.PI * 1.1, Math.PI * 1.9); c.stroke();
+      const lined = Math.floor((tt % 6) / 2); c.strokeStyle = "#d8c070"; c.lineWidth = 2.5; for (let i = 0; i < lined; i++) { c.beginPath(); c.moveTo(322 + i * 9, sea - 16); c.lineTo(332 + i * 9, sea - 22); c.stroke(); }
+      c.fillStyle = "#4a3220"; c.beginPath(); c.moveTo(0, sea - 60); c.lineTo(110, sea); c.lineTo(0, sea); c.fill();
+      const k = (tt % 2) / 2, x = 70 + k * 210;
+      drawOtter(c, x, sea - 20 + (x < 110 ? -(110 - x) * 0.5 : 0), T, { time: tt, moving: true, k: 0.75 });
+      c.strokeStyle = "#c8b050"; c.lineWidth = 2.5; for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(x + 32, sea - 38 + i * 2); c.lineTo(x + 50, sea - 36 + i * 3); c.stroke(); }
+    } else {
+      const g = Math.min(1, (tt % 6) / 4);
+      c.fillStyle = "#7fbf5a"; c.fillRect(0, sea - 26, W, 26);
+      for (let i = 0; i < 4; i++) {
+        const tr = { size: 40 + g * 25 + i * 3, fur: 30 + g * 50 + i * 4, ext: 70 - g * 35, cochlea: 50, canal: valOfDeg(84), brain: 45 + g * 15 };
+        drawOtter(c, 70 + i * 110, sea - 6, tr, { time: tt, k: 0.62 + (i % 2) * 0.06, face: i % 2 ? -1 : 1 });
+      }
+      c.fillStyle = "#fff"; c.font = "700 18px Fredoka, Arial, sans-serif"; c.textAlign = "center"; c.fillText("Generation " + Math.round(g * GENS), W / 2, 34);
+      c.fillStyle = "rgba(255,255,255,0.25)"; c.fillRect(140, 44, 200, 8); c.fillStyle = "#ffd23f"; c.fillRect(140, 44, 200 * g, 8);
+    }
+  }
+  function screenIntro(next) {
+    G.screen = "intro"; let i = 0, t0 = performance.now(), raf = 0;
+    screen(`<div class="og-card og-wide og-intro">
+      <p class="og-badge">How to play</p>
+      <canvas id="og-intro-cv" width="480" height="270" aria-hidden="true"></canvas>
+      <div class="og-intro-txt" aria-live="polite"><h2 class="og-h" id="og-intro-h"></h2><p class="og-sub" id="og-intro-p"></p></div>
+      <div class="og-intro-dots">${INTRO.map((_, k) => `<i data-k="${k}"></i>`).join("")}</div>
+      <div class="og-actions"><button type="button" class="og-btn ghost" id="og-intro-skip">Skip</button><button type="button" class="og-btn" id="og-intro-next">Next ▶</button></div></div>`);
+    const cv = $("og-intro-cv"), c = cv.getContext("2d"), dpr = Math.min(devicePixelRatio || 1, 2); cv.width = 480 * dpr; cv.height = 270 * dpr;
+    const show = k => {
+      i = k; t0 = performance.now(); $("og-intro-h").textContent = INTRO[k].h; $("og-intro-p").textContent = INTRO[k].p;
+      document.querySelectorAll(".og-intro-dots i").forEach((d, j) => d.classList.toggle("on", j <= k));
+      $("og-intro-next").textContent = k === INTRO.length - 1 ? "Let's play ▶" : "Next ▶"; if (reduce) draw();
+    };
+    const finish = () => { cancelAnimationFrame(raf); G.intro = true; save(); next(); };
+    const draw = () => { c.setTransform(dpr, 0, 0, dpr, 0, 0); introFrame(c, i, reduce ? 1.5 : (performance.now() - t0) / 1000); };
+    const tick = () => {
+      if (!cv.isConnected) return;
+      draw(); if ((performance.now() - t0) > 6500 && i < INTRO.length - 1) show(i + 1);
+      raf = requestAnimationFrame(tick);
+    };
+    $("og-intro-next").addEventListener("click", () => { beep(620, 0.07, "triangle", 0.04); if (i < INTRO.length - 1) show(i + 1); else finish(); });
+    $("og-intro-skip").addEventListener("click", finish);
+    show(0); if (!reduce) raf = requestAnimationFrame(tick);
+  }
   function screenWords() {
     G.screen = "words";
     screen(`<div class="og-card og-wide">${BACK}
@@ -1487,6 +1738,15 @@
     onBack(screenTitle); $("og-words-ok").addEventListener("click", screenTitle);
   }
   applyOpts();
+  { const st = document.createElement("style"); st.textContent = `
+    .og-intro canvas { width: min(100%, 26rem); margin: 0 auto; aspect-ratio: 16 / 9; border: 3px solid #0b0a10; border-radius: 14px; background: #5fb4ef; display: block; }
+    .og-intro-txt { min-height: 5.2rem; display: grid; gap: 0.3rem; align-content: start; }
+    .og-intro-txt .og-h { margin: 0; }
+    .og-intro-dots { display: flex; gap: 0.4rem; justify-content: center; }
+    .og-intro-dots i { width: 0.7rem; height: 0.7rem; border-radius: 50%; border: 2px solid #0b0a10; background: #fff; }
+    .og-intro-dots i.on { background: #ff5fa2; }
+    .og-or { font: 600 0.75rem var(--og-font, sans-serif); color: #6b6380; margin: 0 0.25rem; align-self: center; }
+    @media (max-height: 560px) { .og-intro canvas { width: auto; height: 34vh; } .og-intro-txt { min-height: 0; } }`; document.head.appendChild(st); }
 
   function screenSettings(next, back = screenTitle) {
     G.screen = "settings"; G.back = back;
@@ -1511,8 +1771,9 @@
   function newGame() {
     G.inRun = false; G.pop = []; G.history = []; G.gen = 1; G.habSeasons = {}; G.plan = null; G.life = []; save(); updatePanels();
     if (window.SQ_track && !CL) window.SQ_track("play", "otter-game");
-    if (CL && !G.met) { screenMeet(() => screenSettings(() => screenHabitat(true))); return; }
-    screenSettings(() => screenHabitat(true));
+    const go = () => screenSettings(() => screenHabitat(true)), afterIntro = CL && !G.met ? () => screenMeet(go) : go;
+    if (!G.intro) { screenIntro(afterIntro); return; }
+    afterIntro();
   }
   function screenTitle() {
     G.screen = "title";
@@ -1527,10 +1788,12 @@
         <li><span><b>Watch the population evolve</b> to fit its habitat.</span></li>
       </ol>`}
       <div class="og-actions">${saved ? `<button type="button" class="og-btn" id="og-continue">▶ Continue · Gen ${G.gen - 1}</button><button type="button" class="og-btn ghost" id="og-play">New game</button>` : '<button type="button" class="og-btn" id="og-play">Play</button>'}</div>
+      <button type="button" class="og-link" id="og-howto">▶ Watch how to play</button>
       ${saved ? '<p class="og-sub og-small">A new game erases your current generations. Your outfits, Otter-dex, treasures, and journal stay.</p>' : ""}
       ${CL ? '<div class="tg-cl-links"><button type="button" class="og-btn ghost" id="og-meet">🦦 Meet the river otter</button><button type="button" class="og-link" id="og-words">Key words</button><a class="og-link" href="otter-teachers.html">For teachers</a></div>' : ""}
       ${hasCollections() || saved ? '<button type="button" class="og-link" id="og-erase">Erase everything and start fresh</button>' : ""}</div>`);
     if (CL) { $("og-meet").addEventListener("click", () => screenMeet(screenTitle)); $("og-words").addEventListener("click", screenWords); }
+    $("og-howto").addEventListener("click", () => screenIntro(screenTitle));
     const cont = $("og-continue"); if (cont) cont.addEventListener("click", () => { beep(660, 0.1, "triangle"); screenBriefing(); });
     $("og-play").addEventListener("click", () => { beep(660, 0.1, "triangle"); newGame(); });
     const er = $("og-erase"); if (er) er.addEventListener("click", screenErase);
@@ -1571,7 +1834,7 @@
     screen(`<div class="og-card og-wide">
       <p class="og-badge">Generation ${G.gen - 1} · ${HAB[G.hab].name}</p>
       <h2 class="og-h">Season over! Who survived?</h2>
-      <p class="og-sub">${G.lastDead ? `Your otter was lost. ${G.lastCause} You'll play next season as a pup from another family.` : `Your otter ate <b>${G.lastFood}</b> food and finished <b>${G.lastDone} of 3</b> goals${G.lastDone >= 2 ? ", so it survives and raises extra pups" : ""}.`} Across the population, otters whose traits suit this habitat had better odds.${G.lastYear === "hard" ? " It was a hard year, so selection was stronger." : G.lastYear === "good" ? " It was a good year, so more otters made it." : ""}</p>
+      <p class="og-sub">${G.lastDead ? `Your otter was lost. ${G.lastCause} You'll play next season as a pup from another family.` : `Your otter ate <b>${G.lastFood}</b> food and finished <b>${G.lastDone} of ${G.lastTotal || 3}</b> goals${G.lastDone >= 2 ? ", so it survives and raises extra pups" : ""}.`} Across the population, otters whose traits suit this habitat had better odds.${G.lastYear === "hard" ? " It was a hard year, so selection was stronger." : G.lastYear === "good" ? " It was a good year, so more otters made it." : ""}</p>
       <div class="og-grid" id="og-grid">${G.pop.map((o, i) => portrait(o, i)).join("")}</div>
       <p class="og-result" id="og-result" aria-live="polite"></p>
       <button type="button" class="og-btn" id="og-next" disabled>See the pups →</button></div>`);
@@ -1912,7 +2175,9 @@
     const entries = G.life.slice().reverse().map(e => {
       const food = Object.entries(e.food).map(([k, n]) => `${n} ${FOODK[k]}`).join(", ") || "nothing";
       const esc = Object.entries(e.ev).filter(([k]) => /^(dodge|escape|under)/.test(k)).map(([k, n]) => { const [kind, what] = k.split(":"); return kind === "dodge" ? `dodged the eagle ×${n}` : kind === "under" ? `dove under ${n} log${n > 1 ? "s" : ""}` : `escaped the ${what}`; });
-      const fr = e.ev.friends ? [`made ${e.ev.friends} otter friend${e.ev.friends > 1 ? "s" : ""}`] : [];
+      const fr = (e.ev.friends ? [`made ${e.ev.friends} otter friend${e.ev.friends > 1 ? "s" : ""}`] : [])
+        .concat(e.ev["den:den"] ? [`lined the den with ${e.ev["den:den"]} bundle${e.ev["den:den"] > 1 ? "s" : ""} of grass`] : [])
+        .concat(e.ev["slide:slide"] ? [`slid down the ${e.hab === "snow" ? "snow" : "mud"} slide ${e.ev["slide:slide"] === 1 ? "once" : e.ev["slide:slide"] + " times"}`] : []);
       const out = e.dead ? `Lost this season. ${e.cause} The family carried on through a cousin's pup.` : e.survived ? `Survived and raised pups${e.pups ? `, including ${e.pups} extra for finishing goals` : ""}.` : "Didn't survive the season. A pup from another family carried on.";
       return `<article class="og-lentry og-g-${e.hab}"><header><b>Generation ${e.gen - 1}</b><span>${HAB[e.hab].name} · ${YN[e.year] || "Normal year"}</span></header>
         <p>Ate ${food}.${esc.concat(fr).length ? " " + esc.concat(fr).join(", ").replace(/^./, c => c.toUpperCase()) + "." : ""}${e.finds.length ? " Found " + e.finds.join(", ") + "." : ""}${e.golden ? " Caught the golden fish!" : ""}</p>

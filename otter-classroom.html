@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
 <script src="assets/vendor/three-r149.min.js?v=1" defer></script>
 <script>window.OG_CLASSROOM = true;</script>
-<script src="otter-game.js?v=44" defer></script>
+<script src="otter-game.js?v=45" defer></script>
 <style>
 /* Classroom edition only */
 .og-term { all: unset; cursor: pointer; text-decoration: underline dotted 2px; text-underline-offset: 3px; text-decoration-color: #a47bff; font-weight: 600; }
@@ -89,7 +89,7 @@ body.og-big .og-card .og-small { font-size: .95em; }
       <div class="og">
         <div class="og-stage">
           <canvas id="og-canvas" aria-hidden="true"></canvas>
-          <canvas id="og-3d" tabindex="0" hidden aria-label="Otter Evolution 3D world. Arrow keys or WASD to move, Space to jump or swim up, Shift or E to dive."></canvas>
+          <canvas id="og-3d" tabindex="0" hidden aria-label="Otter Evolution 3D world. Arrow keys or WASD to move, Space to jump or swim up. In water, the down arrow, S, Shift, or E dives."></canvas>
           <div class="og-flash" id="og-stage-flash" aria-hidden="true"></div>
           <div class="og-hud" id="og-hud" hidden>
             <div class="og-hud-top">
@@ -125,7 +125,7 @@ body.og-big .og-card .og-small { font-size: .95em; }
           <button type="button" class="og-slot" data-win="dex" aria-label="Otter-dex (X)"><svg viewBox="0 0 32 32" aria-hidden="true" stroke="#0b0a10" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><circle cx="16" cy="18" r="9" fill="#9a6440"/><circle cx="9" cy="10" r="3.5" fill="#6b4a2b"/><circle cx="23" cy="10" r="3.5" fill="#6b4a2b"/><ellipse cx="16" cy="21" rx="5" ry="3.5" fill="#c99a6b"/><circle cx="12.5" cy="16" r="1.4" fill="#0b0a10" stroke="none"/><circle cx="19.5" cy="16" r="1.4" fill="#0b0a10" stroke="none"/><circle cx="16" cy="19.5" r="1.6" fill="#0b0a10" stroke="none"/></svg><span>Otter-dex</span><kbd>X</kbd><b class="og-badge-new" hidden>!</b></button>
           <button type="button" class="og-slot" data-win="treasure" aria-label="Treasures (T)"><svg viewBox="0 0 32 32" aria-hidden="true" stroke="#0b0a10" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 14 Q16 6 28 14 L28 26 L4 26 Z" fill="#8a6440"/><path d="M4 14 L28 14 M4 18 L28 18" fill="none"/><rect x="13" y="16" width="6" height="5" rx="1" fill="#ffd23f"/><path d="M9 9 L11 6 L13 9 Z M20 8 L23 5 L25 9 Z" fill="#a47bff" stroke-width="1.5"/></svg><span>Treasures</span><kbd>T</kbd><b class="og-badge-new" hidden>!</b></button>
         </nav>
-        <p class="og-help"><b>Touch:</b> left thumb to move, right thumb to swipe and look, plus Jump and Dive buttons. <b>Keyboard:</b> arrows or WASD to move · Space to jump and swim up · Shift or E to dive. Each season lasts until you finish its three goals (or tap End season), with predators to escape and an energy bar to keep full. The minimap highlights only what your goals need: the food to eat, the landmark, friends, or treasure. Tap the menu slots, or press J, L, K, V, O, X, or T, to open your Journal, Life story, Anatomy, Evolution chart, Wardrobe, Otter-dex, and Treasure chest. Opening a menu pauses the game.</p>
+        <p class="og-help"><b>Touch:</b> left thumb to move, right thumb to swipe and look, plus Jump and Dive buttons. <b>Keyboard:</b> arrows or WASD to move · Space to jump and swim up · in water, ▼ (down arrow) or S dives, and Shift or E work too. Each season lasts until you finish its four goals (or tap End season), with predators to escape and an energy bar to keep full. The minimap highlights only what your goals need: the food to eat, the landmark, friends, treasure, grass for your den, or the slide. New players see a short how-to-play intro, and you can watch it again from the title screen. Tap the menu slots, or press J, L, K, V, O, X, or T, to open your Journal, Life story, Anatomy, Evolution chart, Wardrobe, Otter-dex, and Treasure chest. Opening a menu pauses the game.</p>
 
         <div class="og-modal" id="og-modal" hidden role="dialog" aria-modal="true" aria-labelledby="og-modal-title">
           <div class="og-modal-box">

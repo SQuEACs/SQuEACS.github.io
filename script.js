@@ -5,6 +5,13 @@
    ============================================================ */
 const COUNTER_URL = "https://script.google.com/macros/s/AKfycbwX39W08Ex43gFEn0304uEZ386CL40Azq_WrvVnqJ6Faic6dcPQ8u9J7pmzw4o6awcn/exec";
 
+// The browser's own time zone setting (e.g. "America/Phoenix"). The Sheet turns
+// it into a rough place (country, or US state/time zone). No IP address or other
+// personal data is sent or stored.
+function timeZone() {
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { return ""; }
+}
+
 // Sends one event to the lab's Sheet. Fire-and-forget; never blocks the page.
 function track(event, model, label) {
   if (!COUNTER_URL) return;
@@ -14,7 +21,7 @@ function track(event, model, label) {
       mode: "no-cors",
       keepalive: true,
       headers: { "Content-Type": "text/plain" },
-      body: JSON.stringify({ event, model: model || "", label: label || "" })
+      body: JSON.stringify({ event, model: model || "", label: label || "", tz: timeZone() })
     }).catch(() => {});
   } catch (e) { /* counting is optional */ }
 }

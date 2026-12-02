@@ -245,7 +245,8 @@ dialog h3{margin-bottom:4px}
 .racer[data-z="climb"] .chim{animation:climb .5s steps(2) infinite}
 .racer[data-z="run"] .chim{animation:hop .35s ease-in-out infinite}
 @keyframes bob{50%{margin-top:6px}}@keyframes climb{50%{margin-top:-6px}}@keyframes hop{50%{margin-top:-8px}}
-.myst{top:84px;width:56px;height:44px;border-radius:50% 50% 40% 40%;background:#2a2233;display:grid;place-items:center;color:#fff;font-weight:800;font-size:1.2rem}
+.myst{top:76px;width:78px;height:52px;border-radius:12px;border:2.5px solid #2a2233;background:#2a2233;overflow:hidden}.myst img{width:100%;height:100%;object-fit:cover;object-position:50% 45%;display:block}.myst b{position:absolute;right:-2px;top:-2px;background:#ffd23f;color:#2a2233;border:2px solid #2a2233;border-radius:999px;font-size:.7rem;font-weight:800;padding:0 6px}
+.rival{display:flex;gap:10px;align-items:center}.rival img{width:96px;height:64px;object-fit:cover;object-position:50% 45%;border-radius:10px;border:2px solid var(--line)}
 .stars{font-size:1.3rem;color:#e0a400;letter-spacing:.05em}
 .restable tr.worst td{background:#ffe7c2;color:#4a3208}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -353,7 +354,7 @@ const STATIONS=[
   icon:()=>`<img src="art/ct-fisher.webp" alt="">`},
  {id:"explain",move:"Explain",game:"Shared Bones",color:"#c99aff",does:["Light up the same bones in a hand, a paw and two wings","Sort homologous from analogous","Watch a fin become an arm, then dig up the fossils"],std:["MS-LS4-1","MS-LS4-2"],earns:"Tiktaalik fin",
   icon:()=>`<img src="art/fin-tik.svg" alt="">`},
- {id:"test",move:"Test",game:"Build-a-Chimera",color:"#8fd694",does:["Build a chimera from the parts you earned","Three races against the hidden mystery chimera","Predict, race, earn stars, swap a part"],std:["4-LS1-1","MS-LS4-2"],earns:"",
+ {id:"test",move:"Test",game:"Build-a-Chimera",color:"#8fd694",does:["Build a chimera from the parts you earned","Three races against a real animal: an American mink","Predict, race, earn stars, swap a part"],std:["4-LS1-1","MS-LS4-2"],earns:"",
   icon:()=>`<img src="art/arm-bat.svg" alt="">`}
 ];
 function hub(){
@@ -771,7 +772,7 @@ const ZT={swim:["Pond","#9fd3f2"],climb:["Tree trunk","#b48a62"],run:["Meadow","
 const MISSIONS=[
  {name:"River run",say:"Swim the pond, cross the creek, climb the bank, and sprint home.",z:["swim","swim","climb","run"]},
  {name:"Treetop dash",say:"Race across the meadow and up two trees to the nest.",z:["run","climb","climb","run"]},
- {name:"Nut feast",say:"Crack the hardest nuts in the forest before the mystery chimera does.",z:["run","bite","climb","bite"]}
+ {name:"Nut feast",say:"Crack the hardest nuts in the forest before the mink does.",z:["run","bite","climb","bite"]}
 ];
 const MYST={swim:4,climb:3,run:4,bite:2};
 const imgFor=(slot,id)=>id==="fisher"?"art/ct-fisher.webp":id==="tik"?"art/fin-tik.svg":`art/${slot}-${id}.svg`;
@@ -795,11 +796,11 @@ function test(){
   const paintChim=()=>{$("#te-chim").innerHTML=chimeraSVG(pick); Object.keys(PARTS).forEach(k=>{const o=PARTS[k].opts.find(o=>o[0]===pick[k]); $("#sp-"+k).textContent=o[2];});};
   Object.keys(PARTS).forEach(k=>{$("#sl-"+k).value=pick[k]; $("#sl-"+k).onchange=e=>{ if(swapLeft<=0){e.target.value=pick[k];return;} pick[k]=e.target.value; if(swapLeft!==Infinity){swapLeft--; lockSelects();} paintChim();};});
   const lockSelects=()=>Object.keys(PARTS).forEach(k=>$("#sl-"+k).disabled=swapLeft<=0);
-  const track=()=>{const m=MISSIONS[round]; $("#te-track").innerHTML=m.z.map(z=>`<div class="zone z-${z}" style="background:${ZT[z][1]}"><span>${ZT[z][0]}</span></div>`).join("")+`<div class="racer" id="r-you">${chimeraSVG(pick)}</div><div class="racer myst" id="r-mys"><span>?</span></div>`;};
+  const track=()=>{const m=MISSIONS[round]; $("#te-track").innerHTML=m.z.map(z=>`<div class="zone z-${z}" style="background:${ZT[z][1]}"><span>${ZT[z][0]}</span></div>`).join("")+`<div class="racer" id="r-you">${chimeraSVG(pick)}</div><div class="racer myst" id="r-mys"><img src="art/mink.jpg" alt="American mink"><b>Mink</b></div>`;};
   const paintMission=()=>{const m=MISSIONS[round];
-    $("#te-m").innerHTML=`<p class="num">Race ${round+1} of 3 · ${m.name}</p><p>${m.say}</p><p class="stars">${stars.map((s,i)=>`<span title="Race ${i+1}">${"★".repeat(s)}${"☆".repeat(3-s)}</span>`).join(" ")}</p>
+    $("#te-m").innerHTML=`<p class="num">Race ${round+1} of 3 · ${m.name}</p><p>${m.say}</p>${round===0?`<div class="rival"><img src="art/mink.jpg" alt="American mink"><p class="note" style="margin:0"><b>Your rival: the American mink</b> (<i>Neogale vison</i>), a real animal, not a chimera. Partly webbed toes for swimming, sharp claws for climbing, a long bendy spine for running, and a strong bite. Can your chimera beat it?<br><span class="credit">Photo: Jonn Leffmann, <a href="https://creativecommons.org/licenses/by/3.0" target="_blank" rel="noopener">CC BY 3.0</a>, via Wikimedia Commons</span></p></div>`:""}<p class="stars">${stars.map((s,i)=>`<span title="Race ${i+1}">${"★".repeat(s)}${"☆".repeat(3-s)}</span>`).join(" ")}</p>
       ${round>0?`<p class="note">${swapLeft>0?"Pit stop: you may swap one part before this race.":"Part swapped. Ready to race."}</p>`:`<p class="note">Pick any parts you like for the first race.</p>`}
-      <p><b>${hi()?"Predict: where will your chimera lose the most time to the mystery chimera?":"Guess: where will your chimera be slowest?"}</b></p>
+      <p><b>${hi()?"Predict: where will your chimera lose the most time to the mink?":"Guess: where will your chimera be slowest?"}</b></p>
       <div class="seg" role="group" aria-label="Prediction">${[...new Set(m.z)].map(z=>`<button aria-pressed="${guess===z}" data-g="${z}">${ZT[z][0]}</button>`).join("")}</div>
       <p style="margin-top:10px"><button class="btn primary" id="te-go">Race!</button></p>`;
     $("#te-m").querySelector(".seg").onclick=e=>{const b=e.target.closest("[data-g]"); if(!b) return; guess=b.dataset.g; $("#te-m").querySelectorAll("[data-g]").forEach(x=>x.setAttribute("aria-pressed",x===b));};
@@ -818,8 +819,8 @@ function test(){
       let s=(win?1:0)+(TY<TM*0.85?1:0)+(guess===worst?1:0); stars[round]=Math.max(stars[round],s); raced=true;
       const weak=Object.entries(stat).filter(([k])=>m.z.includes(k)).sort((a,b)=>a[1]-b[1])[0][0];
       const tip={swim:"webbed feet, a fish tail fin, or a flat otter head",climb:"claws and toe pads, like the anole's, or the frog's grippy legs",run:"long legs with a long femur, like the human's or pigeon's",bite:"a skull with room for a big temporalis muscle"}[weak];
-      $("#te-res").innerHTML=`<div class="fb ${win?"ok":"no"}">${win?"You beat the mystery chimera!":"The mystery chimera won this time."} You: ${TY.toFixed(1)} s · Mystery: ${TM.toFixed(1)} s · ${"★".repeat(s)}${"☆".repeat(3-s)}</div>
-        <div style="overflow-x:auto"><table class="restable"><thead><tr><th>Stretch</th><th>Your stat</th><th>You</th><th>Mystery</th></tr></thead><tbody>${m.z.map((z,i)=>`<tr${z===worst?' class="worst"':""}><td>${ZT[z][0]}</td><td class="n">${stat[z]}</td><td class="n">${you[i].toFixed(1)} s</td><td class="n">${mys[i].toFixed(1)} s</td></tr>`).join("")}</tbody></table></div>
+      $("#te-res").innerHTML=`<div class="fb ${win?"ok":"no"}">${win?"You beat the mink!":"The mink won this time."} You: ${TY.toFixed(1)} s · Mink: ${TM.toFixed(1)} s · ${"★".repeat(s)}${"☆".repeat(3-s)}</div>
+        <div style="overflow-x:auto"><table class="restable"><thead><tr><th>Stretch</th><th>Your stat</th><th>You</th><th>Mink</th></tr></thead><tbody>${m.z.map((z,i)=>`<tr${z===worst?' class="worst"':""}><td>${ZT[z][0]}</td><td class="n">${stat[z]}</td><td class="n">${you[i].toFixed(1)} s</td><td class="n">${mys[i].toFixed(1)} s</td></tr>`).join("")}</tbody></table></div>
         <p>${guess?(guess===worst?`Your prediction was right: the ${ZT[worst][0].toLowerCase()} was your slowest stretch. ★`:`You predicted the ${ZT[guess][0].toLowerCase()}, but you lost the most time at the ${ZT[worst][0].toLowerCase()}.`):""} ${T(`To get faster at the ${ZT[weak][0].toLowerCase()}, look for ${tip}.`)}</p>
         ${pick.tail==="human"?`<p class="fb no">${T("Your human tail did nothing. The {coccyx} is a {vestigial} tail.")}</p>`:""}
         ${hi()?`<label for="te-r">${T("Explain one result with the bones: which part helped or hurt, and why? ({claim}, {evidence}, {reasoning})")}</label><textarea id="te-r" placeholder="My chimera lost time on the tree trunk because..."></textarea><p><button class="btn" id="te-save">Save to notebook</button></p>`:""}

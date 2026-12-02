@@ -79,6 +79,7 @@ Grades 4-8 lab that combines Inside the Tadpole, Skull Detective, a Shared Bones
 - Skull Detective suspect cards fixed: photos no longer spill over the button, and the cards flip into suspect files [#39].
 - Header for the Midwestern University table at Phoenix ZooLights, December 4-6, 2026 [#40].
 - Tadpole station: scan first, add iodine to the jar and rescan each time; too much iodine washes out the scan and shrinks the tadpole, and rinsing fixes it [#41].
+- Build-a-Chimera races: the rival is now a real animal, an American mink (photo and short intro), instead of a black "mystery chimera" blob [#42].
 
 ### v1 (Dec 2, 2026)
 - First draft: one example activity per station (Observe, Infer, Explain, Test), grades 4-5 and 6-8 levels, earned chimera parts, and a field notebook [#37].

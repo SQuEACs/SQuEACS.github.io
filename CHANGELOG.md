@@ -77,6 +77,7 @@ Grades 4-8 lab that combines Inside the Tadpole, Skull Detective, a Shared Bones
 ### v2 (Dec 2, 2026)
 - Each station is now a short game: iodine staining and an organ hunt; a porcupine case file with a magnifier and calipers; homology and evolution lessons (light up the same bones, homologous vs analogous, fin-to-hand time slider, vestigial tailbone) before a fossil dig; a drawn chimera in three races with stars [#38].
 - Skull Detective suspect cards fixed: photos no longer spill over the button, and the cards flip into suspect files [#39].
+- Header for the Midwestern University table at Phoenix ZooLights, December 4-6, 2026 [#40].
 
 ### v1 (Dec 2, 2026)
 - First draft: one example activity per station (Observe, Infer, Explain, Test), grades 4-5 and 6-8 levels, earned chimera parts, and a field notebook [#37].

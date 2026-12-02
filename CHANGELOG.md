@@ -75,4 +75,4 @@ CT slice game (`inside-the-tadpole.html`, classroom edition `inside-the-tadpole-
 Grades 4-8 lab that combines Inside the Tadpole, Skull Detective, a Shared Bones fossil timeline, and Build-a-Chimera into four stations (`anatomy-lab/`). Hidden until it is announced; only people with the link can find it. No classroom edition yet.
 
 ### v1 (Dec 2, 2026)
-- First draft: one example activity per station (Observe, Infer, Explain, Test), grades 4-5 and 6-8 levels, earned chimera parts, and a field notebook [#36].
+- First draft: one example activity per station (Observe, Infer, Explain, Test), grades 4-5 and 6-8 levels, earned chimera parts, and a field notebook [#37].

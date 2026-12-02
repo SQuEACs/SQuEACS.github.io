@@ -17,13 +17,17 @@
   --grid:rgba(42,34,51,.055); --teal:#1fb5aa; --teal-soft:#d7f5f2; --sun:#ffd23f; --coral:#e8546a; --ok:#2e9a5b;
   --tray:#fbf8f1; --tray-ink:#2a2233; --chip:#efe9dc;
   --display:"Fredoka","Trebuchet MS",system-ui,sans-serif; --body:"Nunito","Segoe UI",system-ui,sans-serif;
-  --r:14px; --shadow:0 4px 0 var(--line);
+  --mwu:#1d3a7a; --r:14px; --shadow:0 4px 0 var(--line);
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --paper:#16131c; --card:#211d29; --ink:#f0ebf6; --muted:#ab9fba; --line:#0b090e; --grid:rgba(255,255,255,.04);
-  --teal:#38d6ca; --teal-soft:#183a3a; --chip:#2c2636; --ok:#57c483; --coral:#ff7a8c; color-scheme:dark}}
+  --teal:#38d6ca; --teal-soft:#183a3a; --chip:#2c2636; --ok:#57c483; --coral:#ff7a8c; --mwu:#9fb9ef; color-scheme:dark}}
 :root[data-theme="dark"]{--paper:#16131c; --card:#211d29; --ink:#f0ebf6; --muted:#ab9fba; --line:#0b090e; --grid:rgba(255,255,255,.04);
-  --teal:#38d6ca; --teal-soft:#183a3a; --chip:#2c2636; --ok:#57c483; --coral:#ff7a8c; color-scheme:dark}
+  --teal:#38d6ca; --teal-soft:#183a3a; --chip:#2c2636; --ok:#57c483; --coral:#ff7a8c; --mwu:#9fb9ef; color-scheme:dark}
+.event{display:flex;align-items:center;gap:16px;padding-block:14px 12px;border-bottom:3px solid var(--mwu);margin-bottom:6px}
+.event img{width:clamp(64px,12vw,96px);height:auto;border-radius:50%;background:#fff;padding:3px;flex:none}
+.ev-h{font-family:var(--display);font-size:clamp(1.5rem,4.5vw,2.4rem);font-weight:700;color:var(--mwu);letter-spacing:.01em}
+.ev-sub{font-family:var(--display);font-weight:600;font-size:clamp(1rem,2.6vw,1.3rem);color:var(--ink);margin-top:2px}
 *{box-sizing:border-box}
 body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;
   background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
@@ -242,6 +246,10 @@ dialog h3{margin-bottom:4px}
 </head>
 <body>
 <div class="wrap">
+  <section class="event" aria-label="Event">
+    <img src="art/midwestern-seal.png" alt="Midwestern University seal" width="96" height="96">
+    <div><h1 class="ev-h">Midwestern University</h1><p class="ev-sub">Phoenix ZooLights · December 4-6, 2026</p></div>
+  </section>
   <header class="top">
     <button class="brand" id="home" aria-label="Back to the lab">
       <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#ffd23f" stroke="#2a2233" stroke-width="3"/><path d="M13 27c2-8 4-12 7-12s5 4 7 12" fill="none" stroke="#2a2233" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="12" r="3" fill="#2a2233"/></svg>
@@ -343,7 +351,7 @@ const STATIONS=[
 function hub(){
   view.innerHTML=`
   <section class="hero">
-    <span class="mock">Private mockup · one example activity per station</span>
+    <span class="mock">Hands-on anatomy lab · grades 4-8</span>
     <h1>How does a body show how an animal lives, and where its parts came from?</h1>
     <p class="q">Work through four stations like an anatomist: look inside, read the bones, follow them through deep time, then build and test a body of your own.</p>
   </section>

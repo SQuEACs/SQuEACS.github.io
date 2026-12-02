@@ -167,11 +167,17 @@ dialog h3{margin-bottom:4px}
 .logchip.got{border:2px solid var(--line);background:var(--c);color:#2a2233}
 .logchip.pop{animation:pop .4s}@keyframes pop{50%{transform:scale(1.25)}}
 .tapslice .tp-part{cursor:pointer;transition:filter .15s}.tapslice .tp-part:hover,.tapslice .tp-part:focus{filter:drop-shadow(0 0 4px #2ed3c6) brightness(1.15)}
-.flip{position:relative;border:0;background:none;padding:0;min-height:330px;perspective:900px;text-align:left}
-.flip .face{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;background:var(--card);border:2.5px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:12px;backface-visibility:hidden;transition:transform .5s}
-.flip .face img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;border:2px solid var(--line)}
-.flip .back{transform:rotateY(180deg)}.flip.on .front{transform:rotateY(180deg)}.flip.on .back{transform:rotateY(360deg)}
-.flip ul{margin:4px 0;padding-left:18px}
+.flip{display:grid;border:0;background:none;padding:0;perspective:1000px;text-align:left;min-width:0}
+.flip .face{grid-area:1/1;display:flex;flex-direction:column;gap:4px;background:var(--card);border:2.5px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:10px 10px 12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .55s cubic-bezier(.3,.7,.3,1);min-width:0}
+.flip .face img{width:100%;aspect-ratio:3/2;max-height:230px;object-fit:cover;border-radius:10px;border:2px solid var(--line)}
+.flip .front b,.flip .back b{font-family:var(--display);font-size:1.15rem;font-weight:600}
+.flip .front i{color:var(--muted);font-size:.9rem}
+.flip .tag{align-self:flex-start;margin-top:4px;background:var(--sun);color:#2a2233;font-weight:800;font-size:.78rem;border-radius:999px;padding:2px 10px}
+.flip .back{transform:rotateY(180deg);background:repeating-linear-gradient(var(--card) 0 27px,var(--chip) 27px 28px);justify-content:flex-start}
+.flip .back .lbl{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--coral)}
+.flip.on .front{transform:rotateY(-180deg)}.flip.on .back{transform:rotateY(0deg)}
+.flip ul{margin:4px 0 6px;padding-left:18px;line-height:1.75}
+.flip.seen .front .tag{background:#c9efd6;color:#173d24}
 .casefile{border-style:dashed}
 .skullbox{position:relative;touch-action:none;cursor:none}.skullbox .skin{position:relative}
 .skullbox img{display:block;width:100%;user-select:none;-webkit-user-drag:none}
@@ -457,10 +463,10 @@ function infer(){
     $("#in").innerHTML=`<div class="panel casefile"><p class="num">Case file 27</p><p>Rangers in a northern forest keep finding porcupine quills scattered on the snow. Something is hunting porcupines, one of the best-defended animals in the woods. Two suspects live here, and the lab has a CT scan of each one's skull.</p><p><b>Tap each suspect card to read their file.</b></p></div>
     <div class="meet" style="margin-top:14px">${[["marten","American marten","Martes americana","art/marten.jpg","Photo: USFWS Midwest Region, public domain, via Wikimedia Commons",["About 0.5 to 1.3 kg","Lives high in tree tops","Eats red squirrels, voles, birds and berries","Can turn its back feet around to climb down head first"]],
       ["fisher","Fisher","Pekania pennanti","art/fisher.jpg","Photo: Jeff Lewis, Olympic National Park, public domain, via Wikimedia Commons",["About 2 to 6 kg","Hunts on the forest floor and in trees","Eats snowshoe hares, squirrels, and more","Despite its name, it almost never eats fish"]]].map(([id,n,sci,src,cr,facts])=>`
-      <button class="flip ${flipped.has(id)?"on":""}" data-id="${id}" aria-label="${n} suspect card"><span class="face front"><img src="${src}" alt="${n}"><b>${n}</b><i>${sci}</i><span class="credit">${cr}</span></span>
-      <span class="face back"><b>${n}</b><ul>${facts.map(f=>`<li>${f}</li>`).join("")}</ul><span class="note">Tap to flip back</span></span></button>`).join("")}</div>
+      <button class="flip ${flipped.has(id)?"seen":""}" data-id="${id}" aria-label="${n} suspect card"><span class="face front"><img src="${src}" alt="${n}" style="object-position:${id==="fisher"?"15% 10%":"50% 40%"}"><b>${n}</b><i>${sci}</i><span class="tag">${flipped.has(id)?"File read":"Tap to open the file"}</span><span class="credit">${cr}</span></span>
+      <span class="face back"><span class="lbl">Suspect file</span><b>${n}</b><ul>${facts.map(f=>`<li>${f}</li>`).join("")}</ul><span class="tag">Tap to close</span></span></button>`).join("")}</div>
     <p style="margin-top:14px"><button class="btn primary" id="in-next" ${flipped.size<2?"disabled":""}>Examine the skulls</button></p>`;
-    view.querySelectorAll(".flip").forEach(b=>b.onclick=()=>{b.classList.toggle("on"); flipped.add(b.dataset.id); $("#in-next").disabled=flipped.size<2;});
+    view.querySelectorAll(".flip").forEach(b=>b.onclick=()=>{b.classList.toggle("on"); flipped.add(b.dataset.id); b.classList.add("seen"); b.querySelector(".front .tag").textContent="File read"; $("#in-next").disabled=flipped.size<2;});
     $("#in-next").onclick=()=>{phase=1;draw();};
   }
   function evidence(){

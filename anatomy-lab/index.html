@@ -155,6 +155,14 @@ dialog h3{margin-bottom:4px}
 .nb-list{display:grid;gap:8px;margin:10px 0;padding:0;list-style:none}
 .nb-list li{background:var(--chip);border-radius:10px;padding:8px 10px;font-size:.9rem}
 
+.jarrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+.jarbox{position:relative}.jarbox svg{max-height:240px;margin:auto}
+.jarbox .drop{left:48%}
+.sweep{position:absolute;top:10px;bottom:10px;left:10px;width:6px;background:#2ed3c6;box-shadow:0 0 18px 6px rgba(46,211,198,.6);opacity:0}
+.sweep.go{animation:sweep 1.3s linear}
+@keyframes sweep{0%{left:10px;opacity:1}100%{left:calc(100% - 16px);opacity:1}}
+#ob-img{transition:filter .6s,transform .6s;transform-origin:center}
+.scanlog{display:flex;flex-wrap:wrap;gap:6px}
 .steps{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:0}
 .steps li{display:flex;align-items:center;gap:6px;font-weight:800;font-size:.85rem;background:var(--chip);border-radius:999px;padding:4px 12px 4px 4px;color:var(--muted)}
 .steps li span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--card);border:2px solid var(--line);font-size:.75rem;color:var(--ink)}
@@ -390,22 +398,58 @@ function observe(){
     wireHome(); [stain,hunt,grow][phase]();
   };
   function stain(){
+    const LV=[
+      {o:.93,f:"none",msg:"Scan 1 shows almost nothing: just a faint outline. Soft tissue barely blocks X-rays, so organs stay invisible.",tag:"Too dark"},
+      {o:.66,f:"none",msg:"A little better. The outline and some tail muscle show, but the organs are still hidden.",tag:"Too dark"},
+      {o:.34,f:"none",msg:"Getting there. The gut and muscles show, but the brain and heart are still dim.",tag:"Dim"},
+      {o:0,f:"none",msg:"Just right! Every organ shows up in the {grayscale} scan. Brighter means that tissue soaked up more iodine.",tag:"Just right",ok:true},
+      {o:0,f:"brightness(1.15)",msg:"Still good, a little bright. Every organ is easy to see.",tag:"Good",ok:true},
+      {o:0,f:"brightness(1.7) contrast(.55) blur(1.2px)",sc:.97,msg:"Too much iodine! Everything glows the same bright gray, so the organs blur together. Strong iodine can also shrink soft tissue. Rinse it in water to draw some back out.",tag:"Too bright",over:true},
+      {o:0,f:"brightness(2.1) contrast(.4) blur(2px)",sc:.92,msg:"Way too much! The scan is washed out, and the tadpole has shrunk. Rinse it a few times.",tag:"Washed out",over:true}
+    ];
+    const JAR=["rgba(205,230,238,.55)","rgba(236,214,150,.6)","rgba(222,170,90,.65)","rgba(196,122,48,.7)","rgba(168,92,30,.75)","rgba(128,60,18,.82)","rgba(90,38,10,.9)"];
+    let n=0, scans=[], scanned=-1, busy=false;
     $("#ob").innerHTML=`<div class="cols">
-      <div class="stack"><div class="tray ctwrap"><div>${window.TP_ART.ctSide(1)}</div><div class="unstained" id="ob-dark"></div>
-        <div class="drop" id="ob-drop" aria-hidden="true"></div><span class="daytag" id="ob-day">Day 0</span></div>
-        <p class="note">Simulated CT until the lab's real scans are in. Real tadpole scans look like this side view, in shades of gray.</p></div>
-      <div class="panel task">
+      <div class="stack">
+        <div class="jarrow">
+          <div class="tray jarbox"><svg viewBox="0 0 200 230" role="img" aria-label="Glass jar holding the tadpole in liquid"><rect x="62" y="8" width="76" height="20" rx="4" fill="#8a8f98" stroke="#2a2233" stroke-width="3"/>
+            <path d="M50 34 Q50 28 58 28 H142 Q150 28 150 34 V206 Q150 222 134 222 H66 Q50 222 50 206 Z" fill="rgba(255,255,255,.35)" stroke="#2a2233" stroke-width="3"/>
+            <path id="jar-liq" d="M54 70 H146 V204 Q146 218 132 218 H68 Q54 218 54 204 Z" fill="${JAR[0]}" style="transition:fill 1s"/>
+            <g id="jar-tp" style="transition:transform 1s;transform-origin:100px 150px">${window.TP_ART.realTadpole(100).replace(/<svg viewBox="0 0 420 200" width="100"/,'<svg x="58" y="118" width="84" height="40" viewBox="0 0 420 200"')}</g>
+            <path d="M60 40 V200" stroke="#fff" stroke-width="5" opacity=".5" stroke-linecap="round"/></svg>
+            <div class="drop" id="ob-drop" aria-hidden="true"></div>
+            <span class="daytag" id="ob-day">Day 0</span></div>
+          <div class="stack" style="align-content:start">
+            <button class="btn sun" id="ob-add">Add iodine</button>
+            <button class="btn" id="ob-rinse" disabled>Rinse in water</button>
+            <button class="btn primary" id="ob-scan">Scan it</button>
+            <p class="note" id="ob-jar">Clear water, no iodine yet.</p>
+          </div>
+        </div>
+        <div class="tray ctwrap" id="ob-ct"><div id="ob-img">${window.TP_ART.ctSide(1)}</div><div class="unstained" id="ob-dark" style="opacity:1"></div><div class="sweep" id="ob-sweep"></div><span class="daytag" id="ob-scanlab">No scan yet</span></div>
+        <p class="note">Simulated CT until the lab's real scans are in.</p>
+      </div>
+      <div class="stack"><div class="panel task">
         <p class="num">Your specimen</p>
-        <p>${T("A {ctscan} sees bone easily, but soft organs like the brain and gut barely show up. Scientists soak specimens in {iodine} first. The iodine soaks into soft tissue, and then the organs light up in the scan.")}</p>
-        <p><b>Add iodine, one drop each day, and watch the scan.</b></p>
-        <p><button class="btn sun" id="ob-add">Add a drop of iodine</button></p>
+        <p>${T("A {ctscan} sees bone easily, but soft organs like the brain and gut barely show up. Scientists soak specimens in {iodine} so the organs show. Too little and you can't see them. Too much and everything glows.")}</p>
+        <p><b>Scan your tadpole first. Then add iodine to the jar and rescan until the organs are clear.</b></p>
         <div id="ob-f"></div>
-      </div></div>`;
-    const dark=$("#ob-dark"); const paint=()=>{dark.style.opacity=(0.9*(1-drops/3)).toFixed(2); $("#ob-day").textContent=`Day ${drops*2}`;}; paint();
-    $("#ob-add").onclick=()=>{ if(drops>=3) return; drops++; const d=$("#ob-drop"); d.classList.remove("go"); void d.offsetWidth; d.classList.add("go"); paint();
-      const msg=["The outline shows, but the inside is still dark.","Muscles and the gut are starting to show.",""][drops-1];
-      $("#ob-f").innerHTML=drops<3?`<p class="note">${msg}</p>`:`<div class="fb ok">${T("Fully stained! Now every organ shows up in the {grayscale} scan. Brighter means the tissue soaked up more iodine.")}</div><p><button class="btn primary" id="ob-next">Start the organ hunt</button></p>`;
-      if(drops>=3){ $("#ob-add").disabled=true; $("#ob-next").onclick=()=>{phase=1;draw();}; } };
+        <div class="scanlog" id="ob-log"></div>
+      </div></div></div>`;
+    const jarNote=()=>["Clear water, no iodine yet.","A little iodine: pale yellow.","More iodine: golden.","Amber. This much soaks in well.","Dark amber.","Very dark brown. That's a lot of iodine.","Almost black. Way too much."][Math.min(n,6)];
+    const paintJar=()=>{ $("#jar-liq").setAttribute("fill",JAR[Math.min(n,6)]); $("#ob-jar").textContent=jarNote(); $("#ob-day").textContent=`Day ${n*2}`; $("#ob-rinse").disabled=n===0;
+      const sc=n>=6?.92:n===5?.97:1; $("#jar-tp").style.transform=`scale(${sc})`; };
+    $("#ob-add").onclick=()=>{ if(n>=6) return; n++; const d=$("#ob-drop"); d.classList.remove("go"); void d.offsetWidth; d.classList.add("go"); paintJar();
+      $("#ob-f").innerHTML=`<p class="note">Iodine added. It soaks in over two days. Scan again to see what changed.</p>`; };
+    $("#ob-rinse").onclick=()=>{ if(n===0) return; n--; paintJar(); $("#ob-f").innerHTML=`<p class="note">Rinsed for a day. Some iodine soaked back out. Scan again to check.</p>`; };
+    $("#ob-scan").onclick=()=>{ if(busy) return; busy=true; const sw=$("#ob-sweep"); sw.classList.remove("go"); void sw.offsetWidth; sw.classList.add("go");
+      setTimeout(()=>{ busy=false; const L=LV[Math.min(n,6)]; scanned=n; scans.push(L.tag);
+        $("#ob-dark").style.opacity=L.o; const img=$("#ob-img"); img.style.filter=L.f; img.style.transform=`scale(${L.sc||1})`;
+        $("#ob-scanlab").textContent=`Scan ${scans.length} · ${L.tag}`;
+        $("#ob-log").innerHTML=scans.map((t,i)=>`<span class="logchip got" style="--c:${t==="Just right"||t==="Good"?"#c9efd6":t.startsWith("Too b")||t==="Washed out"?"#ffd9de":"#e6e0d4"}">Scan ${i+1}: ${t}</span>`).join("");
+        $("#ob-f").innerHTML=`<div class="fb ${L.ok?"ok":"no"}">${T(L.msg)}</div>`+(L.ok?`<p style="margin-top:8px"><button class="btn primary" id="ob-next">Start the organ hunt</button></p>`:"");
+        const nb=$("#ob-next"); if(nb) nb.onclick=()=>{drops=3; phase=1; draw();};
+      }, matchMedia("(prefers-reduced-motion: reduce)").matches?50:1300); };
   }
   function hunt(){
     $("#ob").innerHTML=`<div class="panel" style="margin-bottom:14px"><div class="huntbar"><b>Organs found: <span id="ob-n">${found.size}</span> of ${TARGETS.length}</b>

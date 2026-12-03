@@ -264,6 +264,8 @@ dialog h3{margin-bottom:4px}
 .plate-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;border-bottom:2px solid #2a2233;padding-bottom:6px;margin-bottom:6px;font-family:Georgia,"Times New Roman",serif}
 .plate-head b{font-size:1.15rem}.plate-head i{font-size:1rem}
 .plate svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.platescroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.swipe{display:none}
+@media (max-width:640px){.platescroll svg{width:700px;max-width:none}.swipe{display:block}}
 .plate .pl-part{cursor:pointer}.plate .pl-part:focus-visible{outline:none;filter:drop-shadow(0 0 3px #1fb5aa)}
 .plate .slot{cursor:pointer}.plate .slot.sel rect{stroke:#1fb5aa;stroke-width:3.5}
 .plate .slot.bad rect{animation:shake .35s}@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
@@ -368,6 +370,7 @@ const TERMS=Object.assign({},window.TP_DATA.TERMS,{
   cladogram:{t:"evolutionary tree",def:"A branching diagram showing how groups of living things are related. Animals that branch apart more recently are more closely related."}
 });
 // "{key|label}" or "{key}" -> tappable term
+const plain=s=>s.replace(/\{(\w+)(?:\|([^}]+))?\}/g,(m,k,l)=>l||(TERMS[k]?TERMS[k].t:k));
 const T=s=>s.replace(/\{(\w+)(?:\|([^}]+))?\}/g,(m,k,l)=>TERMS[k]?`<button class="term" data-term="${k}">${l||TERMS[k].t}</button>`:(l||k));
 document.addEventListener("click",e=>{const b=e.target.closest(".term"); if(!b) return; const d=TERMS[b.dataset.term];
   $("#popT").textContent=d.t; $("#popS").textContent=d.say?"Say it: "+d.say:""; $("#popS").hidden=!d.say; $("#popD").textContent=d.def; $("#pop").showModal();});
@@ -386,7 +389,7 @@ function paintNb(){
 $("#nbPlate").onclick=()=>{$("#nb").close();location.hash="plate";};
 $("#nbBtn").onclick=()=>{paintNb();$("#nb").showModal();};
 $("#nbX").onclick=()=>$("#nb").close();
-$("#nbReset").onclick=()=>{S.earned={};S.cer={};S.done={};S.plates={};save();$("#nb").close();route();};
+$("#nbReset").onclick=()=>{$("#nb").close();newExplorer();};
 function earn(id,from){S.earned[id]=from;save();}
 
 /* ---------- level ---------- */
@@ -408,7 +411,7 @@ const STATIONS=[
 function hub(){
   view.innerHTML=`
   <section class="hero">
-    <span class="mock">Hands-on anatomy lab · grades 4-8</span>
+    <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between"><span class="mock">Hands-on anatomy lab · grades 4-8</span><button class="btn sun" id="newExp">New explorer</button></div>
     <h1>How does a body show how an animal lives, and where its parts came from?</h1>
     <p class="q">Work through four stations like an anatomist: look inside, read the bones, follow them through deep time, then build and test a body of your own.</p>
   </section>
@@ -424,10 +427,16 @@ function hub(){
     </button>`).join("")}
   </div>
   <p class="flow" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><span><b>Field notebook, final page:</b> color and label a tadpole and a frog like a figure in a science journal.</span><button class="btn primary" data-go="plate">Color and label</button></p>
-  <p class="flow"><b>Observe</b> → <b>Infer</b> → <b>Explain</b> → <b>Test</b> · Each station adds a part to your chimera garage. Level: <b>${hi()?"Grades 6-8":"Grades 4-5"}</b> (switch at the top).</p>
-  <p class="note">The full games: <a href="https://squeacs.github.io/inside-the-tadpole.html" target="_blank" rel="noopener">Inside the Tadpole</a>, <a href="https://squeacs.github.io/skull-detective.html" target="_blank" rel="noopener">Skull Detective</a>, and the <a href="https://claude.ai/artifact/NNoveZjKqwy7kFtPZECx6a" target="_blank" rel="noopener">Build-a-Chimera mockup</a> with the 3D world. Tadpole CT views here are simulated until the real slices are in. The two skull views are rendered from the lab's own micro-CT models, and you can turn each one in 3D.</p>`;
+  <p class="flow"><span><b>Observe</b> → <b>Infer</b> → <b>Explain</b> → <b>Test</b> · Each station adds a part to your chimera garage. Level: <b>${hi()?"Grades 6-8":"Grades 4-5"}</b> (switch at the top).</span></p>
+  <p class="note">More to explore: <a href="https://squeacs.github.io/inside-the-tadpole.html" target="_blank" rel="noopener">Inside the Tadpole</a>. The tadpole CT views here are simulated drawings. The two skull views are rendered from the lab's own micro-CT models, and you can turn each one in 3D.</p>`;
   view.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{location.hash=b.dataset.go;});
+  const nx=$("#newExp"), any=Object.keys(S.earned).length||Object.keys(S.cer).length||Object.keys(S.done).length||Object.values(S.plates||{}).some(p=>Object.keys(p.c||{}).length||Object.keys(p.l||{}).length);
+  if(!any){ nx.disabled=true; nx.title="The notebook is already empty"; }
+  let armed=false, tm=null;
+  nx.onclick=()=>{ if(!armed){ armed=true; nx.textContent="Tap again to clear the notebook"; tm=setTimeout(()=>{armed=false; nx.textContent="New explorer";},4000); return; }
+    clearTimeout(tm); newExplorer(); };
 }
+function newExplorer(){ S.earned={};S.cer={};S.done={};S.plates={}; plateKey="tadpole"; pickWord=pickSlot=null; save(); location.hash=""; route(); }
 const bar=(s,sub)=>`<div class="bar"><div class="t"><span class="move" style="font-family:var(--display);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${s.color}">${s.move} · ${hi()?"Grades 6-8":"Grades 4-5"}</span><h2>${s.game}: ${sub}</h2>
   <span>${s.std.map(c=>`<span class="std">${c}</span>`).join(" ")}</span></div><button class="btn" data-home>Back to the lab</button></div>`;
 const wireHome=()=>view.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>{location.hash="";});
@@ -552,14 +561,14 @@ function observe(){
 }
 
 /* ---------- INFER ---------- */
-const SK={A:{id:"marten",len:84.6,w:82.6,spots:[["canine",.09,.5],["orbit",.36,.3],["brain",.72,.16]]},B:{id:"fisher",len:102.4,w:100,spots:[["canine",.06,.55],["orbit",.37,.3],["brain",.74,.2]]}};
+const SK={A:{id:"marten",len:84.6,w:82.6,spots:[["canine",.09,.5],["orbit",.36,.3],["crest",.72,.14]]},B:{id:"fisher",len:102.4,w:100,spots:[["canine",.06,.55],["orbit",.37,.3],["crest",.72,.13]]}};
 const CLUES={
   "A-canine":{t:"Skull A: thin, sharp canines",good:false},
   "A-orbit":{t:"Skull A: big orbits (eye sockets)",good:false,herring:true},
-  "A-brain":{t:"Skull A: smaller braincase, less room for the {temporalis}",good:false},
+  "A-crest":{t:"Skull A: a low {sagittal}, so a smaller {temporalis}",good:false},
   "B-canine":{t:"Skull B: thick, strong canines for gripping big prey",good:true},
   "B-orbit":{t:"Skull B: orbits about the same as Skull A",good:false,herring:true},
-  "B-brain":{t:"Skull B: bigger braincase with more room for the {temporalis}, the main biting muscle",good:true}
+  "B-crest":{t:"Skull B: a bigger {sagittal}, with room for a bigger {temporalis} (the main biting muscle)",good:true}
 };
 function infer(){
   const st=STATIONS[1]; let phase=0, flipped=new Set(), board=new Set(), meas={}, pickS=null, pickE=new Set();
@@ -578,7 +587,7 @@ function infer(){
     $("#in").innerHTML=`<div class="cols"><div class="stack">
       <div class="panel stack"><p>${T("Move the magnifier over each skull and tap the glowing spots to collect clues. Skull A and Skull B are shown to scale. Tap \"Turn it in 3D\" to spin the real scan.")}${hi()?" Then drag the caliper jaws to measure each skull.":""}</p>
       ${["A","B"].map(k=>`<div class="skull"><span class="lab">Skull ${k} ${window.Skull3D?Skull3D.button("Turn it in 3D",` data-s3d="${k}"`):""}</span><div class="tray skullbox" id="sb-${k}"><div class="skin" style="width:${SK[k].w}%"><img src="art/ct-${SK[k].id}.webp" alt="Side view of skull ${k}, snout to the left" draggable="false">
-        ${SK[k].spots.map(([s,x,y])=>`<button class="spot ${board.has(k+"-"+s)?"got":""}" data-c="${k}-${s}" style="left:${x*100}%;top:${y*100}%" aria-label="Examine skull ${k} ${s}"></button>`).join("")}
+        ${SK[k].spots.map(([s,x,y])=>`<button class="spot ${board.has(k+"-"+s)?"got":""}" data-c="${k}-${s}" style="left:${x*100}%;top:${y*100}%" aria-label="Examine skull ${k} ${s==="crest"?"top of the skull":s}"></button>`).join("")}
         ${hi()?`<div class="cal" data-k="${k}"><div class="jaw" data-j="0" style="left:20%"></div><div class="jaw" data-j="1" style="left:80%"></div><span class="read"></span></div>`:""}
         <div class="lens" aria-hidden="true"></div></div></div>
         ${hi()?`<button class="btn" data-rec="${k}">Record length</button> <span class="note" id="rec-${k}">${meas[k]?`Recorded: ${meas[k]} mm`:""}</span>`:""}</div>`).join("")}
@@ -612,18 +621,18 @@ function infer(){
     const ev=[...board].map(c=>[c,CLUES[c].t]).concat(Object.entries(meas).map(([k,v])=>["len-"+k,`Skull ${k}: ${v} mm long`]));
     $("#in").innerHTML=`<div class="panel task"><p class="num">Who has been hunting porcupines?</p>
       ${choiceList("ac-s",[["marten","The marten (Skull A)"],["fisher","The fisher (Skull B)"]])}
-      <p class="num">Pick your two strongest clues</p><div class="choices" id="ac-e">${ev.map(([c,t])=>`<button class="choice" data-v="${c}">${T(t)}</button>`).join("")}</div>
+      <p class="num">Pick your two strongest clues</p><div class="choices" id="ac-e">${ev.map(([c,t])=>`<button class="choice" data-v="${c}">${plain(t)}</button>`).join("")}</div>
       ${hi()?`<label for="ac-r">${T("Your {reasoning}: why do these clues point to a porcupine hunter?")}</label><textarea id="ac-r" placeholder="A porcupine is big and hard to bring down, so the hunter needs..."></textarea>`:""}
       <p><button class="btn primary" id="ac-go">Close the case</button></p><div id="ac-f"></div></div>`;
     $("#ac-s").onclick=e=>{const b=e.target.closest(".choice"); if(!b) return; pickS=b.dataset.v; $("#ac-s").querySelectorAll(".choice").forEach(c=>c.setAttribute("aria-pressed",c===b));};
     $("#ac-e").onclick=e=>{const b=e.target.closest(".choice"); if(!b||e.target.closest(".term")) return; const v=b.dataset.v; if(pickE.has(v)) pickE.delete(v); else if(pickE.size<2) pickE.add(v); b.setAttribute("aria-pressed",pickE.has(v));};
     $("#ac-go").onclick=()=>{ const good=[...pickE].filter(c=>c==="len-B"||(CLUES[c]&&CLUES[c].good)).length;
-      if(pickS!=="fisher"){$("#ac-f").innerHTML=`<div class="fb no">Check the suspect files again. Which one is big enough to take on a porcupine, and which skull has more room for biting muscles?</div>`;return;}
+      if(pickS!=="fisher"){$("#ac-f").innerHTML=`<div class="fb no">Check the suspect files again. Which one is big enough to take on a porcupine, and which skull has the bigger crest for biting muscles?</div>`;return;}
       if(pickE.size<2||good<2){$("#ac-f").innerHTML=`<div class="fb no">Right suspect! But ${good} of your clues ${good===1?"is":"are"} about biting power. Pick clues about Skull B's bite, not eye sockets or Skull A.</div>`;return;}
       const r=hi()?$("#ac-r").value.trim():""; if(hi()&&r.length<15){$("#ac-f").innerHTML=`<div class="fb no">Strong case. Add a sentence of reasoning to close it.</div>`;return;}
-      if(hi()) S.cer["Skull Detective: who hunts porcupines?"]=`Claim: the fisher. Evidence: ${[...pickE].map(c=>c==="len-B"?"Skull B is 102.4 mm long":CLUES[c].t.replace(/\{(\w+)(?:\|([^}]+))?\}/g,(m,k,l)=>l||TERMS[k].t)).join("; ")}. Reasoning: ${r}`;
+      if(hi()) S.cer["Skull Detective: who hunts porcupines?"]=`Claim: the fisher. Evidence: ${[...pickE].map(c=>c==="len-B"?"Skull B is 102.4 mm long":plain(CLUES[c].t)).join("; ")}. Reasoning: ${r}`;
       earn("skull-fisher","Infer"); S.done.infer=true; save();
-      $("#ac-f").innerHTML=`<div class="stamp">Case closed</div><div class="fb ok">${T("It's the fisher! Fishers are among the few predators that can kill porcupines: they attack the face again and again, then flip the porcupine over. A bigger skull with room for a bigger {temporalis} means a stronger bite.")}</div>
+      $("#ac-f").innerHTML=`<div class="stamp">Case closed</div><div class="fb ok">${T("It's the fisher! Fishers are among the few predators that can kill porcupines: they attack the face again and again. The fisher's bigger {sagittal} anchors a bigger {temporalis}, and a bigger muscle means a stronger bite.")}</div>
         <div class="earn"><img src="art/ct-fisher.webp" alt=""><div><b>New part: Fisher skull</b><br><span class="note">Strongest bite in your garage.</span></div></div>`; };
   }
   draw();
@@ -641,7 +650,7 @@ const FOSSILS=[
  {id:"archae",name:"Archaeopteryx",age:150,per:"Jurassic",where:"Bavaria, Germany",clue:"Feathered wings with three clawed fingers and a long bony tail.",shows:"Arm bones that became a wing, but still with claws on three fingers and a long bony tail.",draw:{H:46,F:52,carp:2,claws:true,dig:[[10,8,6],[18,12,10,6],[16,10,8,6,5]]},cmp:"art/arm-bird.svg",cmpCap:"Rock pigeon wing today"},
  {id:"onycho",name:"Onychonycteris",age:52,per:"Eocene",where:"Green River Formation, Wyoming, USA",clue:"Very long fingers for a wing, with claws on all five.",shows:"An early bat that could fly, but still had claws on all five fingers.",draw:{H:44,F:66,carp:3,claws:true,thin:true,dig:[[8,6,5],[34,14,10],[38,16,12],[34,14,10],[30,12,9]]},cmp:"art/arm-bat.svg",cmpCap:"Big brown bat wing today"},
  {id:"siamo",name:"Siamogale melilutra",age:6,per:"Miocene",where:"Yunnan, China",clue:"A wolf-sized otter, known from its skull.",shows:"An otter skull: the same shape you read in Skull Detective, on an animal the size of a wolf.",art:null,cmp:"art/skull-otter.svg",cmpCap:"River otter skull today"},
- {id:"lucy",name:"Australopithecus afarensis (\"Lucy\")",age:3.2,per:"Pliocene",where:"Hadar, Ethiopia",clue:"Hip and leg bones built for walking upright.",shows:"Hip and leg bones for walking upright. Like us, no outside tail: just a {coccyx}, a {vestigial} tail.",art:null,cmp:"art/leg-human.svg",cmpCap:"Human leg today"}
+ {id:"lucy",name:"Australopithecus afarensis (\"Lucy\")",age:3.2,per:"Pliocene",where:"Hadar, Ethiopia",clue:"Hip and leg bones built for walking upright.",shows:"Hip and leg bones for walking upright. Like us, no outside tail: just a {coccyx}, a {vestigial|vestigial} tail.",art:null,cmp:"art/leg-human.svg",cmpCap:"Human leg today"}
 ];
 const SIX=["eustheno","tik","acan","hylo","archae","onycho"];
 function limbSVG(d){
@@ -713,7 +722,7 @@ function explain(){
       <div class="legend">${[["humerus","hum"],["radius","rad"],["ulna","uln"],["carpals","carp"],["metacarpals","meta"],["phalanges","phal"]].map(([n,c])=>`<span><i style="background:${HC[c]}"></i>${n}</span>`).join("")}</div></div>
       <div class="stack"><div class="panel task"><h3 id="ev-n"></h3><p id="ev-t"></p><p class="note" id="ev-same"></p></div>
       <div class="panel task"><p class="num">How does it happen?</p><p>${T("In every generation, animals vary a little, and they pass their bones to their offspring. When a slightly different limb helped an animal survive and have young in its {habitat|environment}, more of the next generation had that shape. Repeat for millions of years, and a fin becomes a wing, a paw or a hand. The bones stay; their shapes change.")}</p>
-      <p>${T("Sometimes a part loses its job and shrinks instead. Your tailbone, the {coccyx}, is a {vestigial} tail.")}</p><figure class="tray" style="margin:0"><img src="art/tail-human.svg" alt="Human coccyx" style="max-height:120px;margin:auto"><figcaption style="text-align:center;font-size:.8rem">Human coccyx: a few small, fused tail vertebrae</figcaption></figure>
+      <p>${T("Sometimes a part loses its job and shrinks instead. Your tailbone, the {coccyx}, is a {vestigial|vestigial} tail.")}</p><figure class="tray" style="margin:0"><img src="art/tail-human.svg" alt="Human coccyx" style="max-height:120px;margin:auto"><figcaption style="text-align:center;font-size:.8rem">Human coccyx: a few small, fused tail vertebrae</figcaption></figure>
       ${hi()?`<p class="num">Check</p><p>Which statement is true?</p>${choiceList("ev-q",[["a","An individual animal changes its bones during its life because it needs them"],["b","Populations change over many generations as helpful inherited traits become more common"],["c","Evolution has a goal, like making the perfect wing"]])}`:`<p class="num">Check</p><p>What stayed the same from the fish fin to your hand?</p>${choiceList("ev-q",[["b","The humerus, radius and ulna"],["a","The fin rays"],["c","The number of fingers"]])}`}<div id="ev-qf"></div></div></div></div>`;
     const paint=()=>{ let pic,name,text; if(i<K.length){const f=FOSSILS.find(z=>z.id===K[i][0]); pic=f.draw?limbSVG(f.draw):`<img src="${f.art}" alt="">`; name=`${f.name} · ${f.age} million years ago`; text=K[i][1];}
       else {const [a,n,j]=TIPS[i-K.length]; pic=`<img src="art/arm-${a}.svg" alt="">`; name=`Today: ${n}`; text=`The same bones, reshaped for ${j}.`;}
@@ -771,9 +780,9 @@ function explain(){
     $("#ex-tree").innerHTML=`<div class="tray treebox"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolutionary tree over time with fossils on their branches">${g}</g></svg></div>
       <p class="note">${T("An {cladogram} with time running left to right (millions of years ago, square-root scale). Each fossil sits on the branch it belongs to. Branch-split ages are approximate.")}</p>
       <ol class="fzlist">${shown.map(f=>`<li><button class="linkish" data-f="${f.id}">${f.name}</button> · ${f.ageLabel||f.age} mya</li>`).join("")}</ol>`;
-    const show=id=>{const f=FOSSILS.find(z=>z.id===id); const left=f.draw?limbSVG(f.draw):f.art?`<img src="${f.art}" alt="">`:`<div style="padding:20px;text-align:center;font-weight:700">${f.id==="haiko"?"No limbs yet: a notochord and a tail.":"Fossil picture coming"}</div>`;
+    const show=id=>{const f=FOSSILS.find(z=>z.id===id); const left=f.draw?limbSVG(f.draw):f.art?`<img src="${f.art}" alt="">`:`<div style="padding:20px;text-align:center;font-weight:700">${f.id==="haiko"?"No limbs yet: a notochord and a tail.":plain(f.clue)}</div>`;
       $("#ex-detail").innerHTML=`<div class="tray stack"><h3 style="color:#2a2233">${f.name} <span style="font-weight:500;font-size:.9rem">· ${f.ageLabel||f.age} million years ago · ${f.where}</span></h3><p style="color:#2a2233">${T(f.shows)}</p>
-        <div class="pair"><figure>${left}<figcaption>${f.draw?"Schematic, to be redrawn in the Chimera style":f.art?"From the Chimera garage":"&nbsp;"}</figcaption></figure>${f.cmp?`<figure><img src="${f.cmp}" alt="${f.cmpCap}"><figcaption>${f.cmpCap}</figcaption></figure>`:`<figure><figcaption>${f.cmpCap}</figcaption></figure>`}</div></div>`;};
+        <div class="pair"><figure>${left}<figcaption>${f.draw?"Diagram: bones colored to match":f.art?"From the Chimera garage":"What the fossil shows"}</figcaption></figure>${f.cmp?`<figure><img src="${f.cmp}" alt="${f.cmpCap}"><figcaption>${f.cmpCap}</figcaption></figure>`:`<figure><figcaption>${f.cmpCap}</figcaption></figure>`}</div></div>`;};
     view.querySelectorAll("#ex-tree [data-f]").forEach(el=>{el.addEventListener("click",()=>show(el.dataset.f)); el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();show(el.dataset.f);}});});
     show("tik");
     $("#ex-cer").innerHTML=hi()?`<div class="task" style="margin-top:12px"><p class="num">Claim, evidence, reasoning</p><label for="ex-r">${T("Where did the bat's wing bones come from? Use two fossils and one homology as {evidence}.")}</label>
@@ -812,14 +821,14 @@ const PARTS={
   ["frog","River frog","No outside tail: the urostyle is inside the hips.",{}],
   ["human","Human","Coccyx: a vestigial tail. No help at all!",{}]]},
  skull:{label:"Skull",opts:[
-  ["otter","River otter","Flat head; nostrils and ears close under water. Strong crushing teeth.",{swim:1,bite:2}],
+  ["otter","River otter","Flat, wide skull with strong crushing teeth.",{swim:1,bite:2}],
   ["lizard","Green anole","Small pointed teeth for insects.",{bite:1}],
   ["bird","Rock pigeon","Toothless beak for seeds.",{bite:1}],
   ["bat","Big brown bat","Sharp teeth for crunching beetles.",{bite:1}],
   ["human","Human","Big braincase, small jaws.",{bite:1}],
   ["frog","River frog","Wide mouth; swallows prey whole.",{bite:0}],
   ["fish","Mosquitofish","Upturned mouth for snapping insects at the surface.",{bite:0}],
-  ["fisher","Fisher","Big, strong skull with room for a huge bite muscle.",{bite:3},"skull-fisher"]]}
+  ["fisher","Fisher","Big, strong skull with a sagittal crest for a huge bite muscle.",{bite:3},"skull-fisher"]]}
 };
 const ZT={swim:["Pond","#9fd3f2"],climb:["Tree trunk","#b48a62"],run:["Meadow","#b7e08a"],bite:["Nut pile","#e9cf9a"]};
 const MISSIONS=[
@@ -841,8 +850,7 @@ function test(){
         <select id="sl-${k}">${p.opts.map(o=>`<option value="${o[0]}" ${avail(o)?"":"disabled"}>${o[1]}${avail(o)?"":" (earn it)"}</option>`).join("")}</select><p class="spec" id="sp-${k}"></p></div>`).join("")}</div>
       <p class="note" id="te-lock"></p></div></div>
     <div class="stack"><div class="panel task" id="te-m"></div></div></div>
-    <div class="panel task" style="margin-top:16px"><div class="race" id="te-track"></div><div id="te-res"></div>
-    <p class="note">The full Build-a-Chimera mockup has the 3D world and all nine part slots: <a href="https://claude.ai/artifact/NNoveZjKqwy7kFtPZECx6a" target="_blank" rel="noopener">open it</a>.</p></div>`;
+    <div class="panel task" style="margin-top:16px"><div class="race" id="te-track"></div><div id="te-res"></div></div>`;
   wireHome();
   const locked=Object.values(PARTS).flatMap(p=>p.opts).filter(o=>!avail(o)).map(o=>o[1]);
   $("#te-lock").textContent=locked.length?`Earn these at the other stations: ${locked.join(", ")}.`:"All earned parts unlocked.";
@@ -850,14 +858,14 @@ function test(){
   Object.keys(PARTS).forEach(k=>{$("#sl-"+k).value=pick[k]; $("#sl-"+k).onchange=e=>{ if(swapLeft<=0){e.target.value=pick[k];return;} pick[k]=e.target.value; if(swapLeft!==Infinity){swapLeft--; lockSelects();} paintChim();};});
   const lockSelects=()=>Object.keys(PARTS).forEach(k=>$("#sl-"+k).disabled=swapLeft<=0);
   const track=()=>{const m=MISSIONS[round]; $("#te-track").innerHTML=m.z.map(z=>`<div class="zone z-${z}" style="background:${ZT[z][1]}"><span>${ZT[z][0]}</span></div>`).join("")+`<div class="racer" id="r-you">${chimeraSVG(pick)}</div><div class="racer myst" id="r-mys"><img src="art/mink.jpg" alt="American mink"><b>Mink</b></div>`;};
-  const paintMission=()=>{const m=MISSIONS[round];
+  const paintMission=keep=>{const m=MISSIONS[round];
     $("#te-m").innerHTML=`<p class="num">Race ${round+1} of 3 · ${m.name}</p><p>${m.say}</p>${round===0?`<div class="rival"><img src="art/mink.jpg" alt="American mink"><p class="note" style="margin:0"><b>Your rival: the American mink</b> (<i>Neogale vison</i>), a real animal, not a chimera. Partly webbed toes for swimming, sharp claws for climbing, a long bendy spine for running, and a strong bite. Can your chimera beat it?<br><span class="credit">Photo: Jonn Leffmann, <a href="https://creativecommons.org/licenses/by/3.0" target="_blank" rel="noopener">CC BY 3.0</a>, via Wikimedia Commons</span></p></div>`:""}<p class="stars">${stars.map((s,i)=>`<span title="Race ${i+1}">${"★".repeat(s)}${"☆".repeat(3-s)}</span>`).join(" ")}</p>
       ${round>0?`<p class="note">${swapLeft>0?"Pit stop: you may swap one part before this race.":"Part swapped. Ready to race."}</p>`:`<p class="note">Pick any parts you like for the first race.</p>`}
       <p><b>${hi()?"Predict: where will your chimera lose the most time to the mink?":"Guess: where will your chimera be slowest?"}</b></p>
       <div class="seg" role="group" aria-label="Prediction">${[...new Set(m.z)].map(z=>`<button aria-pressed="${guess===z}" data-g="${z}">${ZT[z][0]}</button>`).join("")}</div>
       <p style="margin-top:10px"><button class="btn primary" id="te-go">Race!</button></p>`;
     $("#te-m").querySelector(".seg").onclick=e=>{const b=e.target.closest("[data-g]"); if(!b) return; guess=b.dataset.g; $("#te-m").querySelectorAll("[data-g]").forEach(x=>x.setAttribute("aria-pressed",x===b));};
-    $("#te-go").onclick=race; track();};
+    $("#te-go").onclick=race; if(!keep) track();};
   function race(){
     const m=MISSIONS[round]; const stat={swim:0,climb:0,run:0,bite:0}; Object.keys(PARTS).forEach(k=>{const o=PARTS[k].opts.find(o=>o[0]===pick[k]); for(const s in o[3]) stat[s]+=o[3][s];});
     const time=v=>10/(1+v*.55), you=m.z.map(z=>time(stat[z])), mys=m.z.map(z=>time(MYST[z])); const tot=a=>a.reduce((x,y)=>x+y,0), TY=tot(you), TM=tot(mys);
@@ -875,14 +883,14 @@ function test(){
       $("#te-res").innerHTML=`<div class="fb ${win?"ok":"no"}">${win?"You beat the mink!":"The mink won this time."} You: ${TY.toFixed(1)} s · Mink: ${TM.toFixed(1)} s · ${"★".repeat(s)}${"☆".repeat(3-s)}</div>
         <div style="overflow-x:auto"><table class="restable"><thead><tr><th>Stretch</th><th>Your stat</th><th>You</th><th>Mink</th></tr></thead><tbody>${m.z.map((z,i)=>`<tr${z===worst?' class="worst"':""}><td>${ZT[z][0]}</td><td class="n">${stat[z]}</td><td class="n">${you[i].toFixed(1)} s</td><td class="n">${mys[i].toFixed(1)} s</td></tr>`).join("")}</tbody></table></div>
         <p>${guess?(guess===worst?`Your prediction was right: the ${ZT[worst][0].toLowerCase()} was your slowest stretch. ★`:`You predicted the ${ZT[guess][0].toLowerCase()}, but you lost the most time at the ${ZT[worst][0].toLowerCase()}.`):""} ${T(`To get faster at the ${ZT[weak][0].toLowerCase()}, look for ${tip}.`)}</p>
-        ${pick.tail==="human"?`<p class="fb no">${T("Your human tail did nothing. The {coccyx} is a {vestigial} tail.")}</p>`:""}
+        ${pick.tail==="human"?`<p class="fb no">${T("Your human tail did nothing. The {coccyx} is a {vestigial|vestigial} tail.")}</p>`:""}
         ${hi()?`<label for="te-r">${T("Explain one result with the bones: which part helped or hurt, and why? ({claim}, {evidence}, {reasoning})")}</label><textarea id="te-r" placeholder="My chimera lost time on the tree trunk because..."></textarea><p><button class="btn" id="te-save">Save to notebook</button></p>`:""}
         <p style="margin-top:8px">${round<2?`<button class="btn sun" id="te-again">Try this race again</button> <button class="btn primary" id="te-nextr">Pit stop, then race ${round+2}</button>`:`<button class="btn sun" id="te-again">Try this race again</button> <b>Total: ${stars.reduce((a,b)=>a+b,0)} of 9 stars</b>`}</p>`;
       const sv=$("#te-save"); if(sv) sv.onclick=()=>{const v=$("#te-r").value.trim(); if(v.length<10) return; S.cer[`Build-a-Chimera: ${m.name}`]=v; save(); sv.textContent="Saved";};
       $("#te-again").onclick=()=>{swapLeft=round===0?Infinity:1; lockSelects(); guess=null; paintMission(); $("#te-res").innerHTML="";};
       const nx=$("#te-nextr"); if(nx) nx.onclick=()=>{round++; swapLeft=1; lockSelects(); guess=null; paintMission(); $("#te-res").innerHTML="";};
       if(round===2){S.done.test=true; save();}
-      paintMission(); $("#te-go").disabled=true; }
+      paintMission(true); $("#te-go").disabled=true; }
   }
   paintChim(); paintMission();
 }
@@ -951,7 +959,7 @@ function plate(){
     <div class="platetabs" style="margin-bottom:12px">${Object.keys(PLATES).map(k=>`<button class="choice" data-plate="${k}" aria-pressed="${k===plateKey}">${PLATES[k].fig}: ${PLATES[k].title}</button>`).join("")}</div>
     <div class="stack">
       <figure class="plate"><div class="plate-head"><span><b>${P.fig}.</b> <i>${P.sci}</i>, ${P.title.toLowerCase()}</span><span style="color:#665d72;font-size:.85rem">SQuEACs Anatomy Lab · ${today}</span></div>
-        <svg viewBox="0 0 ${W} ${H}" id="pl-svg" role="group" aria-label="${P.title}: line drawing with numbered labels"><svg x="${OX}" y="${OY}" width="${420*Z}" height="${220*Z}" viewBox="0 0 420 220" id="pl-art">${window.TP_ART.tadpole(P.stage,{parts:true}).replace(/^<svg[^>]*>|<\/svg>$/g,"")}</svg><g pointer-events="none">${lines}${dots}</g>${slots}${sb}</svg>
+        <p class="note swipe">Swipe sideways to see the whole plate.</p><div class="platescroll"><svg viewBox="0 0 ${W} ${H}" id="pl-svg" role="group" aria-label="${P.title}: line drawing with numbered labels"><svg x="${OX}" y="${OY}" width="${420*Z}" height="${220*Z}" viewBox="0 0 420 220" id="pl-art">${window.TP_ART.tadpole(P.stage,{parts:true}).replace(/^<svg[^>]*>|<\/svg>$/g,"")}</svg><g pointer-events="none">${lines}${dots}</g>${slots}${sb}</svg></div>
         <figcaption><b>${P.fig}.</b> <i>${P.sci}</i>, ${P.view}${nC?` <b>Color key:</b> ${want.filter(x=>st.c[x]).map(x=>`<span style="display:inline-block;width:.8em;height:.8em;border-radius:50%;background:${st.c[x]};border:1px solid #2a2233;vertical-align:-1px"></span> ${st.l[x]?name(x):"?"}`).join(", ")}.`:""}</figcaption>
       </figure>
       ${complete?`<div class="fb ok">${P.fig} is complete: every structure labeled and colored, like a figure in a science journal.${plateKey==="tadpole"?` <button class="btn primary" data-plate="frog" style="margin-left:6px">Now draw the frog</button>`:""}</div>`:`<p class="note">${nL} of ${want.length} labeled · ${nC} of ${want.length} colored</p>`}

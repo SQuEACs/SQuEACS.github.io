@@ -57,6 +57,9 @@ Platform game about otter evolution (`otter-game.html`, classroom edition `otter
 
 CT skull game (`skull-detective.html`, classroom edition `skull-detective-classroom.html`). Hidden until it is announced.
 
+### v2 (Dec 3, 2026)
+- Turn the real skulls in 3D: the American marten and fisher skulls from the lab's micro-CT scans open in a drag-to-rotate viewer (pinch or scroll to zoom, "Side view" to reset). A "Turn it in 3D" button sits under those skulls in the cases, and the case file lists every skull you can turn. Without internet it shows a flat picture instead [#46].
+
 ### v1 (Nov 16 to 19, 2026)
 - First release [#16], revised [#18].
 - Real photos on the animal intro cards [#20, #21]. Diet and hunting questions instead of habitat [#22].
@@ -68,6 +71,9 @@ CT slice game (`inside-the-tadpole.html`, classroom edition `inside-the-tadpole-
 
 ### v2 (Dec 3, 2026)
 - Realistic frog legs as the tadpole grows: a hind limb bud with a toe paddle, then a full hind leg (thigh, shank, long ankle, webbed foot with five toes), a forelimb folded under the skin, and a four-fingered arm on the froglet. The life cycle now ends on an adult frog with no tail, lungs, and an eardrum, which also replaces the cartoon frog in the 1st grade life cycle order [#44].
+
+### v2 (Dec 3, 2026)
+- Turn the real skulls in 3D: the American marten and fisher skulls from the lab's micro-CT scans open in a drag-to-rotate viewer (pinch or scroll to zoom, "Side view" to reset). A "Turn it in 3D" button sits under those skulls in the cases, and the case file lists every skull you can turn. Without internet it shows a flat picture instead [#46].
 
 ### v1 (Nov 16 to 19, 2026)
 - First release [#16], revised [#18]. The fish is the eastern mosquitofish [#19].
@@ -85,6 +91,7 @@ Grades 4-8 lab that combines Inside the Tadpole, Skull Detective, a Shared Bones
 - Build-a-Chimera races: the rival is now a real animal, an American mink (photo and short intro), instead of a black "mystery chimera" blob [#42].
 - Tadpole station: in grades 4-5 mode, the "Now grow your tadpole" button now shows after the last organ is found, so players are no longer stuck before Grow [#43].
 - Tadpole station: the Grow stage uses the new realistic frog legs from Inside the Tadpole and ends on an adult frog with no tail [#44].
+- Infer station: a "Turn it in 3D" button on Skull A and Skull B opens the real CT skull in a drag-to-rotate viewer. The magnifier, clue spots and calipers are unchanged [#46].
 
 ### v1 (Dec 2, 2026)
 - First draft: one example activity per station (Observe, Infer, Explain, Test), grades 4-5 and 6-8 levels, earned chimera parts, and a field notebook [#37].

@@ -122,10 +122,26 @@
 
   /* ---------- screens ---------- */
   let acts = {};
-  function screen(html, a) { stopTalk(); closePop(true); scr++; acts = a || {}; view.innerHTML = html; view.scrollTop = 0; const f = view.querySelector("[data-focus]"); if (f) f.focus({ preventScroll: true }); }
+  function screen(html, a) { stopTalk(); closePop(true); scr++; acts = a || {}; view.innerHTML = html; add3D(); view.scrollTop = 0; const f = view.querySelector("[data-focus]"); if (f) f.focus({ preventScroll: true }); }
+  // Under every big skull picture of a species the lab has a 3D model of, add a "Turn it in 3D" button.
+  // (Not on skulls inside answer buttons, and the viewer never names the animal, so it can't give answers away.)
+  function add3D() {
+    if (!window.Skull3D) return;
+    view.querySelectorAll("[data-sk]").forEach(pic => {
+      const sp = SK[pic.dataset.sk], box = pic.parentElement;
+      if (!sp || !sp.ct || !sp.ct.model || pic.closest("button") || box.querySelector(".s3d-btn")) return;
+      box.insertAdjacentHTML("beforeend", Skull3D.button("Turn it in 3D", ` data-act="s3d" data-id="${pic.dataset.sk}"`));
+    });
+  }
+  function open3D(id, title) {
+    const ct = SK[id].ct;
+    say("Drag to turn the skull. Pinch to zoom in.");
+    Skull3D.open({ src: ct.model, img: ct.flat, title: title || "Turn the CT-scanned skull", alt: "3D model of a mustelid skull from the lab's micro-CT scan" });
+  }
   view.addEventListener("click", e => {
     const el = e.target.closest("[data-act]"); if (!el || !view.contains(el) || el.disabled) return;
     if (el.dataset.act === "term") { e.stopPropagation(); showTerm(el.dataset.k); return; }
+    if (el.dataset.act === "s3d") { e.stopPropagation(); open3D(el.dataset.id, el.dataset.title); return; }
     const fn = acts[el.dataset.act]; if (fn) fn(el, e);
   });
   view.addEventListener("keydown", e => {
@@ -144,10 +160,10 @@
   // A skull picture: the CT render if the lab has added one, otherwise the drawing.
   function skullPic(id, view = "side", opt = {}) {
     const sp = SK[id], src = sp.ct && sp.ct[view];
-    if (src && !opt.parts && !opt.brain && !opt.teeth && !opt.crest && !opt.iofHi) return `<img class="sd-ct" src="${esc(src)}" alt="CT scan of a ${esc(nm(id))} skull, ${view === "side" ? "side" : "top"} view">`;
+    if (src && !opt.parts && !opt.brain && !opt.teeth && !opt.crest && !opt.iofHi) return `<img class="sd-ct" data-sk="${id}" src="${esc(src)}" alt="CT scan of a ${esc(nm(id))} skull, ${view === "side" ? "side" : "top"} view">`;
     if (view === "top") return `<svg viewBox="-170 -10 340 320" role="img" aria-label="${esc(nm(id))} skull from above">${ART.top(sp, { L: 300 })}</svg>`;
     const hgt = sp.shape.h * 300;
-    return `<svg viewBox="-20 ${-(hgt * 1.05 + 30)} 350 ${hgt * 1.05 + 30 + 130}" role="img" aria-label="${esc(nm(id))} skull from the side">${ART.side(sp, Object.assign({ L: 300 }, opt))}</svg>`;
+    return `<svg data-sk="${id}" viewBox="-20 ${-(hgt * 1.05 + 30)} 350 ${hgt * 1.05 + 30 + 130}" role="img" aria-label="${esc(nm(id))} skull from the side">${ART.side(sp, Object.assign({ L: 300 }, opt))}</svg>`;
   }
   // Close-up of the tooth row.
   const teethPic = (id, opt = {}) => `<svg viewBox="-8 -40 152 96" role="img" aria-label="Close-up of the ${esc(nm(id))}'s teeth">${ART.side(SK[id], Object.assign({ L: 300 }, opt))}</svg>`;
@@ -206,6 +222,7 @@
     const words = Object.keys(S.words).filter(k => TERMS[k]).sort((a, b) => TERMS[a].t.localeCompare(TERMS[b].t));
     screen(`${head("Case file", "Solve cases to collect all five skull cards. Tap a science word to review it.")}
       <div class="sd-cards">${D.IDS.map(id => S.cards[id] ? `<div class="sd-card"><div class="sd-card-pic">${ART.card(SK[id])}</div>${ART.animal(SK[id], 150)}<b>${esc(cap1(nm(id)))}</b><i>${esc(SK[id].sci)}</i><p>${esc(SK[id].fact)}</p></div>` : `<div class="sd-card sd-locked" aria-label="Locked card"><div class="sd-card-pic">?</div></div>`).join("")}</div>
+      ${window.Skull3D ? `<div class="sd-words sd-3drow"><h4>Real CT-scanned skulls you can turn</h4><p>${D.IDS.filter(id => SK[id].ct && SK[id].ct.model).map(id => Skull3D.button(cap1(nm(id)), ` data-act="s3d" data-id="${id}" data-title="${esc(cap1(nm(id)))} skull (${esc(SK[id].sci)})"`)).join(" ")}</p></div>` : ""}
       <div class="sd-words"><h4>Science words you have learned: ${words.length}</h4><p>${words.map(k => rich(`{${k}}`)).join(" ") || "Tap a highlighted word in any case to learn it."}</p></div>
       <div class="sd-row">${btn("back", "Back", "sd-chip", " data-focus")}</div>`, { back: () => (S.grade ? menu() : title()) });
     say(`You have ${Object.keys(S.cards).length} of 5 skull cards and ${words.length} science words.`);

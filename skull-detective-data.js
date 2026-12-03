@@ -16,6 +16,8 @@
 
    CT renders: put images in assets/skull-detective/ and list them
    under ct (e.g. ct: { side: "assets/skull-detective/otter-side.png" }).
+   3D models a kid can turn (skull-3d.js): list the .glb under ct.model
+   and a flat picture for offline use under ct.flat.
    ============================================================ */
 window.SD_DATA = (function () {
   const SKULLS = {
@@ -62,7 +64,7 @@ window.SD_DATA = (function () {
       fact: "Martens can turn their back feet around to climb down trees head first.",
       foods: ["squirrel", "mouse", "berries"], chain: ["sun", "seeds", "squirrel", "marten"],
       teeth: "slicer", teethSay: "Sharp {carnassial|carnassials} slice meat, and its {molar|molars} can mash berries.",
-      ct: {}
+      ct: { model: "assets/skull-3d/marten-skull.glb", flat: "anatomy-lab/art/ct-marten.webp" }
     },
     fisher: {
       name: "fisher", sci: "Pekania pennanti", job: "biter", hab: "forest",
@@ -77,7 +79,7 @@ window.SD_DATA = (function () {
       fact: "Fishers almost never eat fish. They hunt hares, squirrels, and even porcupines.",
       foods: ["porcupine", "rabbit", "squirrel"], chain: ["sun", "bark", "porcupine", "fisher"],
       teeth: "slicer", teethSay: "Long {canine|canines} and strong {carnassial|carnassials} give the fisher a powerful bite.",
-      ct: {}
+      ct: { model: "assets/skull-3d/fisher-skull.glb", flat: "anatomy-lab/art/ct-fisher.webp" }
     },
     badger: {
       name: "American badger", sci: "Taxidea taxus", job: "digger", hab: "grassland",

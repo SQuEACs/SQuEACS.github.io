@@ -108,11 +108,16 @@ The site records how often visitors view each 3D model in a Google Sheet that th
 |---|---|
 | Summary | Views and rotations per model, by month, plus all-time totals and site visits |
 | Labels | Which structures visitors select most |
-| Log | One row per event (timestamp, month, event, model, label) |
+| Locations | Site visits by place (country, or US state/time zone), all-time and by month |
+| Log | One row per event (timestamp, month, event, model, label, time zone, place) |
 
 You can also open the `COUNTER_URL` address in a browser for a quick text summary.
 
 What counts as what: **view** = the model finished loading on a visitor's screen; **rotate** = the visitor turned or zoomed it (once per visit); **label** = the visitor selected a structure; **page** = a site visit. New models added to `MODELS` are counted automatically, named after the .glb file.
+
+**Where visitors are.** Each event carries the browser's time zone setting (like `America/Phoenix`), and the Sheet turns it into a rough place. It never uses IP addresses: Google doesn't pass them to the script, and the site doesn't look them up, which keeps the counter friendly for the kids who play the games. US states that share a time zone are grouped ("US: Central time"), but Arizona, Hawaii, Alaska, Indiana, Michigan, Kentucky, North Dakota, and Idaho show on their own. Outside the US you get the country for common time zones, otherwise the region and city (for example "Asia (Kathmandu)"). A visitor whose device is set to the wrong time zone is counted in the wrong place.
+
+**After changing `counter/Code.gs`:** paste the new code into Apps Script, save, run `setup` once, then choose **Deploy → Manage deployments**, click the pencil, set *Version* to **New version**, and **Deploy**. The web app URL stays the same, so `script.js` doesn't change.
 
 Anyone who finds the address could send fake events, so treat the numbers as a good estimate rather than an audit.
 

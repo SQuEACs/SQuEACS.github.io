@@ -311,8 +311,11 @@ dialog h3{margin-bottom:4px}
   <section class="nb-final"><b>Final page: anatomy plates</b><span class="note">Color and label a tadpole and a frog, the way scientists draw figures for a journal.</span><p class="note" id="nbPlates"></p><p><button class="btn primary" id="nbPlate">Color and label</button></p></section>
   <p><button class="btn" id="nbReset">Start over</button> <button class="btn" id="nbX">Close</button></p></dialog>
 
+<script>// ?plain (or ?noheader) hides the event banner, for use outside the ZooLights event
+if(/[?&](plain|noheader)\b/.test(location.search)) document.querySelector(".event").remove();
+</script>
 <script>(function(){ // holiday string lights and glow dots for the event banner, as on the ZooLights flier
-  const ev=document.querySelector(".event"), C=["#ff5c7a","#ffd23f","#4fe39a","#5ab8ff","#b98cff","#ff9a52"], n=Math.max(8,Math.round(ev.clientWidth/44)), VW=n*42;
+  const ev=document.querySelector(".event"); if(!ev) return; const C=["#ff5c7a","#ffd23f","#4fe39a","#5ab8ff","#b98cff","#ff9a52"], n=Math.max(8,Math.round(ev.clientWidth/44)), VW=n*42;
   let g='<path d="M0 6 '+Array.from({length:n},(_,i)=>`Q ${(i+.5)*42} 22 ${(i+1)*42} 6`).join(" ")+'" fill="none" stroke="#3b3f63" stroke-width="2.5"/>';
   for(let i=0;i<n;i++){ const x=(i+.5)*42, c=C[i%C.length]; g+=`<g class="bulb"><rect x="${x-3.5}" y="12" width="7" height="6" rx="1.5" fill="#55597e"/><ellipse cx="${x}" cy="27" rx="7" ry="10" fill="${c}"/><ellipse cx="${x-2}" cy="23" rx="2" ry="3.5" fill="#fff" opacity=".55"/></g>`; }
   ev.querySelector(".lights").innerHTML=`<svg viewBox="0 0 ${VW} 40" preserveAspectRatio="none">${g}</svg>`;

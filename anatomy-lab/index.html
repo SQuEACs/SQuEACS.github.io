@@ -924,13 +924,13 @@ function plate(){
   const want=parts.map(p=>p.id), nL=want.filter(x=>st.l[x]).length, nC=want.filter(x=>st.c[x]).length, complete=nL===want.length&&nC===want.length;
   const words=parts.slice().sort((a,b)=>a.name.localeCompare(b.name));
   const today=new Date().toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});
-  const who=(S.sci||"a young scientist").replace(/[<>&"]/g,"");
+  const who=(S.sci||"").replace(/[<>&"]/g,"");
   view.innerHTML=`<div class="bar"><div class="t"><span class="move" style="font-family:var(--display);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)">Field notebook · final page · ${hi()?"Grades 6-8":"Grades 4-5"}</span><h2>Color and label the anatomy</h2></div><button class="btn" data-home>Back to the lab</button></div>
     <div class="platetabs" style="margin-bottom:12px">${Object.keys(PLATES).map(k=>`<button class="choice" data-plate="${k}" aria-pressed="${k===plateKey}">${PLATES[k].fig}: ${PLATES[k].title}</button>`).join("")}</div>
     <div class="stack">
       <figure class="plate"><div class="plate-head"><span><b>${P.fig}.</b> <i>${P.sci}</i>, ${P.title.toLowerCase()}</span><span style="color:#665d72;font-size:.85rem">SQuEACs Anatomy Lab · ${today}</span></div>
         <svg viewBox="0 0 ${W} ${H}" id="pl-svg" role="group" aria-label="${P.title}: line drawing with numbered labels"><svg x="${OX}" y="${OY}" width="${420*Z}" height="${220*Z}" viewBox="0 0 420 220" id="pl-art">${window.TP_ART.tadpole(P.stage,{parts:true}).replace(/^<svg[^>]*>|<\/svg>$/g,"")}</svg><g pointer-events="none">${lines}${dots}</g>${slots}${sb}</svg>
-        <figcaption><b>${P.fig}.</b> <i>${P.sci}</i>, ${P.view}${nC?` <b>Color key:</b> ${want.filter(x=>st.c[x]).map(x=>`<span style="display:inline-block;width:.8em;height:.8em;border-radius:50%;background:${st.c[x]};border:1px solid #2a2233;vertical-align:-1px"></span> ${st.l[x]?name(x):"?"}`).join(", ")}.`:""} Drawn by <b>${who}</b>.</figcaption>
+        <figcaption><b>${P.fig}.</b> <i>${P.sci}</i>, ${P.view}${nC?` <b>Color key:</b> ${want.filter(x=>st.c[x]).map(x=>`<span style="display:inline-block;width:.8em;height:.8em;border-radius:50%;background:${st.c[x]};border:1px solid #2a2233;vertical-align:-1px"></span> ${st.l[x]?name(x):"?"}`).join(", ")}.`:""}${who?` Drawn by <b>${who}</b>.`:""}</figcaption>
       </figure>
       ${complete?`<div class="fb ok">${P.fig} is complete: every structure labeled and colored, like a figure in a science journal.${plateKey==="tadpole"?` <button class="btn primary" data-plate="frog" style="margin-left:6px">Now draw the frog</button>`:""}</div>`:`<p class="note">${nL} of ${want.length} labeled · ${nC} of ${want.length} colored</p>`}
       <p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="pl-png">Save picture</button><button class="btn" id="pl-clear">Clear this plate</button></p>
@@ -971,7 +971,7 @@ function plate(){
   $("#pl-clear").onclick=()=>{ S.plates[plateKey]={c:{},l:{}}; save(); plate(); };
   $("#pl-png").onclick=()=>{ const svg=$("#pl-svg").cloneNode(true), HH=H+40; svg.setAttribute("xmlns","http://www.w3.org/2000/svg"); svg.setAttribute("width",W*2); svg.setAttribute("height",HH*2); svg.setAttribute("viewBox",`0 0 ${W} ${HH}`);
     svg.insertAdjacentHTML("afterbegin",`<rect width="${W}" height="${HH}" fill="#fffdf6"/>`);
-    svg.insertAdjacentHTML("beforeend",`<text x="10" y="${H+26}" font-family="Georgia,serif" font-size="14" fill="#2a2233">${P.fig}. ${P.sci}, ${P.title.toLowerCase()}, lateral view. Drawn by ${who}, SQuEACs Anatomy Lab, ${today}.</text>`);
+    svg.insertAdjacentHTML("beforeend",`<text x="10" y="${H+26}" font-family="Georgia,serif" font-size="14" fill="#2a2233">${P.fig}. ${P.sci}, ${P.title.toLowerCase()}, lateral view.${who?` Drawn by ${who}.`:""} SQuEACs Anatomy Lab, ${today}.</text>`);
     const img=new Image(); img.onload=()=>{ const c=document.createElement("canvas"); c.width=W*2; c.height=HH*2; c.getContext("2d").drawImage(img,0,0); c.toBlob(b=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=`${P.title.toLowerCase().replace(/\W+/g,"-")}-plate.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); }); };
     img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(svg)); };
   if(complete&&!S.done["plate-"+plateKey]){ S.done["plate-"+plateKey]=true; save(); }

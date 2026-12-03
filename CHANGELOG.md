@@ -67,7 +67,7 @@ CT skull game (`skull-detective.html`, classroom edition `skull-detective-classr
 CT slice game (`inside-the-tadpole.html`, classroom edition `inside-the-tadpole-classroom.html`). Hidden until it is announced.
 
 ### v2 (Dec 3, 2026)
-- Realistic frog legs as the tadpole grows: a hind limb bud with a toe paddle, then a full hind leg (thigh, shank, long ankle, webbed foot with five toes), a forelimb folded under the skin, and a four-fingered arm on the froglet [#44].
+- Realistic frog legs as the tadpole grows: a hind limb bud with a toe paddle, then a full hind leg (thigh, shank, long ankle, webbed foot with five toes), a forelimb folded under the skin, and a four-fingered arm on the froglet. The life cycle now ends on an adult frog with no tail, lungs, and an eardrum, which also replaces the cartoon frog in the 1st grade life cycle order [#44].
 
 ### v1 (Nov 16 to 19, 2026)
 - First release [#16], revised [#18]. The fish is the eastern mosquitofish [#19].
@@ -84,7 +84,7 @@ Grades 4-8 lab that combines Inside the Tadpole, Skull Detective, a Shared Bones
 - Tadpole station: scan first, add iodine to the jar and rescan each time; too much iodine washes out the scan and shrinks the tadpole, and rinsing fixes it [#41].
 - Build-a-Chimera races: the rival is now a real animal, an American mink (photo and short intro), instead of a black "mystery chimera" blob [#42].
 - Tadpole station: in grades 4-5 mode, the "Now grow your tadpole" button now shows after the last organ is found, so players are no longer stuck before Grow [#43].
-- Tadpole station: the Grow stage uses the new realistic frog legs from Inside the Tadpole [#44].
+- Tadpole station: the Grow stage uses the new realistic frog legs from Inside the Tadpole and ends on an adult frog with no tail [#44].
 
 ### v1 (Dec 2, 2026)
 - First draft: one example activity per station (Observe, Infer, Explain, Test), grades 4-5 and 6-8 levels, earned chimera parts, and a field notebook [#37].

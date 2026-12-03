@@ -298,7 +298,7 @@
   const STAGEPIC = s => `<div class="tp-stagepic">${ART.tadpole(s, { label: D.STAGES[s].name })}</div>`;
   const LIFE = [{ t: "Eggs in the pond", pic: `<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#2a2233" stroke-width="3">${[[30, 40], [55, 35], [45, 60], [70, 58], [25, 66], [60, 78]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="13" fill="rgba(255,255,255,.7)"/><circle cx="${x}" cy="${y}" r="5" fill="#2a2233"/>`).join("")}</g></svg>` },
     { t: "Tadpole", pic: STAGEPIC(0) }, { t: "Tadpole with back legs", pic: STAGEPIC(2) }, { t: "Froglet", pic: STAGEPIC(3) },
-    { t: "Adult frog", pic: `<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#2a2233" stroke-width="3"><ellipse cx="50" cy="62" rx="32" ry="22" fill="#5bb04b"/><circle cx="34" cy="38" r="11" fill="#5bb04b"/><circle cx="66" cy="38" r="11" fill="#5bb04b"/><circle cx="34" cy="38" r="4" fill="#2a2233"/><circle cx="66" cy="38" r="4" fill="#2a2233"/><path d="M36 66 q14 8 28 0" fill="none"/></g></svg>` }];
+    { t: "Adult frog", pic: STAGEPIC(4) }];
 
   PLAY.k = async function () {
     const list = shuffle([["eye", "Tap the {eye}.", P.eye.k], ["mouth", "Tap the {mouth}.", P.mouth.k], ["tail", "Tap the tail.", P.tail.k], ["gut", "Tap the {intestine}, the long, coiled tube in the belly.", P.gut.k], ["heart", "Tap the {heart}.", P.heart.k], ["gills", "Tap the {gills}, behind the head.", P.gills.k]]).slice(0, 4);

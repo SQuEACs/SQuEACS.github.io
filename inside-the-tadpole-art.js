@@ -77,8 +77,39 @@ window.TP_ART = (function () {
     return `<g${tap} stroke-linejoin="round">${drawLimb({ leg: limbPath(J, c, { bands: true }), toes: fing }, c)}<circle cx="116" cy="172" r="26" fill="transparent" stroke="none"/></g>`;
   }
 
+  /* Adult frog, sitting, side view, head left: no tail, lungs instead of gills, a short gut,
+     a backbone ending in the urostyle, and legs folded under the body ready to jump. */
+  function frog(opt = {}) {
+    let g = `<g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">`;
+    g += `<path d="M 34 114 C 34 98 46 84 62 76 C 72 70 86 72 96 78 C 130 80 168 78 194 86 C 212 92 220 110 212 130 C 206 146 188 156 160 160 C 124 164 92 160 70 148 C 54 140 40 128 34 114 Z" fill="${SKIN}"/>`;
+    // lungs (air shows dark in a CT scan)
+    g += `<path d="M 112 96 C 128 86 160 88 170 96 C 160 106 128 108 112 102 Z" fill="#f7c6cf" stroke-width="2"/>`;
+    // backbone (short, ending in the rod-like urostyle) and spinal cord
+    g += `<path d="M 116 88 L 182 92 L 206 112" fill="none" stroke="${col("noto", opt, "#f3e7cf")}" stroke-width="7"${T(opt, "noto")}/>`;
+    g += `<path d="M 114 81 L 180 85" fill="none" stroke="${col("cord", opt, "#ffe79a")}" stroke-width="4"${T(opt, "cord")}/>`;
+    for (let x = 126; x <= 176; x += 10) g += `<path d="M ${x} 84 v 10" stroke-width="1.5" opacity=".6"/>`;
+    g += `<path d="M 108 128 C 140 154 182 146 168 120 C 158 106 134 114 144 128" fill="none" stroke="${col("gut", opt, "#f0b46a")}" stroke-width="8"${T(opt, "gut")}/>`;
+    g += `<path d="M 86 136 q -8 -14 4 -16 q 8 -2 8 8 q 0 -10 8 -8 q 10 4 0 18 l -10 10 Z" fill="${col("heart", opt, "#e8445a")}"${T(opt, "heart")}/>`;
+    g += `<path d="M 52 90 C 60 74 96 74 114 86 C 100 98 66 100 52 90 Z" fill="${col("brain", opt, "#f6a5b5")}"${T(opt, "brain")}/>`;
+    // eardrum (tympanum) behind the eye, then the big eye on top of the head
+    g += `<circle cx="98" cy="98" r="9" fill="rgba(150,170,90,.35)" stroke-width="2.5"/>`;
+    g += `<circle cx="70" cy="80" r="13" fill="#1b1530"${T(opt, "eye")}/><circle cx="66" cy="76" r="3.8" fill="#fff" stroke="none"/>`;
+    g += `<path d="M 36 116 C 52 122 74 124 92 120" fill="none" stroke-width="3.5"/><circle cx="48" cy="118" r="11" fill="transparent" stroke="none"${T(opt, "mouth")}/>`;
+    // hind limb folded under: thigh forward, shank back, long ankle forward, webbed foot flat on the ground
+    const c = col("legs", opt, "#8fbf3f"), J = [[204, 118, 13], [156, 146, 9.5], [212, 172, 6.5], [168, 192, 4.5]];
+    const toes = digits(168, 192, [[214, 24], [196, 34], [180, 44], [164, 56], [146, 40]], 2, .14, c, 2.2);
+    g += `<g${T(opt, "legs")} stroke-linejoin="round">${drawLimb({ leg: limbPath(J, c, { bands: true }), toes }, c)}<circle cx="182" cy="164" r="44" fill="transparent" stroke="none"/></g>`;
+    // forelimb propping up the front
+    const ca = col("arms", opt, "#8fbf3f"), A = [[104, 140, 8], [116, 170, 6], [90, 194, 4.5]];
+    const fing = digits(90, 194, [[150, 13], [166, 18], [182, 16], [198, 12]], 1.9, 0, ca, 1.6);
+    g += `<g${T(opt, "arms")} stroke-linejoin="round">${drawLimb({ leg: limbPath(A, ca, { bands: true }), toes: fing }, ca)}<circle cx="102" cy="172" r="26" fill="transparent" stroke="none"/></g>`;
+    if (opt.sliceX != null) g += `<path d="M ${opt.sliceX} 20 V 200" stroke="#2ed3c6" stroke-width="5" opacity=".9"/>`;
+    return `<svg viewBox="0 0 420 220" role="img" data-stage="4" aria-label="${opt.label || "See-through adult frog"}">${g}</g></svg>`;
+  }
+
   /* See-through tadpole, side view, head left. viewBox 0 0 420 220. */
   function tadpole(stage = 0, opt = {}) {
+    if (stage >= 4) return frog(opt);
     const tailLen = stage === 3 ? 90 : 230, tx = 195;
     let g = `<g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">`;
     // tail fin and body skin
@@ -135,7 +166,7 @@ window.TP_ART = (function () {
     const add = (id, s) => { parts.push(id); g += s.replace("/>", `${T(opt, id)}/>`); };
     const c = (id, base) => col(id, opt, base);
     if (kind === "tadpole") {
-      const tailEnd = stage === 3 ? 285 : 425;
+      const tailEnd = stage >= 4 ? 214 : stage === 3 ? 285 : 425;
       if (x < 46 || x > tailEnd) return { svg: `<svg viewBox="0 0 200 200" aria-hidden="true"><text x="100" y="105" text-anchor="middle" font-size="16" fill="${INK}">Outside the body</text></svg>`, parts };
       if (x < 200) {
         const bw = Math.min(80, 30 + (x - 46) * .9), bh = Math.min(70, 28 + (x - 46) * .8);
@@ -147,8 +178,8 @@ window.TP_ART = (function () {
         if (x >= 82 && x < 110) add("heart", `<circle cx="100" cy="${f(100 + bh * .55)}" r="11" fill="${c("heart", "#e8445a")}"/>`);
         if (x >= 112) { add("cord", `<circle cx="100" cy="${f(100 - bh * .7)}" r="6" fill="${c("cord", "#ffe79a")}"/>`); add("noto", `<circle cx="100" cy="${f(100 - bh * .5)}" r="9" fill="${c("noto", "#f3e7cf")}"/>`); }
         if (x >= 112 && x < 188) {
-          const n = stage === 3 ? 2 : 7;
-          for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, r = stage === 3 ? 14 : 30; const s = `<circle cx="${f(100 + r * Math.cos(a))}" cy="${f(112 + r * .7 * Math.sin(a))}" r="9" fill="${c("gut", "#f0b46a")}"/>`; if (i === 0) add("gut", s); else g += s; }
+          const n = stage >= 3 ? 2 : 7;
+          for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, r = stage >= 3 ? 14 : 30; const s = `<circle cx="${f(100 + r * Math.cos(a))}" cy="${f(112 + r * .7 * Math.sin(a))}" r="9" fill="${c("gut", "#f0b46a")}"/>`; if (i === 0) add("gut", s); else g += s; }
         }
         if (x >= 180 && stage >= 1) add("legs", `<circle cx="${f(100 - bw * .6)}" cy="${f(100 + bh * .8)}" r="${stage === 1 ? 6 : 11}" fill="${c("legs", "#8fbf3f")}"/>`);
         if (x >= 90 && x < 115 && stage >= 2) add("arms", `<circle cx="${f(100 - bw * .7)}" cy="${f(100 + bh * .7)}" r="${stage === 2 ? 6 : 9}" fill="${c("arms", "#8fbf3f")}"/>`);
@@ -182,7 +213,7 @@ window.TP_ART = (function () {
      until then, a simulated grayscale scan made from the drawing's shapes. */
   let ctN = 0;
   const CTGRAY = [["rgba(170,190,120,.35)", "#3b3b3b"], ["rgba(150,170,90,.35)", "#4a4a4a"], ["#2a2233", "#6e6e6e"], ["#d9a3a8", "#8f8f8f"], ["#f3e7cf", "#d4d4d4"], ["#ffe79a", "#b8b8b8"],
-    ["#f0b46a", "#e4e4e4"], ["#ff8fa3", "#ababab"], ["#e8445a", "#cfcfcf"], ["#f6a5b5", "#c2c2c2"], ["#8fbf3f", "#a6a6a6"], ["#1b1530", "#efefef"], ['fill="#fff"', 'fill="none"']];
+    ["#f0b46a", "#e4e4e4"], ["#ff8fa3", "#ababab"], ["#e8445a", "#cfcfcf"], ["#f6a5b5", "#c2c2c2"], ["#8fbf3f", "#a6a6a6"], ["#f7c6cf", "#1e1e1e"], ["#1b1530", "#efefef"], ['fill="#fff"', 'fill="none"']];
   function ctSide(stage = 0) {
     const real = D().CT.side && D().CT.side[stage], name = D().STAGES[stage] ? D().STAGES[stage].name.toLowerCase() : "tadpole";
     if (real) return `<img class="tp-ctimg" src="${real}" alt="Real CT scan of a ${name}, seen from the side">`;

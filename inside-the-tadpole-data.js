@@ -109,7 +109,8 @@ window.TP_DATA = (function () {
     { id: 0, name: "Tadpole", say: "A young tadpole. No legs yet. It breathes with gills and eats algae." },
     { id: 1, name: "Tadpole with leg buds", say: "Tiny back legs are starting to grow inside." },
     { id: 2, name: "Tadpole with back legs", say: "The back legs are big now. The front legs are growing, hidden under the skin." },
-    { id: 3, name: "Froglet", say: "Four legs! The tail is shrinking, lungs take over from gills, and the gut gets shorter for eating bugs." }
+    { id: 3, name: "Froglet", say: "Four legs! The tail is shrinking, lungs take over from gills, and the gut gets shorter for eating bugs." },
+    { id: 4, name: "Adult frog", say: "No tail at all now: the body took it back in. Lungs breathe air, four strong legs hop and swim, and a short gut digests insects." }
   ];
   const GRADES = {
     k: { label: "K", title: "Who's Inside?", std: "K-LS1-1 · K.L1U1.6", say: "Kindergarten. Find the parts of a tadpole and what they do." },

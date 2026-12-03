@@ -10,6 +10,73 @@ window.TP_ART = (function () {
   const col = (part, opt, base) => opt.sys && opt.sys[part] ? D().SYSTEMS[opt.sys[part]].color : base;
   const T = (opt, id) => opt.parts ? ` data-part="${id}" class="tp-part${opt.hi === id ? " tp-hi" : ""}" tabindex="0" role="button" aria-label="${D().PARTS[id] ? D().PARTS[id].name : id}"` : opt.hi === id ? ` class="tp-hi"` : "";
 
+  /* Limbs are built from tapered capsules (one per bone segment): drawn once in ink a bit
+     larger for a clean outline, then in colour, then shaded and banded like a real frog leg. */
+  function seg(x1, y1, x2, y2, r1, r2) {
+    const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+    return `M ${f(x1 + nx * r1)} ${f(y1 + ny * r1)} L ${f(x2 + nx * r2)} ${f(y2 + ny * r2)} A ${r2} ${r2} 0 0 0 ${f(x2 - nx * r2)} ${f(y2 - ny * r2)} L ${f(x1 - nx * r1)} ${f(y1 - ny * r1)} A ${r1} ${r1} 0 0 0 ${f(x1 + nx * r1)} ${f(y1 + ny * r1)} Z`;
+  }
+  // P: list of [x, y, r] joints. Returns the outlined, shaded limb plus its end point and direction.
+  function limbPath(P, c, o = {}) {
+    let d = ""; for (let i = 1; i < P.length; i++) d += seg(P[i - 1][0], P[i - 1][1], P[i][0], P[i][1], P[i - 1][2], P[i][2]);
+    let shade = "";
+    for (let i = 1; i < P.length; i++) { // highlight on the upper edge, darker band across the middle of each segment
+      const [x1, y1, r1] = P[i - 1], [x2, y2, r2] = P[i], dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, sg = ny > 0 ? -1 : 1;
+      shade += `<path d="M ${f(x1 + dx * .2 + sg * nx * r1 * .5)} ${f(y1 + dy * .2 + sg * ny * r1 * .5)} L ${f(x1 + dx * .8 + sg * nx * r2 * .5)} ${f(y1 + dy * .8 + sg * ny * r2 * .5)}" stroke="rgba(255,255,255,.45)" stroke-width="${f(Math.max(1.2, r2 * .45))}" fill="none"/>`;
+      if (o.bands && L > 18) { const mx = x1 + dx * .55, my = y1 + dy * .55, r = (r1 + r2) / 2 * .95;
+        shade += `<path d="M ${f(mx + nx * r)} ${f(my + ny * r)} L ${f(mx - nx * r)} ${f(my - ny * r)}" stroke="rgba(48,40,20,.22)" stroke-width="${f(r * .55)}" fill="none" stroke-linecap="butt"/>`; }
+    }
+    return { d, shade };
+  }
+  // Digits fanned out from a short "palm" centred on (x, y): each [angleDeg, length]. Optional webbing between the tips.
+  function digits(x, y, list, r, web, c, spread = 0) {
+    const n = list.length, mean = list.reduce((a, [g]) => a + g, 0) / n * Math.PI / 180, px = -Math.sin(mean), py = Math.cos(mean);
+    const bases = list.map((_, i) => [x + px * (i - (n - 1) / 2) * spread, y + py * (i - (n - 1) / 2) * spread]);
+    const tips = list.map(([a, L], i) => [bases[i][0] + Math.cos(a * Math.PI / 180) * L, bases[i][1] + Math.sin(a * Math.PI / 180) * L]);
+    let d = ""; tips.forEach(([tx, ty], i) => { d += seg(bases[i][0], bases[i][1], tx, ty, r * 1.25, r * .85); });
+    let w = "";
+    if (web) { w = `M ${f(bases[0][0])} ${f(bases[0][1])} L ${f(tips[0][0])} ${f(tips[0][1])}`;
+      for (let i = 1; i < n; i++) { const mx = (tips[i - 1][0] + tips[i][0]) / 2, my = (tips[i - 1][1] + tips[i][1]) / 2;
+        w += ` Q ${f(mx + (x - mx) * web)} ${f(my + (y - my) * web)} ${f(tips[i][0])} ${f(tips[i][1])}`; }
+      w += ` L ${f(bases[n - 1][0])} ${f(bases[n - 1][1])} Z`; }
+    const knobs = tips.map(([tx, ty]) => `<circle cx="${f(tx)}" cy="${f(ty)}" r="${f(r * 1.15)}"/>`).join("");
+    return { d, w, knobs };
+  }
+  function drawLimb(parts, c, hidden) {
+    const { leg, toes } = parts;
+    if (hidden) { const out = `stroke="${INK}" stroke-width="2" stroke-dasharray="4 3" fill="${c}" fill-opacity=".6"`;
+      return `<path d="${leg.d + toes.d}" ${out}/>`; }
+    return `${toes.w ? `<path d="${toes.w}" fill="${c}" fill-opacity=".7" stroke="${INK}" stroke-width="1.6"/>` : ""}` +
+      `<path d="${toes.d}" fill="${INK}" stroke="${INK}" stroke-width="2.6"/><g fill="${INK}" stroke="${INK}" stroke-width="2.4">${toes.knobs}</g>` +
+      `<path d="${leg.d}" fill="${INK}" stroke="${INK}" stroke-width="5"/>` +
+      `<path d="${leg.d + toes.d}" fill="${c}" stroke="none"/><g fill="${c}" stroke="none">${toes.knobs}</g><g stroke-linecap="round">${leg.shade}</g>`;
+  }
+  // Hind limb at the base of the tail: thigh (femur), shank (tibiofibula), long ankle (tarsals), webbed foot with 5 toes, toe IV longest.
+  function hindLimb(stage, c, tap) {
+    if (stage === 1) { // limb bud: a short rounded stub ending in a paddle where the toes will separate
+      const J = [[190, 142, 6.5], [197, 160, 5]];
+      const pad = digits(197, 160, [[-10, 7], [8, 9], [26, 10], [44, 8]], 1.6, .1, c);
+      return `<g${tap} stroke-linejoin="round">${drawLimb({ leg: limbPath(J, c), toes: pad }, c)}<circle cx="198" cy="154" r="20" fill="transparent" stroke="none"/></g>`;
+    }
+    const H = [190, 140], k = stage === 2 ? .92 : 1;
+    const p = (x, y, r) => [H[0] + (x - H[0]) * k, H[1] + (y - H[1]) * k, r * k];
+    const J = [p(190, 140, 12), p(170, 175, 8.5), p(206, 191, 5.5), p(230, 185, 4)], F = J[3];
+    const toes = digits(F[0], F[1], [[-50, 26], [-28, 36], [-8, 46], [12, 58], [33, 42]].map(([a, L]) => [a, L * k]), 1.8 * k, .14, c, 2.2 * k);
+    return `<g${tap} stroke-linejoin="round">${drawLimb({ leg: limbPath(J, c, { bands: true }), toes }, c)}<circle cx="218" cy="176" r="40" fill="transparent" stroke="none"/></g>`;
+  }
+  // Forelimb: upper arm (humerus), forearm (radioulna), hand with 4 fingers and no webbing.
+  // While the tadpole still has a tail it is folded up inside the gill chamber under the skin.
+  function foreLimb(stage, c, tap) {
+    if (stage === 2) {
+      const J = [[114, 134, 6.5], [138, 148, 5], [116, 155, 3.8]];
+      const fing = digits(116, 155, [[165, 9], [178, 12], [191, 11], [204, 8]], 1.7, 0, c);
+      return `<g${tap} stroke-linejoin="round">${drawLimb({ leg: limbPath(J, c), toes: fing }, c, true)}<circle cx="124" cy="147" r="20" fill="transparent" stroke="none"/></g>`;
+    }
+    const J = [[116, 140, 8], [130, 170, 6], [108, 188, 4.5]];
+    const fing = digits(108, 188, [[146, 13], [164, 18], [182, 16], [200, 12]], 1.9, 0, c, 1.6);
+    return `<g${tap} stroke-linejoin="round">${drawLimb({ leg: limbPath(J, c, { bands: true }), toes: fing }, c)}<circle cx="116" cy="172" r="26" fill="transparent" stroke="none"/></g>`;
+  }
+
   /* See-through tadpole, side view, head left. viewBox 0 0 420 220. */
   function tadpole(stage = 0, opt = {}) {
     const tailLen = stage === 3 ? 90 : 230, tx = 195;
@@ -36,12 +103,9 @@ window.TP_ART = (function () {
     g += `<path d="M 52 84 C 60 66 98 66 118 80 C 104 92 66 94 52 84 Z" fill="${col("brain", opt, "#f6a5b5")}"${T(opt, "brain")}/>`;
     g += `<circle cx="66" cy="92" r="12" fill="#1b1530"${T(opt, "eye")}/><circle cx="62" cy="88" r="3.5" fill="#fff" stroke="none"/>`;
     g += `<path d="M 47 112 q 8 6 16 0" fill="none" stroke-width="4"/><circle cx="55" cy="112" r="11" fill="transparent" stroke="none"${T(opt, "mouth")}/>`;
-    // legs
-    if (stage >= 1) {
-      const s = stage === 1 ? .35 : 1;
-      g += `<g${T(opt, "legs")}><path d="M 188 138 q ${f(20 * s)} ${f(14 * s)} ${f(6 * s)} ${f(40 * s)} q ${f(-6 * s)} ${f(6 * s)} ${f(-18 * s)} ${f(6 * s)}" fill="none" stroke="${col("legs", opt, "#8fbf3f")}" stroke-width="${stage === 1 ? 8 : 10}"/><circle cx="196" cy="160" r="22" fill="transparent" stroke="none"/></g>`;
-    }
-    if (stage >= 2) g += `<g${T(opt, "arms")}><path d="M 104 148 q 6 18 -8 28" fill="none" stroke="${col("arms", opt, "#8fbf3f")}" stroke-width="${stage === 2 ? 6 : 9}" ${stage === 2 ? 'stroke-dasharray="4 4"' : ""}/><circle cx="102" cy="162" r="18" fill="transparent" stroke="none"/></g>`;
+    // legs: hind limbs first (bud, then a full webbed leg), forelimbs grow hidden in the gill chamber and pop out at the froglet stage
+    if (stage >= 1) g += hindLimb(stage, col("legs", opt, "#8fbf3f"), T(opt, "legs"));
+    if (stage >= 2) g += foreLimb(stage, col("arms", opt, "#8fbf3f"), T(opt, "arms"));
     if (opt.sliceX != null) g += `<path d="M ${opt.sliceX} 20 V 200" stroke="#2ed3c6" stroke-width="5" opacity=".9"/>`;
     return `<svg viewBox="0 0 420 220" role="img" data-stage="${stage}" aria-label="${opt.label || "See-through tadpole"}">${g}</g></svg>`;
   }

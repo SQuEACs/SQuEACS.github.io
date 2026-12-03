@@ -264,6 +264,8 @@ dialog h3{margin-bottom:4px}
 .plate-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;border-bottom:2px solid #2a2233;padding-bottom:6px;margin-bottom:6px;font-family:Georgia,"Times New Roman",serif}
 .plate-head b{font-size:1.15rem}.plate-head i{font-size:1rem}
 .plate svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.platescroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.swipe{display:none}
+@media (max-width:640px){.platescroll svg{width:700px;max-width:none}.swipe{display:block}}
 .plate .pl-part{cursor:pointer}.plate .pl-part:focus-visible{outline:none;filter:drop-shadow(0 0 3px #1fb5aa)}
 .plate .slot{cursor:pointer}.plate .slot.sel rect{stroke:#1fb5aa;stroke-width:3.5}
 .plate .slot.bad rect{animation:shake .35s}@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
@@ -387,7 +389,7 @@ function paintNb(){
 $("#nbPlate").onclick=()=>{$("#nb").close();location.hash="plate";};
 $("#nbBtn").onclick=()=>{paintNb();$("#nb").showModal();};
 $("#nbX").onclick=()=>$("#nb").close();
-$("#nbReset").onclick=()=>{S.earned={};S.cer={};S.done={};S.plates={};save();$("#nb").close();route();};
+$("#nbReset").onclick=()=>{$("#nb").close();newExplorer();};
 function earn(id,from){S.earned[id]=from;save();}
 
 /* ---------- level ---------- */
@@ -409,7 +411,7 @@ const STATIONS=[
 function hub(){
   view.innerHTML=`
   <section class="hero">
-    <span class="mock">Hands-on anatomy lab · grades 4-8</span>
+    <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between"><span class="mock">Hands-on anatomy lab · grades 4-8</span><button class="btn sun" id="newExp">New explorer</button></div>
     <h1>How does a body show how an animal lives, and where its parts came from?</h1>
     <p class="q">Work through four stations like an anatomist: look inside, read the bones, follow them through deep time, then build and test a body of your own.</p>
   </section>
@@ -426,9 +428,15 @@ function hub(){
   </div>
   <p class="flow" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><span><b>Field notebook, final page:</b> color and label a tadpole and a frog like a figure in a science journal.</span><button class="btn primary" data-go="plate">Color and label</button></p>
   <p class="flow"><span><b>Observe</b> → <b>Infer</b> → <b>Explain</b> → <b>Test</b> · Each station adds a part to your chimera garage. Level: <b>${hi()?"Grades 6-8":"Grades 4-5"}</b> (switch at the top).</span></p>
-  <p class="note">More games: <a href="https://squeacs.github.io/inside-the-tadpole.html" target="_blank" rel="noopener">Inside the Tadpole</a> and <a href="https://squeacs.github.io/skull-detective.html" target="_blank" rel="noopener">Skull Detective</a>. The tadpole CT views here are simulated drawings. The two skull views are rendered from the lab's own micro-CT models, and you can turn each one in 3D.</p>`;
+  <p class="note">More to explore: <a href="https://squeacs.github.io/inside-the-tadpole.html" target="_blank" rel="noopener">Inside the Tadpole</a>. The tadpole CT views here are simulated drawings. The two skull views are rendered from the lab's own micro-CT models, and you can turn each one in 3D.</p>`;
   view.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{location.hash=b.dataset.go;});
+  const nx=$("#newExp"), any=Object.keys(S.earned).length||Object.keys(S.cer).length||Object.keys(S.done).length||Object.values(S.plates||{}).some(p=>Object.keys(p.c||{}).length||Object.keys(p.l||{}).length);
+  if(!any){ nx.disabled=true; nx.title="The notebook is already empty"; }
+  let armed=false, tm=null;
+  nx.onclick=()=>{ if(!armed){ armed=true; nx.textContent="Tap again to clear the notebook"; tm=setTimeout(()=>{armed=false; nx.textContent="New explorer";},4000); return; }
+    clearTimeout(tm); newExplorer(); };
 }
+function newExplorer(){ S.earned={};S.cer={};S.done={};S.plates={}; plateKey="tadpole"; pickWord=pickSlot=null; save(); location.hash=""; route(); }
 const bar=(s,sub)=>`<div class="bar"><div class="t"><span class="move" style="font-family:var(--display);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${s.color}">${s.move} · ${hi()?"Grades 6-8":"Grades 4-5"}</span><h2>${s.game}: ${sub}</h2>
   <span>${s.std.map(c=>`<span class="std">${c}</span>`).join(" ")}</span></div><button class="btn" data-home>Back to the lab</button></div>`;
 const wireHome=()=>view.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>{location.hash="";});
@@ -553,14 +561,14 @@ function observe(){
 }
 
 /* ---------- INFER ---------- */
-const SK={A:{id:"marten",len:84.6,w:82.6,spots:[["canine",.09,.5],["orbit",.36,.3],["brain",.72,.16]]},B:{id:"fisher",len:102.4,w:100,spots:[["canine",.06,.55],["orbit",.37,.3],["brain",.74,.2]]}};
+const SK={A:{id:"marten",len:84.6,w:82.6,spots:[["canine",.09,.5],["orbit",.36,.3],["crest",.72,.14]]},B:{id:"fisher",len:102.4,w:100,spots:[["canine",.06,.55],["orbit",.37,.3],["crest",.72,.13]]}};
 const CLUES={
   "A-canine":{t:"Skull A: thin, sharp canines",good:false},
   "A-orbit":{t:"Skull A: big orbits (eye sockets)",good:false,herring:true},
-  "A-brain":{t:"Skull A: smaller braincase, less room for the {temporalis}",good:false},
+  "A-crest":{t:"Skull A: smooth, rounded braincase with little or no {sagittal}",good:false},
   "B-canine":{t:"Skull B: thick, strong canines for gripping big prey",good:true},
   "B-orbit":{t:"Skull B: orbits about the same as Skull A",good:false,herring:true},
-  "B-brain":{t:"Skull B: bigger braincase with more room for the {temporalis}, the main biting muscle",good:true}
+  "B-crest":{t:"Skull B: a {sagittal} along the top, where a bigger {temporalis} (the main biting muscle) attaches",good:true}
 };
 function infer(){
   const st=STATIONS[1]; let phase=0, flipped=new Set(), board=new Set(), meas={}, pickS=null, pickE=new Set();
@@ -579,7 +587,7 @@ function infer(){
     $("#in").innerHTML=`<div class="cols"><div class="stack">
       <div class="panel stack"><p>${T("Move the magnifier over each skull and tap the glowing spots to collect clues. Skull A and Skull B are shown to scale. Tap \"Turn it in 3D\" to spin the real scan.")}${hi()?" Then drag the caliper jaws to measure each skull.":""}</p>
       ${["A","B"].map(k=>`<div class="skull"><span class="lab">Skull ${k} ${window.Skull3D?Skull3D.button("Turn it in 3D",` data-s3d="${k}"`):""}</span><div class="tray skullbox" id="sb-${k}"><div class="skin" style="width:${SK[k].w}%"><img src="art/ct-${SK[k].id}.webp" alt="Side view of skull ${k}, snout to the left" draggable="false">
-        ${SK[k].spots.map(([s,x,y])=>`<button class="spot ${board.has(k+"-"+s)?"got":""}" data-c="${k}-${s}" style="left:${x*100}%;top:${y*100}%" aria-label="Examine skull ${k} ${s}"></button>`).join("")}
+        ${SK[k].spots.map(([s,x,y])=>`<button class="spot ${board.has(k+"-"+s)?"got":""}" data-c="${k}-${s}" style="left:${x*100}%;top:${y*100}%" aria-label="Examine skull ${k} ${s==="crest"?"top of the skull":s}"></button>`).join("")}
         ${hi()?`<div class="cal" data-k="${k}"><div class="jaw" data-j="0" style="left:20%"></div><div class="jaw" data-j="1" style="left:80%"></div><span class="read"></span></div>`:""}
         <div class="lens" aria-hidden="true"></div></div></div>
         ${hi()?`<button class="btn" data-rec="${k}">Record length</button> <span class="note" id="rec-${k}">${meas[k]?`Recorded: ${meas[k]} mm`:""}</span>`:""}</div>`).join("")}
@@ -619,12 +627,12 @@ function infer(){
     $("#ac-s").onclick=e=>{const b=e.target.closest(".choice"); if(!b) return; pickS=b.dataset.v; $("#ac-s").querySelectorAll(".choice").forEach(c=>c.setAttribute("aria-pressed",c===b));};
     $("#ac-e").onclick=e=>{const b=e.target.closest(".choice"); if(!b||e.target.closest(".term")) return; const v=b.dataset.v; if(pickE.has(v)) pickE.delete(v); else if(pickE.size<2) pickE.add(v); b.setAttribute("aria-pressed",pickE.has(v));};
     $("#ac-go").onclick=()=>{ const good=[...pickE].filter(c=>c==="len-B"||(CLUES[c]&&CLUES[c].good)).length;
-      if(pickS!=="fisher"){$("#ac-f").innerHTML=`<div class="fb no">Check the suspect files again. Which one is big enough to take on a porcupine, and which skull has more room for biting muscles?</div>`;return;}
+      if(pickS!=="fisher"){$("#ac-f").innerHTML=`<div class="fb no">Check the suspect files again. Which one is big enough to take on a porcupine, and which skull has a crest for bigger biting muscles?</div>`;return;}
       if(pickE.size<2||good<2){$("#ac-f").innerHTML=`<div class="fb no">Right suspect! But ${good} of your clues ${good===1?"is":"are"} about biting power. Pick clues about Skull B's bite, not eye sockets or Skull A.</div>`;return;}
       const r=hi()?$("#ac-r").value.trim():""; if(hi()&&r.length<15){$("#ac-f").innerHTML=`<div class="fb no">Strong case. Add a sentence of reasoning to close it.</div>`;return;}
       if(hi()) S.cer["Skull Detective: who hunts porcupines?"]=`Claim: the fisher. Evidence: ${[...pickE].map(c=>c==="len-B"?"Skull B is 102.4 mm long":plain(CLUES[c].t)).join("; ")}. Reasoning: ${r}`;
       earn("skull-fisher","Infer"); S.done.infer=true; save();
-      $("#ac-f").innerHTML=`<div class="stamp">Case closed</div><div class="fb ok">${T("It's the fisher! Fishers are among the few predators that can kill porcupines: they attack the face again and again, then flip the porcupine over. A bigger skull with room for a bigger {temporalis} means a stronger bite.")}</div>
+      $("#ac-f").innerHTML=`<div class="stamp">Case closed</div><div class="fb ok">${T("It's the fisher! Fishers are among the few predators that can kill porcupines: they attack the face again and again. The {sagittal} on the fisher's skull anchors a bigger {temporalis}, and a bigger muscle means a stronger bite.")}</div>
         <div class="earn"><img src="art/ct-fisher.webp" alt=""><div><b>New part: Fisher skull</b><br><span class="note">Strongest bite in your garage.</span></div></div>`; };
   }
   draw();
@@ -813,14 +821,14 @@ const PARTS={
   ["frog","River frog","No outside tail: the urostyle is inside the hips.",{}],
   ["human","Human","Coccyx: a vestigial tail. No help at all!",{}]]},
  skull:{label:"Skull",opts:[
-  ["otter","River otter","Flat head; nostrils and ears close under water. Strong crushing teeth.",{swim:1,bite:2}],
+  ["otter","River otter","Flat, wide skull with strong crushing teeth.",{swim:1,bite:2}],
   ["lizard","Green anole","Small pointed teeth for insects.",{bite:1}],
   ["bird","Rock pigeon","Toothless beak for seeds.",{bite:1}],
   ["bat","Big brown bat","Sharp teeth for crunching beetles.",{bite:1}],
   ["human","Human","Big braincase, small jaws.",{bite:1}],
   ["frog","River frog","Wide mouth; swallows prey whole.",{bite:0}],
   ["fish","Mosquitofish","Upturned mouth for snapping insects at the surface.",{bite:0}],
-  ["fisher","Fisher","Big, strong skull with room for a huge bite muscle.",{bite:3},"skull-fisher"]]}
+  ["fisher","Fisher","Big, strong skull with a sagittal crest for a huge bite muscle.",{bite:3},"skull-fisher"]]}
 };
 const ZT={swim:["Pond","#9fd3f2"],climb:["Tree trunk","#b48a62"],run:["Meadow","#b7e08a"],bite:["Nut pile","#e9cf9a"]};
 const MISSIONS=[
@@ -951,7 +959,7 @@ function plate(){
     <div class="platetabs" style="margin-bottom:12px">${Object.keys(PLATES).map(k=>`<button class="choice" data-plate="${k}" aria-pressed="${k===plateKey}">${PLATES[k].fig}: ${PLATES[k].title}</button>`).join("")}</div>
     <div class="stack">
       <figure class="plate"><div class="plate-head"><span><b>${P.fig}.</b> <i>${P.sci}</i>, ${P.title.toLowerCase()}</span><span style="color:#665d72;font-size:.85rem">SQuEACs Anatomy Lab · ${today}</span></div>
-        <svg viewBox="0 0 ${W} ${H}" id="pl-svg" role="group" aria-label="${P.title}: line drawing with numbered labels"><svg x="${OX}" y="${OY}" width="${420*Z}" height="${220*Z}" viewBox="0 0 420 220" id="pl-art">${window.TP_ART.tadpole(P.stage,{parts:true}).replace(/^<svg[^>]*>|<\/svg>$/g,"")}</svg><g pointer-events="none">${lines}${dots}</g>${slots}${sb}</svg>
+        <p class="note swipe">Swipe sideways to see the whole plate.</p><div class="platescroll"><svg viewBox="0 0 ${W} ${H}" id="pl-svg" role="group" aria-label="${P.title}: line drawing with numbered labels"><svg x="${OX}" y="${OY}" width="${420*Z}" height="${220*Z}" viewBox="0 0 420 220" id="pl-art">${window.TP_ART.tadpole(P.stage,{parts:true}).replace(/^<svg[^>]*>|<\/svg>$/g,"")}</svg><g pointer-events="none">${lines}${dots}</g>${slots}${sb}</svg></div>
         <figcaption><b>${P.fig}.</b> <i>${P.sci}</i>, ${P.view}${nC?` <b>Color key:</b> ${want.filter(x=>st.c[x]).map(x=>`<span style="display:inline-block;width:.8em;height:.8em;border-radius:50%;background:${st.c[x]};border:1px solid #2a2233;vertical-align:-1px"></span> ${st.l[x]?name(x):"?"}`).join(", ")}.`:""}</figcaption>
       </figure>
       ${complete?`<div class="fb ok">${P.fig} is complete: every structure labeled and colored, like a figure in a science journal.${plateKey==="tadpole"?` <button class="btn primary" data-plate="frog" style="margin-left:6px">Now draw the frog</button>`:""}</div>`:`<p class="note">${nL} of ${want.length} labeled · ${nC} of ${want.length} colored</p>`}

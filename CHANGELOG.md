@@ -90,6 +90,7 @@ Grades 4-8 lab that combines Inside the Tadpole, Skull Detective, a Shared Bones
 - No-header version for use after the event: add `?plain` to the link (https://squeacs.github.io/anatomy-lab/?plain) [#45].
 - Infer station: a "Turn it in 3D" button on Skull A and Skull B opens the real CT skull in a drag-to-rotate viewer. The magnifier, clue spots and calipers are unchanged [#46].
 - Pre-ZooLights fixes: the accusation clue cards no longer split apart around a tappable word; "a vestigial structure tail" now reads "a vestigial tail"; leftover "Fossil picture coming" and "to be redrawn" notes replaced with what each fossil shows; links to the private Build-a-Chimera mockup removed; racers stay at the finish line when a race ends; the station flow line no longer breaks apart on phones [#47].
+- New explorer button on the main screen clears the field notebook for the next visitor (tap twice). The coloring page scrolls sideways on phones so the labels are big enough to read. Skull Detective clues use the sagittal crest instead of braincase size; the fisher no longer "flips" the porcupine; skull parts list bone traits only; the link to the full Skull Detective is removed [#47].
 
 ### v2 (Dec 2, 2026)
 - Each station is now a short game: iodine staining and an organ hunt; a porcupine case file with a magnifier and calipers; homology and evolution lessons (light up the same bones, homologous vs analogous, fin-to-hand time slider, vestigial tailbone) before a fossil dig; a drawn chimera in three races with stars [#38].

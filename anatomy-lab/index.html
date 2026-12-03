@@ -461,7 +461,7 @@ function observe(){
         <input type="range" id="ob-x" min="40" max="420" value="${x}">
       </div>
       <div class="stack"><div class="tray"><div id="ob-slice" class="tapslice"></div><p class="note" style="color:#2a2233;text-align:center" id="ob-cap">Slice ${x}</p></div>
-        <div id="ob-card"></div></div></div>`;
+        <div id="ob-card"></div><div id="ob-done"></div></div></div>`;
     const paint=()=>{ $("#ob-line").style.left=(x/420*100)+"%"; const s=window.TP_ART.slice("tadpole",x,1,{parts:true}); $("#ob-slice").innerHTML=s.svg;
       const left=s.parts.filter(p=>TARGETS.includes(p)&&!found.has(p)).length; $("#ob-cap").textContent=s.parts.length?(left?`${left} new organ${left>1?"s":""} hiding in this slice`:"Nothing new here. Keep scanning."):"Outside the body"; };
     $("#ob-x").oninput=e=>{x=+e.target.value;paint();};
@@ -475,8 +475,11 @@ function observe(){
     };
     function log(id){ found.add(id); const c=$("#lg-"+id); c.classList.add("got","pop"); c.textContent=P[id].name; c.style.setProperty("--c",SY[P[id].sys]?.color||"#ddd"); $("#ob-n").textContent=found.size; paint();
       if(id==="legs"&&!S.earned["leg-frog"]){ earn("leg-frog","Observe"); $("#ob-card").insertAdjacentHTML("beforeend",`<div class="earn"><img src="art/leg-frog.svg" alt=""><div><b>New part: River frog leg</b><br><span class="note">${T("These buds will grow a {femur}, the same thigh bone you have.")}</span></div></div>`); }
-      if(found.size===TARGETS.length){ $("#ob-card").insertAdjacentHTML("beforeend",`<div class="fb ok" style="margin-top:10px">All ${TARGETS.length} organs found and logged!</div><p style="margin-top:8px"><button class="btn primary" id="ob-next">Now grow your tadpole</button></p>`); $("#ob-next").onclick=()=>{phase=2;draw();}; } }
-    paint();
+      showDone(); }
+    // Lives outside #ob-card, so later card updates (like the grades 4-5 organ card) can't wipe the button
+    function showDone(){ if(found.size<TARGETS.length||$("#ob-next")) return;
+      $("#ob-done").innerHTML=`<div class="fb ok" style="margin-top:10px">All ${TARGETS.length} organs found and logged!</div><p style="margin-top:8px"><button class="btn primary" id="ob-next">Now grow your tadpole</button></p>`; $("#ob-next").onclick=()=>{phase=2;draw();}; }
+    paint(); showDone();
   }
   function grow(){
     $("#ob").innerHTML=`<div class="cols"><div class="stack">

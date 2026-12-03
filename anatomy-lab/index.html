@@ -565,10 +565,10 @@ const SK={A:{id:"marten",len:84.6,w:82.6,spots:[["canine",.09,.5],["orbit",.36,.
 const CLUES={
   "A-canine":{t:"Skull A: thin, sharp canines",good:false},
   "A-orbit":{t:"Skull A: big orbits (eye sockets)",good:false,herring:true},
-  "A-crest":{t:"Skull A: smooth, rounded braincase with little or no {sagittal}",good:false},
+  "A-crest":{t:"Skull A: a low {sagittal}, so a smaller {temporalis}",good:false},
   "B-canine":{t:"Skull B: thick, strong canines for gripping big prey",good:true},
   "B-orbit":{t:"Skull B: orbits about the same as Skull A",good:false,herring:true},
-  "B-crest":{t:"Skull B: a {sagittal} along the top, where a bigger {temporalis} (the main biting muscle) attaches",good:true}
+  "B-crest":{t:"Skull B: a bigger {sagittal}, with room for a bigger {temporalis} (the main biting muscle)",good:true}
 };
 function infer(){
   const st=STATIONS[1]; let phase=0, flipped=new Set(), board=new Set(), meas={}, pickS=null, pickE=new Set();
@@ -627,12 +627,12 @@ function infer(){
     $("#ac-s").onclick=e=>{const b=e.target.closest(".choice"); if(!b) return; pickS=b.dataset.v; $("#ac-s").querySelectorAll(".choice").forEach(c=>c.setAttribute("aria-pressed",c===b));};
     $("#ac-e").onclick=e=>{const b=e.target.closest(".choice"); if(!b||e.target.closest(".term")) return; const v=b.dataset.v; if(pickE.has(v)) pickE.delete(v); else if(pickE.size<2) pickE.add(v); b.setAttribute("aria-pressed",pickE.has(v));};
     $("#ac-go").onclick=()=>{ const good=[...pickE].filter(c=>c==="len-B"||(CLUES[c]&&CLUES[c].good)).length;
-      if(pickS!=="fisher"){$("#ac-f").innerHTML=`<div class="fb no">Check the suspect files again. Which one is big enough to take on a porcupine, and which skull has a crest for bigger biting muscles?</div>`;return;}
+      if(pickS!=="fisher"){$("#ac-f").innerHTML=`<div class="fb no">Check the suspect files again. Which one is big enough to take on a porcupine, and which skull has the bigger crest for biting muscles?</div>`;return;}
       if(pickE.size<2||good<2){$("#ac-f").innerHTML=`<div class="fb no">Right suspect! But ${good} of your clues ${good===1?"is":"are"} about biting power. Pick clues about Skull B's bite, not eye sockets or Skull A.</div>`;return;}
       const r=hi()?$("#ac-r").value.trim():""; if(hi()&&r.length<15){$("#ac-f").innerHTML=`<div class="fb no">Strong case. Add a sentence of reasoning to close it.</div>`;return;}
       if(hi()) S.cer["Skull Detective: who hunts porcupines?"]=`Claim: the fisher. Evidence: ${[...pickE].map(c=>c==="len-B"?"Skull B is 102.4 mm long":plain(CLUES[c].t)).join("; ")}. Reasoning: ${r}`;
       earn("skull-fisher","Infer"); S.done.infer=true; save();
-      $("#ac-f").innerHTML=`<div class="stamp">Case closed</div><div class="fb ok">${T("It's the fisher! Fishers are among the few predators that can kill porcupines: they attack the face again and again. The {sagittal} on the fisher's skull anchors a bigger {temporalis}, and a bigger muscle means a stronger bite.")}</div>
+      $("#ac-f").innerHTML=`<div class="stamp">Case closed</div><div class="fb ok">${T("It's the fisher! Fishers are among the few predators that can kill porcupines: they attack the face again and again. The fisher's bigger {sagittal} anchors a bigger {temporalis}, and a bigger muscle means a stronger bite.")}</div>
         <div class="earn"><img src="art/ct-fisher.webp" alt=""><div><b>New part: Fisher skull</b><br><span class="note">Strongest bite in your garage.</span></div></div>`; };
   }
   draw();

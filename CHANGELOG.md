@@ -57,6 +57,10 @@ Platform game about otter evolution (`otter-game.html`, classroom edition `otter
 
 CT skull game (`skull-detective.html`, classroom edition `skull-detective-classroom.html`). Hidden until it is announced.
 
+### v2 (Dec 3, 2026)
+- Turn the real skulls in 3D: the American marten and fisher skulls from the lab's micro-CT scans open in a drag-to-rotate viewer (pinch or scroll to zoom, "Side view" to reset). A "Turn it in 3D" button sits under those skulls in the cases, and the case file lists every skull you can turn. Without internet it shows a flat picture instead [#46].
+- Bonus case, "The odd skull out": meet the raccoon, turn three real CT skulls (marten, fisher, raccoon) in 3D, and find the one that is not a mustelid by its teeth. New words: procyonid, omnivore, bunodont [#46].
+
 ### v1 (Nov 16 to 19, 2026)
 - First release [#16], revised [#18].
 - Real photos on the animal intro cards [#20, #21]. Diet and hunting questions instead of habitat [#22].
@@ -68,6 +72,9 @@ CT slice game (`inside-the-tadpole.html`, classroom edition `inside-the-tadpole-
 
 ### v2 (Dec 3, 2026)
 - Realistic frog legs as the tadpole grows: a hind limb bud with a toe paddle, then a full hind leg (thigh, shank, long ankle, webbed foot with five toes), a forelimb folded under the skin, and a four-fingered arm on the froglet. The life cycle now ends on an adult frog with no tail, lungs, and an eardrum, which also replaces the cartoon frog in the 1st grade life cycle order [#44].
+
+### v2 (Dec 3, 2026)
+- Turn the real skulls in 3D: the American marten and fisher skulls from the lab's micro-CT scans open in a drag-to-rotate viewer (pinch or scroll to zoom, "Side view" to reset). A "Turn it in 3D" button sits under those skulls in the cases, and the case file lists every skull you can turn. Without internet it shows a flat picture instead [#46].
 
 ### v1 (Nov 16 to 19, 2026)
 - First release [#16], revised [#18]. The fish is the eastern mosquitofish [#19].
@@ -81,6 +88,7 @@ Grades 4-8 lab that combines Inside the Tadpole, Skull Detective, a Shared Bones
 - Field notebook final page: color and label a river frog tadpole and an adult river frog like a figure in a science journal (numbered leader lines, anatomical terms with definitions, color key, scale bar, save as a picture; no names are collected). Grades 6-8 label more structures and can color by body system [#45].
 - Holiday header to match the ZooLights flier: night-sky banner, twinkling string lights, gold-ringed seal, and "Be an anatomist this holiday!" [#45].
 - No-header version for use after the event: add `?plain` to the link (https://squeacs.github.io/anatomy-lab/?plain) [#45].
+- Infer station: a "Turn it in 3D" button on Skull A and Skull B opens the real CT skull in a drag-to-rotate viewer. The magnifier, clue spots and calipers are unchanged [#46].
 
 ### v2 (Dec 2, 2026)
 - Each station is now a short game: iodine staining and an organ hunt; a porcupine case file with a magnifier and calipers; homology and evolution lessons (light up the same bones, homologous vs analogous, fin-to-hand time slider, vestigial tailbone) before a fossil dig; a drawn chimera in three races with stars [#38].

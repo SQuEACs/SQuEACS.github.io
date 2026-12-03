@@ -109,7 +109,7 @@ textarea{width:100%;min-height:84px;font:inherit;border:2.5px solid var(--line);
 .skulls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media (max-width:520px){.skulls{grid-template-columns:minmax(0,1fr)}}
 .skull{display:grid;gap:6px}
-.skull .lab{font-family:var(--display);font-weight:700}
+.skull .lab{font-family:var(--display);font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .meet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media (max-width:520px){.meet{grid-template-columns:minmax(0,1fr)}}
 .meet figure{margin:0;display:grid;gap:6px}
@@ -324,6 +324,7 @@ if(/[?&](plain|noheader)\b/.test(location.search)) document.querySelector(".even
 })();</script>
 <script src="../inside-the-tadpole-data.js?v=6"></script>
 <script src="../inside-the-tadpole-art.js?v=7"></script>
+<script src="../skull-3d.js?v=1"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s), view=$("#view");
@@ -424,7 +425,7 @@ function hub(){
   </div>
   <p class="flow" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><span><b>Field notebook, final page:</b> color and label a tadpole and a frog like a figure in a science journal.</span><button class="btn primary" data-go="plate">Color and label</button></p>
   <p class="flow"><b>Observe</b> → <b>Infer</b> → <b>Explain</b> → <b>Test</b> · Each station adds a part to your chimera garage. Level: <b>${hi()?"Grades 6-8":"Grades 4-5"}</b> (switch at the top).</p>
-  <p class="note">The full games: <a href="https://squeacs.github.io/inside-the-tadpole.html" target="_blank" rel="noopener">Inside the Tadpole</a>, <a href="https://squeacs.github.io/skull-detective.html" target="_blank" rel="noopener">Skull Detective</a>, and the <a href="https://claude.ai/artifact/NNoveZjKqwy7kFtPZECx6a" target="_blank" rel="noopener">Build-a-Chimera mockup</a> with the 3D world. Tadpole CT views here are simulated until the real slices are in. The two skull views are rendered from the lab's own micro-CT models.</p>`;
+  <p class="note">The full games: <a href="https://squeacs.github.io/inside-the-tadpole.html" target="_blank" rel="noopener">Inside the Tadpole</a>, <a href="https://squeacs.github.io/skull-detective.html" target="_blank" rel="noopener">Skull Detective</a>, and the <a href="https://claude.ai/artifact/NNoveZjKqwy7kFtPZECx6a" target="_blank" rel="noopener">Build-a-Chimera mockup</a> with the 3D world. Tadpole CT views here are simulated until the real slices are in. The two skull views are rendered from the lab's own micro-CT models, and you can turn each one in 3D.</p>`;
   view.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{location.hash=b.dataset.go;});
 }
 const bar=(s,sub)=>`<div class="bar"><div class="t"><span class="move" style="font-family:var(--display);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${s.color}">${s.move} · ${hi()?"Grades 6-8":"Grades 4-5"}</span><h2>${s.game}: ${sub}</h2>
@@ -575,8 +576,8 @@ function infer(){
   }
   function evidence(){
     $("#in").innerHTML=`<div class="cols"><div class="stack">
-      <div class="panel stack"><p>${T("Move the magnifier over each skull and tap the glowing spots to collect clues. Skull A and Skull B are shown to scale.")}${hi()?" Then drag the caliper jaws to measure each skull.":""}</p>
-      ${["A","B"].map(k=>`<div class="skull"><span class="lab">Skull ${k}</span><div class="tray skullbox" id="sb-${k}"><div class="skin" style="width:${SK[k].w}%"><img src="art/ct-${SK[k].id}.webp" alt="Side view of skull ${k}, snout to the left" draggable="false">
+      <div class="panel stack"><p>${T("Move the magnifier over each skull and tap the glowing spots to collect clues. Skull A and Skull B are shown to scale. Tap \"Turn it in 3D\" to spin the real scan.")}${hi()?" Then drag the caliper jaws to measure each skull.":""}</p>
+      ${["A","B"].map(k=>`<div class="skull"><span class="lab">Skull ${k} ${window.Skull3D?Skull3D.button("Turn it in 3D",` data-s3d="${k}"`):""}</span><div class="tray skullbox" id="sb-${k}"><div class="skin" style="width:${SK[k].w}%"><img src="art/ct-${SK[k].id}.webp" alt="Side view of skull ${k}, snout to the left" draggable="false">
         ${SK[k].spots.map(([s,x,y])=>`<button class="spot ${board.has(k+"-"+s)?"got":""}" data-c="${k}-${s}" style="left:${x*100}%;top:${y*100}%" aria-label="Examine skull ${k} ${s}"></button>`).join("")}
         ${hi()?`<div class="cal" data-k="${k}"><div class="jaw" data-j="0" style="left:20%"></div><div class="jaw" data-j="1" style="left:80%"></div><span class="read"></span></div>`:""}
         <div class="lens" aria-hidden="true"></div></div></div>
@@ -591,6 +592,7 @@ function infer(){
         lens.style.opacity=1; const br=box.getBoundingClientRect(); lens.style.left=(e.clientX-br.left)+"px"; lens.style.top=(e.clientY-br.top)+"px";
         lens.style.backgroundImage=`url(${img.getAttribute("src")})`; lens.style.backgroundSize=`${r.width*2.2}px ${r.height*2.2}px`; lens.style.backgroundPosition=`${-(x*2.2-55)}px ${-(y*2.2-55)}px`;});
       box.addEventListener("pointerleave",()=>lens.style.opacity=0);});
+    view.querySelectorAll("[data-s3d]").forEach(b=>b.onclick=()=>{const k=b.dataset.s3d; Skull3D.open({src:`../assets/skull-3d/${SK[k].id}-skull.glb`,img:`art/ct-${SK[k].id}.webp`,title:`Skull ${k}`,alt:`3D model of skull ${k} from the lab's micro-CT scan`});});
     view.querySelectorAll(".spot").forEach(s=>s.onclick=()=>{board.add(s.dataset.c); s.classList.add("got"); paintBoard(); const c=CLUES[s.dataset.c];
       $("#in-nf").innerHTML=`<p class="note">${c.herring?"Clue logged. Does eye-socket size tell you about biting, though?":"Clue logged."}</p>`;});
     // calipers

@@ -16,6 +16,8 @@
 
    CT renders: put images in assets/skull-detective/ and list them
    under ct (e.g. ct: { side: "assets/skull-detective/otter-side.png" }).
+   3D models a kid can turn (skull-3d.js): list the .glb under ct.model
+   and a flat picture for offline use under ct.flat.
    ============================================================ */
 window.SD_DATA = (function () {
   const SKULLS = {
@@ -62,7 +64,7 @@ window.SD_DATA = (function () {
       fact: "Martens can turn their back feet around to climb down trees head first.",
       foods: ["squirrel", "mouse", "berries"], chain: ["sun", "seeds", "squirrel", "marten"],
       teeth: "slicer", teethSay: "Sharp {carnassial|carnassials} slice meat, and its {molar|molars} can mash berries.",
-      ct: {}
+      ct: { model: "assets/skull-3d/marten-skull.glb", flat: "assets/skull-3d/marten-side.webp" }
     },
     fisher: {
       name: "fisher", sci: "Pekania pennanti", job: "biter", hab: "forest",
@@ -77,7 +79,7 @@ window.SD_DATA = (function () {
       fact: "Fishers almost never eat fish. They hunt hares, squirrels, and even porcupines.",
       foods: ["porcupine", "rabbit", "squirrel"], chain: ["sun", "bark", "porcupine", "fisher"],
       teeth: "slicer", teethSay: "Long {canine|canines} and strong {carnassial|carnassials} give the fisher a powerful bite.",
-      ct: {}
+      ct: { model: "assets/skull-3d/fisher-skull.glb", flat: "assets/skull-3d/fisher-side.webp" }
     },
     badger: {
       name: "American badger", sci: "Taxidea taxus", job: "digger", hab: "grassland",
@@ -174,6 +176,9 @@ window.SD_DATA = (function () {
     homologous: { t: "homologous traits", say: "huh-MOL-uh-gus", def: "Traits that are similar because the species inherited them from a common ancestor." },
     derived: { t: "shared derived trait", def: "A new trait that appeared in a common ancestor and is shared by its descendants. Shared derived traits (synapomorphies) are the evidence for grouping species together." },
     convergent: { t: "convergent evolution", def: "When unrelated or distant species evolve similar traits on their own, often because they live similar lives. It can make species look more closely related than they are." },
+    procyonid: { t: "procyonid", say: "pro-SY-uh-nid", def: "A member of the raccoon family, Procyonidae. It includes raccoons, coatis, kinkajous, and ringtails. The ringtail is Arizona's state mammal!" },
+    omnivore: { t: "omnivore", say: "OM-nih-vor", def: "An animal that eats both plants and animals." },
+    bunodont: { t: "bunodont", say: "BYOO-no-dont", def: "Cheek teeth with low, rounded bumps (cusps) for crushing and grinding foods like fruit, nuts, and shellfish. Raccoons, bears, pigs, and people have them." },
     dental: { t: "dental formula", def: "A short code for how many incisors, canines, premolars, and molars an animal has on one side of the upper and lower jaws." }
   };
 
@@ -230,5 +235,20 @@ window.SD_DATA = (function () {
   };
   const GRADE_IDS = ["k", "g1", "g2", "g3", "g4", "g5", "g6"];
 
-  return { SKULLS, IDS, DIETS, HABITATS, JOBS, TERMS, PARTS, FOODS, PRODUCERS, TREE, GRADES, GRADE_IDS };
+  // Bonus case: "The odd skull out." Real CT skulls only (3D models in assets/skull-3d/).
+  // The raccoon is not a mustelid: it is a procyonid, from the sister family of the mustelids.
+  const BONUS = {
+    raccoon: {
+      name: "raccoon", sci: "Procyon lotor", family: "Procyonidae",
+      photo: { src: "assets/mammal-mystery/photos/raccoon.jpg", credit: `Photo: Bill Buchanan, U.S. Fish and Wildlife Service, public domain, via <a href="https://commons.wikimedia.org/wiki/File:Raccoon_face_close_up_procyon_lotor.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>` },
+      intro: "Raccoons are clever {omnivore|omnivores} with nimble front paws and a black mask. They are not {mustelid|mustelids}. They belong to the raccoon family, the {procyonid|procyonids}.",
+      lives: "Forests, wetlands, farms, and cities across most of North America, including Arizona.",
+      eats: "Almost anything: fruit, nuts, acorns, insects, crayfish, frogs, and eggs.",
+      ct: { model: "assets/skull-3d/raccoon-skull.glb", flat: "assets/skull-3d/raccoon-side.webp", jaw: true }
+    }
+  };
+  // The three skulls in the bonus case (each needs ct.model and ct.flat).
+  const ODD_OUT = ["marten", "fisher", "raccoon"];
+
+  return { SKULLS, IDS, BONUS, ODD_OUT, DIETS, HABITATS, JOBS, TERMS, PARTS, FOODS, PRODUCERS, TREE, GRADES, GRADE_IDS };
 })();

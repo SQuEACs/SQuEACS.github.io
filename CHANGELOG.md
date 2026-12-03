@@ -78,7 +78,7 @@ CT slice game (`inside-the-tadpole.html`, classroom edition `inside-the-tadpole-
 Grades 4-8 lab that combines Inside the Tadpole, Skull Detective, a Shared Bones fossil timeline, and Build-a-Chimera into four stations (`anatomy-lab/`). Hidden until it is announced; only people with the link can find it. No classroom edition yet.
 
 ### v3 (Dec 3, 2026)
-- Field notebook final page: color and label a river frog tadpole and an adult river frog like a figure in a science journal (numbered leader lines, anatomical terms with definitions, color key, scale bar, caption signed by the student, save as a picture). Grades 6-8 label more structures and can color by body system [#45].
+- Field notebook final page: color and label a river frog tadpole and an adult river frog like a figure in a science journal (numbered leader lines, anatomical terms with definitions, color key, scale bar, save as a picture; no names are collected). Grades 6-8 label more structures and can color by body system [#45].
 
 ### v2 (Dec 2, 2026)
 - Each station is now a short game: iodine staining and an organ hunt; a porcupine case file with a magnifier and calipers; homology and evolution lessons (light up the same bones, homologous vs analogous, fin-to-hand time slider, vestigial tailbone) before a fossil dig; a drawn chimera in three races with stars [#38].

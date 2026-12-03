@@ -24,10 +24,19 @@
   --teal:#38d6ca; --teal-soft:#183a3a; --chip:#2c2636; --ok:#57c483; --coral:#ff7a8c; --mwu:#9fb9ef; color-scheme:dark}}
 :root[data-theme="dark"]{--paper:#16131c; --card:#211d29; --ink:#f0ebf6; --muted:#ab9fba; --line:#0b090e; --grid:rgba(255,255,255,.04);
   --teal:#38d6ca; --teal-soft:#183a3a; --chip:#2c2636; --ok:#57c483; --coral:#ff7a8c; --mwu:#9fb9ef; color-scheme:dark}
-.event{display:flex;align-items:center;gap:16px;padding-block:14px 12px;border-bottom:3px solid var(--mwu);margin-bottom:6px}
-.event img{width:clamp(64px,12vw,96px);height:auto;border-radius:50%;background:#fff;padding:3px;flex:none}
-.ev-h{font-family:var(--display);font-size:clamp(1.5rem,4.5vw,2.4rem);font-weight:700;color:var(--mwu);letter-spacing:.01em}
-.ev-sub{font-family:var(--display);font-weight:600;font-size:clamp(1rem,2.6vw,1.3rem);color:var(--ink);margin-top:2px}
+.event{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;padding:44px clamp(14px,3vw,24px) 16px;margin:4px 0 10px;border-radius:18px;border:2.5px solid var(--line);box-shadow:var(--shadow);color:#fff;
+  background:radial-gradient(circle at 12% 120%,rgba(232,84,106,.35),transparent 45%),radial-gradient(circle at 92% -10%,rgba(201,154,255,.35),transparent 50%),linear-gradient(135deg,#2a2457 0%,#1b1d3f 55%,#14324a 100%)}
+.event img{position:relative;width:clamp(64px,12vw,96px);height:auto;border-radius:50%;background:#fff;padding:3px;flex:none;box-shadow:0 0 0 4px #ffd23f,0 0 18px rgba(255,210,63,.55)}
+.event>div:not(.lights){position:relative;min-width:0}
+.ev-h{font-family:var(--display);font-size:clamp(1.5rem,4.5vw,2.4rem);font-weight:700;color:#fff;letter-spacing:.01em}
+.ev-sub{font-family:var(--display);font-weight:600;font-size:clamp(1rem,2.6vw,1.3rem);color:#ffd23f;margin-top:2px;padding-bottom:6px;border-bottom:2px solid rgba(255,210,63,.7);display:inline-block}
+.ev-tag{font-family:var(--display);font-weight:700;font-size:clamp(1rem,2.4vw,1.2rem);margin-top:6px}.ev-tag b{color:#4fe39a}.ev-tag i{font-style:normal;color:#ff6f8a}
+.lights{position:absolute;left:0;right:0;top:0;height:40px;pointer-events:none}
+.lights svg{width:100%;height:100%;display:block}
+.bulb{animation:twinkle 2.4s ease-in-out infinite}.bulb:nth-child(3n){animation-delay:-.8s}.bulb:nth-child(3n+1){animation-delay:-1.6s}
+@keyframes twinkle{50%{opacity:.45}}
+.bokeh{position:absolute;border-radius:50%;filter:blur(1px);opacity:.75;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.bulb{animation:none}}
 *{box-sizing:border-box}
 body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;
   background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
@@ -278,7 +287,8 @@ dialog h3{margin-bottom:4px}
 <div class="wrap">
   <section class="event" aria-label="Event">
     <img src="art/midwestern-seal.png" alt="Midwestern University seal" width="96" height="96">
-    <div><h1 class="ev-h">Midwestern University</h1><p class="ev-sub">Phoenix ZooLights · December 4-6, 2026</p></div>
+    <div><h1 class="ev-h">Midwestern University</h1><p class="ev-sub">Phoenix ZooLights · <span style="white-space:nowrap">December 4-6, 2026</span></p><p class="ev-tag">Be an <b>anatomist</b> this <i>holiday!</i></p></div>
+    <div class="lights" aria-hidden="true"></div>
   </section>
   <header class="top">
     <button class="brand" id="home" aria-label="Back to the lab">
@@ -301,6 +311,14 @@ dialog h3{margin-bottom:4px}
   <section class="nb-final"><b>Final page: anatomy plates</b><span class="note">Color and label a tadpole and a frog, the way scientists draw figures for a journal.</span><p class="note" id="nbPlates"></p><p><button class="btn primary" id="nbPlate">Color and label</button></p></section>
   <p><button class="btn" id="nbReset">Start over</button> <button class="btn" id="nbX">Close</button></p></dialog>
 
+<script>(function(){ // holiday string lights and glow dots for the event banner, as on the ZooLights flier
+  const ev=document.querySelector(".event"), C=["#ff5c7a","#ffd23f","#4fe39a","#5ab8ff","#b98cff","#ff9a52"], n=Math.max(8,Math.round(ev.clientWidth/44)), VW=n*42;
+  let g='<path d="M0 6 '+Array.from({length:n},(_,i)=>`Q ${(i+.5)*42} 22 ${(i+1)*42} 6`).join(" ")+'" fill="none" stroke="#3b3f63" stroke-width="2.5"/>';
+  for(let i=0;i<n;i++){ const x=(i+.5)*42, c=C[i%C.length]; g+=`<g class="bulb"><rect x="${x-3.5}" y="12" width="7" height="6" rx="1.5" fill="#55597e"/><ellipse cx="${x}" cy="27" rx="7" ry="10" fill="${c}"/><ellipse cx="${x-2}" cy="23" rx="2" ry="3.5" fill="#fff" opacity=".55"/></g>`; }
+  ev.querySelector(".lights").innerHTML=`<svg viewBox="0 0 ${VW} 40" preserveAspectRatio="none">${g}</svg>`;
+  [[8,62,7,"#ffd23f"],[22,84,5,"#ff5c7a"],[48,78,6,"#4fe39a"],[66,30,5,"#b98cff"],[78,74,8,"#5ab8ff"],[90,46,6,"#ff9a52"],[96,82,4,"#ffd23f"],[58,60,4,"#ff5c7a"]].forEach(([x,y,r,c])=>{
+    const d=document.createElement("span"); d.className="bokeh"; d.setAttribute("aria-hidden","true"); Object.assign(d.style,{left:x+"%",top:y+"%",width:r*2+"px",height:r*2+"px",background:c,boxShadow:`0 0 ${r*2}px ${c}`}); ev.appendChild(d); });
+})();</script>
 <script src="../inside-the-tadpole-data.js?v=6"></script>
 <script src="../inside-the-tadpole-art.js?v=7"></script>
 <script>

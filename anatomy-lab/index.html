@@ -24,10 +24,19 @@
   --teal:#38d6ca; --teal-soft:#183a3a; --chip:#2c2636; --ok:#57c483; --coral:#ff7a8c; --mwu:#9fb9ef; color-scheme:dark}}
 :root[data-theme="dark"]{--paper:#16131c; --card:#211d29; --ink:#f0ebf6; --muted:#ab9fba; --line:#0b090e; --grid:rgba(255,255,255,.04);
   --teal:#38d6ca; --teal-soft:#183a3a; --chip:#2c2636; --ok:#57c483; --coral:#ff7a8c; --mwu:#9fb9ef; color-scheme:dark}
-.event{display:flex;align-items:center;gap:16px;padding-block:14px 12px;border-bottom:3px solid var(--mwu);margin-bottom:6px}
-.event img{width:clamp(64px,12vw,96px);height:auto;border-radius:50%;background:#fff;padding:3px;flex:none}
-.ev-h{font-family:var(--display);font-size:clamp(1.5rem,4.5vw,2.4rem);font-weight:700;color:var(--mwu);letter-spacing:.01em}
-.ev-sub{font-family:var(--display);font-weight:600;font-size:clamp(1rem,2.6vw,1.3rem);color:var(--ink);margin-top:2px}
+.event{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;padding:44px clamp(14px,3vw,24px) 16px;margin:4px 0 10px;border-radius:18px;border:2.5px solid var(--line);box-shadow:var(--shadow);color:#fff;
+  background:radial-gradient(circle at 12% 120%,rgba(232,84,106,.35),transparent 45%),radial-gradient(circle at 92% -10%,rgba(201,154,255,.35),transparent 50%),linear-gradient(135deg,#2a2457 0%,#1b1d3f 55%,#14324a 100%)}
+.event img{position:relative;width:clamp(64px,12vw,96px);height:auto;border-radius:50%;background:#fff;padding:3px;flex:none;box-shadow:0 0 0 4px #ffd23f,0 0 18px rgba(255,210,63,.55)}
+.event>div:not(.lights){position:relative;min-width:0}
+.ev-h{font-family:var(--display);font-size:clamp(1.5rem,4.5vw,2.4rem);font-weight:700;color:#fff;letter-spacing:.01em}
+.ev-sub{font-family:var(--display);font-weight:600;font-size:clamp(1rem,2.6vw,1.3rem);color:#ffd23f;margin-top:2px;padding-bottom:6px;border-bottom:2px solid rgba(255,210,63,.7);display:inline-block}
+.ev-tag{font-family:var(--display);font-weight:700;font-size:clamp(1rem,2.4vw,1.2rem);margin-top:6px}.ev-tag b{color:#4fe39a}.ev-tag i{font-style:normal;color:#ff6f8a}
+.lights{position:absolute;left:0;right:0;top:0;height:40px;pointer-events:none}
+.lights svg{width:100%;height:100%;display:block}
+.bulb{animation:twinkle 2.4s ease-in-out infinite}.bulb:nth-child(3n){animation-delay:-.8s}.bulb:nth-child(3n+1){animation-delay:-1.6s}
+@keyframes twinkle{50%{opacity:.45}}
+.bokeh{position:absolute;border-radius:50%;filter:blur(1px);opacity:.75;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.bulb{animation:none}}
 *{box-sizing:border-box}
 body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;
   background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
@@ -250,6 +259,27 @@ dialog h3{margin-bottom:4px}
 .stars{font-size:1.3rem;color:#e0a400;letter-spacing:.05em}
 .restable tr.worst td{background:#ffe7c2;color:#4a3208}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---------- anatomy plates (field notebook, final page) ---------- */
+.plate{background:#fffdf6;color:#2a2233;border:2.5px solid var(--line);border-radius:6px;box-shadow:var(--shadow);padding:14px 16px;margin:0;background-image:linear-gradient(rgba(42,34,51,.05) 1px,transparent 1px);background-size:100% 26px}
+.plate-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;border-bottom:2px solid #2a2233;padding-bottom:6px;margin-bottom:6px;font-family:Georgia,"Times New Roman",serif}
+.plate-head b{font-size:1.15rem}.plate-head i{font-size:1rem}
+.plate svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.plate .pl-part{cursor:pointer}.plate .pl-part:focus-visible{outline:none;filter:drop-shadow(0 0 3px #1fb5aa)}
+.plate .slot{cursor:pointer}.plate .slot.sel rect{stroke:#1fb5aa;stroke-width:3.5}
+.plate .slot.bad rect{animation:shake .35s}@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.plate figcaption{font-family:Georgia,"Times New Roman",serif;font-size:.95rem;margin-top:6px;line-height:1.45}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.sw{width:42px;height:42px;border-radius:50%;border:2.5px solid var(--line);background:var(--c);box-shadow:0 2px 0 var(--line)}
+.sw[aria-pressed="true"]{outline:4px solid var(--teal);outline-offset:2px}
+.sw.erase{background:repeating-linear-gradient(45deg,#fff 0 6px,#e6e0d4 6px 12px)}
+.words{display:flex;flex-wrap:wrap;gap:8px}
+.word{border:2.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 12px;font-weight:800}
+.word[aria-pressed="true"]{background:var(--sun);color:#2a2233}.word.used{opacity:.4;text-decoration:line-through}
+.syskey{display:flex;flex-wrap:wrap;gap:6px}.syskey button{border:2px solid var(--line);border-radius:999px;padding:3px 10px 3px 6px;font-weight:700;font-size:.8rem;background:var(--card);color:var(--ink);display:inline-flex;gap:6px;align-items:center}
+.syskey i{width:14px;height:14px;border-radius:50%;background:var(--c);border:1.5px solid #2a2233;display:inline-block}
+.platetabs{display:flex;gap:8px;flex-wrap:wrap}
+.pl-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;align-items:start}
+.nb-final{border-top:2px dashed var(--line);margin-top:12px;padding-top:10px;display:grid;gap:6px}
 </style>
 
 </head>
@@ -257,7 +287,8 @@ dialog h3{margin-bottom:4px}
 <div class="wrap">
   <section class="event" aria-label="Event">
     <img src="art/midwestern-seal.png" alt="Midwestern University seal" width="96" height="96">
-    <div><h1 class="ev-h">Midwestern University</h1><p class="ev-sub">Phoenix ZooLights · December 4-6, 2026</p></div>
+    <div><h1 class="ev-h">Midwestern University</h1><p class="ev-sub">Phoenix ZooLights · <span style="white-space:nowrap">December 4-6, 2026</span></p><p class="ev-tag">Be an <b>anatomist</b> this <i>holiday!</i></p></div>
+    <div class="lights" aria-hidden="true"></div>
   </section>
   <header class="top">
     <button class="brand" id="home" aria-label="Back to the lab">
@@ -276,10 +307,23 @@ dialog h3{margin-bottom:4px}
 
 <dialog id="pop"><h3 id="popT"></h3><p class="say" id="popS"></p><p id="popD"></p><p style="margin-top:12px"><button class="btn" id="popX">Got it</button></p></dialog>
 <dialog id="nb"><h3>Field notebook</h3><p class="note">Parts you earned, and your claim, evidence and reasoning answers. Saved on this device.</p>
-  <ul class="nb-list" id="nbList"></ul><p><button class="btn" id="nbReset">Start over</button> <button class="btn primary" id="nbX">Close</button></p></dialog>
+  <ul class="nb-list" id="nbList"></ul>
+  <section class="nb-final"><b>Final page: anatomy plates</b><span class="note">Color and label a tadpole and a frog, the way scientists draw figures for a journal.</span><p class="note" id="nbPlates"></p><p><button class="btn primary" id="nbPlate">Color and label</button></p></section>
+  <p><button class="btn" id="nbReset">Start over</button> <button class="btn" id="nbX">Close</button></p></dialog>
 
+<script>// ?plain (or ?noheader) hides the event banner, for use outside the ZooLights event
+if(/[?&](plain|noheader)\b/.test(location.search)) document.querySelector(".event").remove();
+</script>
+<script>(function(){ // holiday string lights and glow dots for the event banner, as on the ZooLights flier
+  const ev=document.querySelector(".event"); if(!ev) return; const C=["#ff5c7a","#ffd23f","#4fe39a","#5ab8ff","#b98cff","#ff9a52"], n=Math.max(8,Math.round(ev.clientWidth/44)), VW=n*42;
+  let g='<path d="M0 6 '+Array.from({length:n},(_,i)=>`Q ${(i+.5)*42} 22 ${(i+1)*42} 6`).join(" ")+'" fill="none" stroke="#3b3f63" stroke-width="2.5"/>';
+  for(let i=0;i<n;i++){ const x=(i+.5)*42, c=C[i%C.length]; g+=`<g class="bulb"><rect x="${x-3.5}" y="12" width="7" height="6" rx="1.5" fill="#55597e"/><ellipse cx="${x}" cy="27" rx="7" ry="10" fill="${c}"/><ellipse cx="${x-2}" cy="23" rx="2" ry="3.5" fill="#fff" opacity=".55"/></g>`; }
+  ev.querySelector(".lights").innerHTML=`<svg viewBox="0 0 ${VW} 40" preserveAspectRatio="none">${g}</svg>`;
+  [[8,62,7,"#ffd23f"],[22,84,5,"#ff5c7a"],[48,78,6,"#4fe39a"],[66,30,5,"#b98cff"],[78,74,8,"#5ab8ff"],[90,46,6,"#ff9a52"],[96,82,4,"#ffd23f"],[58,60,4,"#ff5c7a"]].forEach(([x,y,r,c])=>{
+    const d=document.createElement("span"); d.className="bokeh"; d.setAttribute("aria-hidden","true"); Object.assign(d.style,{left:x+"%",top:y+"%",width:r*2+"px",height:r*2+"px",background:c,boxShadow:`0 0 ${r*2}px ${c}`}); ev.appendChild(d); });
+})();</script>
 <script src="../inside-the-tadpole-data.js?v=6"></script>
-<script src="../inside-the-tadpole-art.js?v=6"></script>
+<script src="../inside-the-tadpole-art.js?v=7"></script>
 <script src="../skull-3d.js?v=1"></script>
 <script>
 (function(){
@@ -287,8 +331,8 @@ const $=s=>document.querySelector(s), view=$("#view");
 const HC={hum:"#e07a2e",rad:"#2f7fd1",uln:"#2e9a5b",carp:"#8a5cc8",meta:"#d3488e",phal:"#c79a12",grey:"#b9b1a3"};
 
 /* ---------- state ---------- */
-let S={lvl:"45",earned:{},cer:{},done:{}};
-try{const s=JSON.parse(localStorage.getItem("anatomyLab")||"null"); if(s) S=Object.assign(S,s);}catch(e){}
+let S={lvl:"45",earned:{},cer:{},done:{},plates:{}};
+try{const s=JSON.parse(localStorage.getItem("anatomyLab")||"null"); if(s) S=Object.assign(S,s); delete S.sci;}catch(e){}
 const save=()=>{try{localStorage.setItem("anatomyLab",JSON.stringify(S));}catch(e){} paintNb();};
 const hi=()=>S.lvl==="68";
 
@@ -336,10 +380,13 @@ function paintNb(){
   const li=[...Object.keys(S.earned).map(k=>`<li><b>Part earned:</b> ${PARTNAMES[k]} <span class="note">(from ${S.earned[k]})</span></li>`),
     ...Object.entries(S.cer).map(([k,v])=>`<li><b>${k}</b><br>${v.replace(/</g,"&lt;")}</li>`)];
   $("#nbList").innerHTML=li.join("")||`<li>Nothing yet. Finish a station to earn a part for your chimera.</li>`;
+  $("#nbPlates").innerHTML=Object.keys(PLATES).map(k=>{const p=PLATES[k], st=plateState(k), want=plateParts(k);
+    return `${p.fig}, ${p.title.toLowerCase()}: ${want.filter(x=>st.l[x]).length} of ${want.length} labeled, ${want.filter(x=>st.c[x]).length} of ${want.length} colored`;}).join("<br>");
 }
+$("#nbPlate").onclick=()=>{$("#nb").close();location.hash="plate";};
 $("#nbBtn").onclick=()=>{paintNb();$("#nb").showModal();};
 $("#nbX").onclick=()=>$("#nb").close();
-$("#nbReset").onclick=()=>{S.earned={};S.cer={};S.done={};save();$("#nb").close();route();};
+$("#nbReset").onclick=()=>{S.earned={};S.cer={};S.done={};S.plates={};save();$("#nb").close();route();};
 function earn(id,from){S.earned[id]=from;save();}
 
 /* ---------- level ---------- */
@@ -376,6 +423,7 @@ function hub(){
         ${s.earns?`<span class="pill">Earns: ${s.earns}</span>`:`<span class="pill">Uses your earned parts</span>`}</span>
     </button>`).join("")}
   </div>
+  <p class="flow" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><span><b>Field notebook, final page:</b> color and label a tadpole and a frog like a figure in a science journal.</span><button class="btn primary" data-go="plate">Color and label</button></p>
   <p class="flow"><b>Observe</b> → <b>Infer</b> → <b>Explain</b> → <b>Test</b> · Each station adds a part to your chimera garage. Level: <b>${hi()?"Grades 6-8":"Grades 4-5"}</b> (switch at the top).</p>
   <p class="note">The full games: <a href="https://squeacs.github.io/inside-the-tadpole.html" target="_blank" rel="noopener">Inside the Tadpole</a>, <a href="https://squeacs.github.io/skull-detective.html" target="_blank" rel="noopener">Skull Detective</a>, and the <a href="https://claude.ai/artifact/NNoveZjKqwy7kFtPZECx6a" target="_blank" rel="noopener">Build-a-Chimera mockup</a> with the 3D world. Tadpole CT views here are simulated until the real slices are in. The two skull views are rendered from the lab's own micro-CT models, and you can turn each one in 3D.</p>`;
   view.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{location.hash=b.dataset.go;});
@@ -497,7 +545,7 @@ function observe(){
     $("#ob-s").oninput=e=>{stage=+e.target.value;paint();};
     $("#ob-q").onclick=e=>{const b=e.target.closest(".choice"); if(!b) return; const ok=b.dataset.v==="a"; b.classList.add(ok?"right":"wrong");
       $("#ob-qf").innerHTML=ok?`<div class="fb ok">${hi()?T("Right. Tadpoles need a long {intestine} to break down plant food. Frogs eat insects, so they need a shorter one. The body's systems change together as the frog's diet and habitat change."):T("Yes! The back legs grow first. The front legs grow hidden under the skin and pop out last.")}</div>`:`<div class="fb no">Drag the slider and watch again.</div>`;
-      if(ok){S.done.observe=true;save();}};
+      if(ok){S.done.observe=true;save(); if(!$("#ob-plate")){ $("#ob-qf").insertAdjacentHTML("beforeend",`<p style="margin-top:8px"><button class="btn primary" id="ob-plate">Draw it in your field notebook</button></p>`); $("#ob-plate").onclick=()=>{location.hash="plate";}; }}};
     paint();
   }
   draw();
@@ -840,7 +888,116 @@ function test(){
 }
 
 /* ---------- router ---------- */
-function route(){const h=location.hash.slice(1); ({observe,infer,explain,test}[h]||hub)(); window.scrollTo(0,0);}
+/* ---------- FIELD NOTEBOOK, FINAL PAGE: anatomy plates ----------
+   A journal-style figure: an uncolored line drawing with numbered leader lines.
+   Pick a color and tap a structure to color it; pick a term and tap a blank to label it.
+   Structures marked hi:1 are added for grades 6-8. a = where the leader line touches the
+   drawing (drawing coordinates, viewBox 0 0 420 220); side = which edge its label sits on. */
+const PLATES={
+  tadpole:{fig:"Plate 1",stage:2,title:"River frog tadpole",sci:"Lithobates heckscheri",view:"lateral view (left side), cleared to show the organs. The hind limbs are growing; the forelimbs are still under the skin.",cm:38,
+    parts:[
+      {id:"brain",name:"brain",a:[86,78],side:"top"},
+      {id:"eye",name:"eye",a:[60,96],side:"left"},
+      {id:"gills",name:"gills",a:[100,104],side:"left",def:"Feathery organs that take oxygen out of the water."},
+      {id:"heart",name:"heart",a:[92,140],side:"left"},
+      {id:"gut",name:"intestine",a:[172,134],side:"bottom",def:"The long, coiled tube that digests algae."},
+      {id:"legs",name:"hind limb",a:[196,170],side:"bottom",def:"The back leg. It grows first, before the front legs."},
+      {id:"muscle",name:"tail muscle",a:[300,113],side:"bottom",def:"Blocks of muscle that bend the tail to swim."},
+      {id:"tail",name:"tail fin",a:[340,68],side:"top",def:"Thin skin above and below the tail muscle that pushes on the water."},
+      {id:"cord",name:"spinal cord",a:[240,89],side:"top",hi:1,def:"A bundle of nerves that carries messages between the brain and the body."},
+      {id:"noto",name:"notochord",a:[400,102],side:"right",hi:1,def:"A stiff rod that holds the tadpole's body straight. A backbone replaces it in the frog."},
+      {id:"arms",name:"forelimb",a:[130,148],side:"bottom",hi:1,def:"The front leg, folded up under the skin until it pops out."}]},
+  frog:{fig:"Plate 2",stage:4,title:"Adult river frog",sci:"Lithobates heckscheri",view:"lateral view (left side), cleared to show the organs, sitting with the legs folded to jump.",cm:18,z:1.45,dx:-5,dy:-87,
+    parts:[
+      {id:"brain",name:"brain",a:[84,84],side:"top"},
+      {id:"eye",name:"eye",a:[60,74],side:"left"},
+      {id:"tympanum",name:"tympanum",a:[98,104],side:"left",def:"The round eardrum behind a frog's eye. It picks up sound."},
+      {id:"lungs",name:"lungs",a:[150,97],side:"top",def:"Air sacs that take in oxygen from the air. They replace the gills."},
+      {id:"heart",name:"heart",a:[90,140],side:"left"},
+      {id:"gut",name:"intestine",a:[168,136],side:"right",def:"Much shorter than the tadpole's, because insects are easy to digest."},
+      {id:"legs",name:"hind limb",a:[196,170],side:"right"},
+      {id:"arms",name:"forelimb",a:[112,166],side:"bottom"},
+      {id:"noto",name:"vertebral column",a:[196,102],side:"right",hi:1,def:"The backbone: a chain of small bones called vertebrae. It ends in a rod called the urostyle."},
+      {id:"cord",name:"spinal cord",a:[132,82],side:"top",hi:1,def:"A bundle of nerves that carries messages between the brain and the body."}]}
+};
+const PAL=[["#ffd23f","yellow"],["#ff9a52","orange"],["#ff5c7a","red"],["#f6a5b5","pink"],["#c99aff","purple"],["#7fd1ff","sky blue"],["#3f6fbf","blue"],["#8fbf3f","green"],["#6b8a3a","olive"],["#8a6a44","brown"],["#f3e7cf","bone"],["#6e6a75","gray"]];
+const plateParts=k=>PLATES[k].parts.filter(p=>!p.hi||hi()).map(p=>p.id);
+function plateState(k){ S.plates=S.plates||{}; return S.plates[k]=S.plates[k]||{c:{},l:{}}; }
+let plateKey="tadpole", paint="#ffd23f", pickWord=null, pickSlot=null;
+function plate(){
+  const P=PLATES[plateKey], st=plateState(plateKey), parts=P.parts.filter(p=>!p.hi||hi()), W=760, H=372, Z=P.z||1, OX=170+(P.dx||0), OY=66+(P.dy||0), AX=p=>OX+p.a[0]*Z, AY=p=>OY+p.a[1]*Z;
+  const name=id=>parts.find(p=>p.id===id).name;
+  // label blanks: spread each side's blanks along that edge, in the order of their anchors
+  const sides={top:[],bottom:[],left:[],right:[]}; parts.forEach(p=>sides[p.side].push(p));
+  const slot={}, SW=136, SH=30;
+  sides.top.sort((a,b)=>a.a[0]-b.a[0]).forEach((p,i,arr)=>{slot[p.id]=[140+(i+.5)*(480/arr.length)-SW/2,6];});
+  sides.bottom.sort((a,b)=>a.a[0]-b.a[0]).forEach((p,i,arr)=>{slot[p.id]=[150+(i+.5)*(600/arr.length)-SW/2,H-SH-6];});
+  sides.left.sort((a,b)=>a.a[1]-b.a[1]).forEach((p,i,arr)=>{slot[p.id]=[6,60+(i+.5)*(240/arr.length)-SH/2];});
+  sides.right.sort((a,b)=>a.a[1]-b.a[1]).forEach((p,i,arr)=>{slot[p.id]=[W-SW-6,60+(i+.5)*(240/arr.length)-SH/2];});
+  const num={}; [...sides.top,...sides.right,...sides.bottom.slice().reverse(),...sides.left.slice().reverse()].forEach((p,i)=>num[p.id]=i+1);
+  const lines=parts.map(p=>{const [sx,sy]=slot[p.id], ax=AX(p), ay=AY(p);
+    const ex=p.side==="left"?sx+SW:p.side==="right"?sx:Math.max(sx+12,Math.min(sx+SW-12,ax)), ey=p.side==="top"?sy+SH:p.side==="bottom"?sy:sy+SH/2;
+    return `<path d="M ${ex} ${ey} L ${ax} ${ay}" stroke="#2a2233" stroke-width="1.4" fill="none"/>`;}).join("");
+  const dots=parts.map(p=>`<circle cx="${AX(p)}" cy="${AY(p)}" r="3.2" fill="#2a2233" stroke="#fffdf6" stroke-width="1"/>`).join("");
+  const slots=parts.map(p=>{const [x,y]=slot[p.id], done=st.l[p.id];
+    return `<g class="slot${pickSlot===p.id?" sel":""}" data-slot="${p.id}" role="button" tabindex="0" aria-label="Label ${num[p.id]}${done?": "+p.name:", blank"}"><rect x="${x}" y="${y}" width="${SW}" height="${SH}" rx="6" fill="#fffdf6" stroke="#2a2233" stroke-width="2" ${done?"":'stroke-dasharray="5 4"'}/>
+      <text x="${x+10}" y="${y+20}" font-family="Georgia,serif" font-size="14" font-weight="700" fill="#2a2233">${num[p.id]}.</text>
+      <text x="${x+30}" y="${y+20}" font-family="Georgia,serif" font-size="15" font-style="${done?"italic":"normal"}" fill="${done?"#2a2233":"#9a92a6"}">${done?p.name:"tap to label"}</text></g>`;}).join("");
+  const sb=`<g font-family="Georgia,serif" font-size="12" fill="#2a2233"><path d="M ${W-180} ${H-58} h ${P.cm*Z}" stroke="#2a2233" stroke-width="3"/><path d="M ${W-180} ${H-64} v 12 M ${W-180+P.cm*Z} ${H-64} v 12" stroke="#2a2233" stroke-width="2"/><text x="${W-180+P.cm*Z+8}" y="${H-53}">1 cm (approx.)</text></g>`;
+  const want=parts.map(p=>p.id), nL=want.filter(x=>st.l[x]).length, nC=want.filter(x=>st.c[x]).length, complete=nL===want.length&&nC===want.length;
+  const words=parts.slice().sort((a,b)=>a.name.localeCompare(b.name));
+  const today=new Date().toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});
+  view.innerHTML=`<div class="bar"><div class="t"><span class="move" style="font-family:var(--display);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)">Field notebook · final page · ${hi()?"Grades 6-8":"Grades 4-5"}</span><h2>Color and label the anatomy</h2></div><button class="btn" data-home>Back to the lab</button></div>
+    <div class="platetabs" style="margin-bottom:12px">${Object.keys(PLATES).map(k=>`<button class="choice" data-plate="${k}" aria-pressed="${k===plateKey}">${PLATES[k].fig}: ${PLATES[k].title}</button>`).join("")}</div>
+    <div class="stack">
+      <figure class="plate"><div class="plate-head"><span><b>${P.fig}.</b> <i>${P.sci}</i>, ${P.title.toLowerCase()}</span><span style="color:#665d72;font-size:.85rem">SQuEACs Anatomy Lab · ${today}</span></div>
+        <svg viewBox="0 0 ${W} ${H}" id="pl-svg" role="group" aria-label="${P.title}: line drawing with numbered labels"><svg x="${OX}" y="${OY}" width="${420*Z}" height="${220*Z}" viewBox="0 0 420 220" id="pl-art">${window.TP_ART.tadpole(P.stage,{parts:true}).replace(/^<svg[^>]*>|<\/svg>$/g,"")}</svg><g pointer-events="none">${lines}${dots}</g>${slots}${sb}</svg>
+        <figcaption><b>${P.fig}.</b> <i>${P.sci}</i>, ${P.view}${nC?` <b>Color key:</b> ${want.filter(x=>st.c[x]).map(x=>`<span style="display:inline-block;width:.8em;height:.8em;border-radius:50%;background:${st.c[x]};border:1px solid #2a2233;vertical-align:-1px"></span> ${st.l[x]?name(x):"?"}`).join(", ")}.`:""}</figcaption>
+      </figure>
+      ${complete?`<div class="fb ok">${P.fig} is complete: every structure labeled and colored, like a figure in a science journal.${plateKey==="tadpole"?` <button class="btn primary" data-plate="frog" style="margin-left:6px">Now draw the frog</button>`:""}</div>`:`<p class="note">${nL} of ${want.length} labeled · ${nC} of ${want.length} colored</p>`}
+      <p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="pl-png">Save picture</button><button class="btn" id="pl-clear">Clear this plate</button></p>
+    <div class="pl-tools">
+      <div class="panel task"><p class="num">1 · Label it</p><p>Tap a word, then tap the blank its line points to. Scientists use exact names so anyone can find the same part.</p>
+        <div class="words" id="pl-words">${words.map(p=>`<button class="word${st.l[p.id]?" used":""}" data-w="${p.id}" aria-pressed="${pickWord===p.id}" ${st.l[p.id]?"disabled":""}>${p.name}</button>`).join("")}</div>
+        <div id="pl-f"></div></div>
+      <div class="panel task"><p class="num">2 · Color it</p><p>Pick a color, then tap a part of the drawing.${hi()?" Scientists often color by body system, so readers can see which parts work together. Tap a system to use its color.":""}</p>
+        <div class="swatches" id="pl-sw">${PAL.map(([c,n])=>`<button class="sw" style="--c:${c}" data-c="${c}" aria-label="${n}" aria-pressed="${paint===c}"></button>`).join("")}<button class="sw erase" data-c="" aria-label="eraser" aria-pressed="${paint===""}"></button></div>
+        ${hi()?`<div class="syskey" id="pl-sys">${Object.values(window.TP_DATA.SYSTEMS).map(v=>`<button data-c="${v.color}" style="--c:${v.color}"><i></i>${v.name}</button>`).join("")}</div>`:""}</div>
+    </div></div>`;
+  wireHome();
+  // turn the color drawing into an uncolored line drawing, remembering which fills and strokes were "color"
+  const art=$("#pl-art"), keep=new Set(["#2a2233","none","transparent","#fff","#ffffff"]), byPart={}, own=(el,id)=>{(byPart[id]=byPart[id]||[]).push(el);};
+  art.querySelectorAll("*").forEach(el=>{ const f=el.getAttribute("fill"), s=el.getAttribute("stroke"), owner=el.closest("[data-part]"), id=owner&&owner.dataset.part;
+    if(f&&!keep.has(f)&&!/^rgba\((255,255,255|48,40,20)/.test(f)){ el.setAttribute("fill","#fff"); el.dataset.cf=1; if(id) own(el,id); }
+    if(s&&!keep.has(s)&&!/^rgba/.test(s)&&f==="none"){ const u=el.cloneNode(); u.setAttribute("stroke","#2a2233"); u.setAttribute("stroke-width",(+el.getAttribute("stroke-width")||3)+3); ["data-part","class","tabindex","role","aria-label"].forEach(a=>u.removeAttribute(a)); el.before(u); el.setAttribute("stroke","#fff"); el.dataset.cs=1; if(id) own(el,id); }
+    if(f==="#1b1530"){ el.setAttribute("stroke","#2a2233"); el.setAttribute("stroke-width","3"); } });
+  const ids=new Set(want);
+  art.querySelectorAll("[data-part]").forEach(el=>{ el.classList.remove("tp-part","tp-hi"); if(!ids.has(el.dataset.part)){ ["tabindex","role","aria-label"].forEach(a=>el.removeAttribute(a)); return; }
+    el.classList.add("pl-part"); el.setAttribute("tabindex","0"); el.setAttribute("role","button"); el.setAttribute("aria-label","Color the "+(st.l[el.dataset.part]?name(el.dataset.part):"part at label "+num[el.dataset.part])); });
+  const fillPart=(id,c)=>{ (byPart[id]||[]).forEach(el=>{ if(el.dataset.cf) el.setAttribute("fill",c||"#fff"); if(el.dataset.cs) el.setAttribute("stroke",c||"#fff"); }); };
+  want.forEach(id=>{ if(st.c[id]) fillPart(id,st.c[id]); });
+  const colorAt=e=>{ const el=e.target.closest(".pl-part"); if(!el) return; const id=el.dataset.part; if(paint) st.c[id]=paint; else delete st.c[id]; save(); plate(); const again=$(`#pl-art [data-part="${id}"]`); if(again&&e.type==="keydown") again.focus(); };
+  art.onclick=colorAt; art.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); colorAt(e); } };
+  const tryLabel=()=>{ if(!pickWord||!pickSlot) return;
+    if(pickWord===pickSlot){ st.l[pickSlot]=1; pickWord=pickSlot=null; save(); plate(); return; }
+    const g=view.querySelector(`[data-slot="${pickSlot}"]`); g.classList.remove("bad"); void g.getBBox(); g.classList.add("bad");
+    $("#pl-f").innerHTML=`<div class="fb no">Not that blank. Follow each line to the drawing: which one touches the <b>${name(pickWord)}</b>?</div>`; pickSlot=null; view.querySelectorAll(".slot.sel").forEach(x=>x.classList.remove("sel")); };
+  view.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{ pickWord=b.dataset.w; view.querySelectorAll("[data-w]").forEach(x=>x.setAttribute("aria-pressed",x===b)); const p=parts.find(x=>x.id===pickWord);
+    $("#pl-f").innerHTML=`<p class="note">${p.def?`<b>${p.name}:</b> ${p.def} `:""}${pickSlot?"":"Now tap its blank."}</p>`; tryLabel(); });
+  view.querySelectorAll("[data-slot]").forEach(g=>{ const go=()=>{ if(st.l[g.dataset.slot]) return; pickSlot=g.dataset.slot; view.querySelectorAll(".slot").forEach(x=>x.classList.toggle("sel",x===g)); if(!pickWord) $("#pl-f").innerHTML=`<p class="note">Now tap the word that names this part.</p>`; tryLabel(); };
+    g.onclick=go; g.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }; });
+  view.querySelectorAll("#pl-sw [data-c], #pl-sys [data-c]").forEach(b=>b.onclick=()=>{ paint=b.dataset.c; view.querySelectorAll("#pl-sw .sw").forEach(x=>x.setAttribute("aria-pressed",x.dataset.c===paint)); });
+  view.querySelectorAll("[data-plate]").forEach(b=>b.onclick=()=>{ plateKey=b.dataset.plate; pickWord=pickSlot=null; plate(); window.scrollTo(0,0); });
+  $("#pl-clear").onclick=()=>{ S.plates[plateKey]={c:{},l:{}}; save(); plate(); };
+  $("#pl-png").onclick=()=>{ const svg=$("#pl-svg").cloneNode(true), HH=H+40; svg.setAttribute("xmlns","http://www.w3.org/2000/svg"); svg.setAttribute("width",W*2); svg.setAttribute("height",HH*2); svg.setAttribute("viewBox",`0 0 ${W} ${HH}`);
+    svg.insertAdjacentHTML("afterbegin",`<rect width="${W}" height="${HH}" fill="#fffdf6"/>`);
+    svg.insertAdjacentHTML("beforeend",`<text x="10" y="${H+26}" font-family="Georgia,serif" font-size="14" fill="#2a2233">${P.fig}. ${P.sci}, ${P.title.toLowerCase()}, lateral view. SQuEACs Anatomy Lab, ${today}.</text>`);
+    const img=new Image(); img.onload=()=>{ const c=document.createElement("canvas"); c.width=W*2; c.height=HH*2; c.getContext("2d").drawImage(img,0,0); c.toBlob(b=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=`${P.title.toLowerCase().replace(/\W+/g,"-")}-plate.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); }); };
+    img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(svg)); };
+  if(complete&&!S.done["plate-"+plateKey]){ S.done["plate-"+plateKey]=true; save(); }
+}
+
+function route(){const h=location.hash.slice(1); ({observe,infer,explain,test,plate}[h]||hub)(); window.scrollTo(0,0);}
 window.addEventListener("hashchange",route);
 $("#lv45").setAttribute("aria-pressed",!hi()); $("#lv68").setAttribute("aria-pressed",hi());
 paintNb(); route();

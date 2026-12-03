@@ -83,7 +83,7 @@ window.TP_ART = (function () {
     let g = `<g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">`;
     g += `<path d="M 34 114 C 34 98 46 84 62 76 C 72 70 86 72 96 78 C 130 80 168 78 194 86 C 212 92 220 110 212 130 C 206 146 188 156 160 160 C 124 164 92 160 70 148 C 54 140 40 128 34 114 Z" fill="${SKIN}"/>`;
     // lungs (air shows dark in a CT scan)
-    g += `<path d="M 112 96 C 128 86 160 88 170 96 C 160 106 128 108 112 102 Z" fill="#f7c6cf" stroke-width="2"/>`;
+    g += `<path d="M 112 96 C 128 86 160 88 170 96 C 160 106 128 108 112 102 Z" fill="#f7c6cf" stroke-width="2"${T(opt, "lungs")}/>`;
     // backbone (short, ending in the rod-like urostyle) and spinal cord
     g += `<path d="M 116 88 L 182 92 L 206 112" fill="none" stroke="${col("noto", opt, "#f3e7cf")}" stroke-width="7"${T(opt, "noto")}/>`;
     g += `<path d="M 114 81 L 180 85" fill="none" stroke="${col("cord", opt, "#ffe79a")}" stroke-width="4"${T(opt, "cord")}/>`;
@@ -92,7 +92,7 @@ window.TP_ART = (function () {
     g += `<path d="M 86 136 q -8 -14 4 -16 q 8 -2 8 8 q 0 -10 8 -8 q 10 4 0 18 l -10 10 Z" fill="${col("heart", opt, "#e8445a")}"${T(opt, "heart")}/>`;
     g += `<path d="M 52 90 C 60 74 96 74 114 86 C 100 98 66 100 52 90 Z" fill="${col("brain", opt, "#f6a5b5")}"${T(opt, "brain")}/>`;
     // eardrum (tympanum) behind the eye, then the big eye on top of the head
-    g += `<circle cx="98" cy="98" r="9" fill="rgba(150,170,90,.35)" stroke-width="2.5"/>`;
+    g += `<circle cx="98" cy="98" r="9" fill="rgba(150,170,90,.35)" stroke-width="2.5"${T(opt, "tympanum")}/>`;
     g += `<circle cx="70" cy="80" r="13" fill="#1b1530"${T(opt, "eye")}/><circle cx="66" cy="76" r="3.8" fill="#fff" stroke="none"/>`;
     g += `<path d="M 36 116 C 52 122 74 124 92 120" fill="none" stroke-width="3.5"/><circle cx="48" cy="118" r="11" fill="transparent" stroke="none"${T(opt, "mouth")}/>`;
     // hind limb folded under: thigh forward, shank back, long ankle forward, webbed foot flat on the ground

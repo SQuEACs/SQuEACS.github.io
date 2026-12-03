@@ -278,8 +278,8 @@ dialog h3{margin-bottom:4px}
 <dialog id="nb"><h3>Field notebook</h3><p class="note">Parts you earned, and your claim, evidence and reasoning answers. Saved on this device.</p>
   <ul class="nb-list" id="nbList"></ul><p><button class="btn" id="nbReset">Start over</button> <button class="btn primary" id="nbX">Close</button></p></dialog>
 
-<script src="../inside-the-tadpole-data.js"></script>
-<script src="../inside-the-tadpole-art.js"></script>
+<script src="../inside-the-tadpole-data.js?v=6"></script>
+<script src="../inside-the-tadpole-art.js?v=6"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s), view=$("#view");
@@ -348,7 +348,7 @@ $("#home").onclick=()=>{location.hash="";route();};
 
 /* ---------- hub ---------- */
 const STATIONS=[
- {id:"observe",move:"Observe",game:"Inside the Tadpole",color:"#7fd1ff",does:["Stain a tadpole with iodine and watch its organs appear","Hunt down all nine organs with a CT scanner","Grow it into a froglet and watch the legs appear"],std:["4-LS1-1","MS-LS1-3"],earns:"River frog leg",
+ {id:"observe",move:"Observe",game:"Inside the Tadpole",color:"#7fd1ff",does:["Stain a tadpole with iodine and watch its organs appear","Hunt down all nine organs with a CT scanner","Grow it into a frog: legs appear and the tail disappears"],std:["4-LS1-1","MS-LS1-3"],earns:"River frog leg",
   icon:()=>window.TP_ART.tadpole(1,{})},
  {id:"infer",move:"Infer",game:"Skull Detective",color:"#ffb36b",does:["Something is hunting porcupines. Read the suspect files","Search real CT-scanned skulls for clues","Name the culprit and back it with evidence"],std:["4-LS1-1"],earns:"Fisher skull",
   icon:()=>`<img src="art/ct-fisher.webp" alt="">`},
@@ -484,7 +484,7 @@ function observe(){
   function grow(){
     $("#ob").innerHTML=`<div class="cols"><div class="stack">
         <div class="tray" id="ob-g"></div>
-        <label class="note" for="ob-s"><b>Grow it:</b> drag to watch metamorphosis.</label><input type="range" id="ob-s" min="0" max="3" step="1" value="${stage}">
+        <label class="note" for="ob-s"><b>Grow it:</b> drag all the way to the adult frog.</label><input type="range" id="ob-s" min="0" max="4" step="1" value="${stage}">
         <div class="pair"><figure class="tray"><div id="ob-gs"></div><figcaption>Slice through the back of the body</figcaption></figure><figure class="tray"><div id="ob-gct"></div><figcaption>Side view CT (simulated)</figcaption></figure></div>
       </div><div class="stack"><div class="panel task"><h3 id="ob-sn"></h3><p id="ob-ss"></p></div>
         <div class="panel task"><p class="num">Explain it</p>

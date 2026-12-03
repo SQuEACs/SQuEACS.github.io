@@ -20,7 +20,8 @@
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
-  const nm = id => SK[id].name, the = id => "the " + nm(id);
+  const ANY = id => SK[id] || (D.BONUS || {})[id];
+  const nm = id => ANY(id).name, the = id => "the " + nm(id);
   const short = id => cap1(nm(id).replace("American ", ""));
   const PH = {
     yes: ["Yes!", "You got it!", "That's right!", "Great detective work!", "Nice work!", "Spot on!"],
@@ -128,13 +129,13 @@
   function add3D() {
     if (!window.Skull3D) return;
     view.querySelectorAll("[data-sk]").forEach(pic => {
-      const sp = SK[pic.dataset.sk], box = pic.parentElement;
+      const sp = ANY(pic.dataset.sk), box = pic.parentElement;
       if (!sp || !sp.ct || !sp.ct.model || pic.closest("button") || box.querySelector(".s3d-btn")) return;
       box.insertAdjacentHTML("beforeend", Skull3D.button("Turn it in 3D", ` data-act="s3d" data-id="${pic.dataset.sk}"`));
     });
   }
   function open3D(id, title) {
-    const ct = SK[id].ct;
+    const ct = ANY(id).ct;
     say("Drag to turn the skull. Pinch to zoom in.");
     Skull3D.open({ src: ct.model, img: ct.flat, title: title || "Turn the CT-scanned skull", alt: "3D model of a mustelid skull from the lab's micro-CT scan" });
   }
@@ -204,9 +205,9 @@
     $("sd-home").hidden = false;
     const G = D.GRADES[S.grade];
     screen(`<div class="sd-intro">${head(`Grade ${G.label}: ${G.title}`, G.say.replace(/^[^.]*\.\s*/, ""))}
-      <div class="sd-row">${btn("start", `${ART.UI.lens}<span>Open the case</span>`, "sd-go", " data-focus")}${CL && S.opts.lock ? "" : btn("grades", "Change grade", "sd-chip")}${btn("restart", "Start over", "sd-chip")}</div>
+      <div class="sd-row">${btn("start", `${ART.UI.lens}<span>Open the case</span>`, "sd-go", " data-focus")}${D.BONUS && window.Skull3D ? btn("bonus", `${ART.UI.lens}<span>Bonus: the odd skull out</span>`, "sd-chip") : ""}${CL && S.opts.lock ? "" : btn("grades", "Change grade", "sd-chip")}${btn("restart", "Start over", "sd-chip")}</div>
       <p class="sd-std">Standards: ${esc(G.std)}</p></div>`,
-      { start: () => meet(() => PLAY[S.grade]()), grades, restart: startOver });
+      { start: () => meet(() => PLAY[S.grade]()), bonus: () => PLAY.bonus(), grades, restart: startOver });
     say(G.say + " Tap open the case.");
   }
   function solved(g, msg) {
@@ -222,7 +223,7 @@
     const words = Object.keys(S.words).filter(k => TERMS[k]).sort((a, b) => TERMS[a].t.localeCompare(TERMS[b].t));
     screen(`${head("Case file", "Solve cases to collect all five skull cards. Tap a science word to review it.")}
       <div class="sd-cards">${D.IDS.map(id => S.cards[id] ? `<div class="sd-card"><div class="sd-card-pic">${ART.card(SK[id])}</div>${ART.animal(SK[id], 150)}<b>${esc(cap1(nm(id)))}</b><i>${esc(SK[id].sci)}</i><p>${esc(SK[id].fact)}</p></div>` : `<div class="sd-card sd-locked" aria-label="Locked card"><div class="sd-card-pic">?</div></div>`).join("")}</div>
-      ${window.Skull3D ? `<div class="sd-words sd-3drow"><h4>Real CT-scanned skulls you can turn</h4><p>${D.IDS.filter(id => SK[id].ct && SK[id].ct.model).map(id => Skull3D.button(cap1(nm(id)), ` data-act="s3d" data-id="${id}" data-title="${esc(cap1(nm(id)))} skull (${esc(SK[id].sci)})"`)).join(" ")}</p></div>` : ""}
+      ${window.Skull3D ? `<div class="sd-words sd-3drow"><h4>Real CT-scanned skulls you can turn</h4><p>${D.IDS.concat(Object.keys(D.BONUS || {})).filter(id => ANY(id).ct && ANY(id).ct.model).map(id => Skull3D.button(cap1(nm(id)), ` data-act="s3d" data-id="${id}" data-title="${esc(cap1(nm(id)))} skull (${esc(ANY(id).sci)})"`)).join(" ")}</p></div>` : ""}
       <div class="sd-words"><h4>Science words you have learned: ${words.length}</h4><p>${words.map(k => rich(`{${k}}`)).join(" ") || "Tap a highlighted word in any case to learn it."}</p></div>
       <div class="sd-row">${btn("back", "Back", "sd-chip", " data-focus")}</div>`, { back: () => (S.grade ? menu() : title()) });
     say(`You have ${Object.keys(S.cards).length} of 5 skull cards and ${words.length} science words.`);
@@ -827,6 +828,51 @@
   $("sd-fs").addEventListener("click", () => { if (document.fullscreenElement) document.exitFullscreen(); else if (root.requestFullscreen) root.requestFullscreen().catch(() => {}); });
 
   /* ---------- teacher settings (classroom: press and hold the gear) ---------- */
+  /* ================= bonus case: the odd skull out (real 3D CT skulls) ================= */
+  PLAY.bonus = function () {
+    const rc = D.BONUS.raccoon;
+    const meetR = () => {
+      screen(`<div class="sd-meet"><p class="sd-meet-n">Bonus case: a new suspect</p>
+        <div class="sd-meet-pic"><figure class="sd-photo"><img src="${esc(rc.photo.src)}" alt="Photo of a raccoon"><figcaption>${rc.photo.credit}</figcaption></figure></div>
+        <div class="sd-meet-txt"><h3>Raccoon <i>${esc(rc.sci)}</i></h3><p>${rich(rc.intro)}</p>
+          <dl><dt>Lives</dt><dd>${esc(rc.lives)}</dd><dt>Eats</dt><dd>${esc(rc.eats)}</dd></dl></div></div>
+        <div class="sd-row">${btn("next", `${ART.UI.go}<span>Open the bonus case</span>`, "sd-go", " data-focus")}</div>`, { next: odd });
+      say(`This is the raccoon. ${plain(rc.intro)} It eats ${rc.eats.charAt(0).toLowerCase() + rc.eats.slice(1)}`);
+    };
+    const odd = () => {
+      const ids = shuffle(D.ODD_OUT);
+      const clue = young()
+        ? "Clue: mustelids have sharp, blade-like back teeth for slicing meat. Raccoons eat lots of plants too, so their back teeth are low and bumpy for crushing."
+        : "Clue: mustelids have blade-like {carnassial|carnassials} for slicing meat, and only one upper {molar} on each side. Raccoons are {omnivore|omnivores} with {bunodont} molars: low, bumpy teeth for crushing, two on each side of the upper jaw.";
+      screen(`${head("The odd skull out", "Three real CT-scanned skulls arrived at the lab. Two are {mustelid|mustelids} and one is a {procyonid}. Turn each skull in 3D and look closely at the teeth. Which skull is NOT a mustelid?")}
+        <p class="sd-sub sd-clue">${rich(clue)}</p>
+        <div class="sd-odd">${ids.map((id, i) => `<div class="sd-odd-card"><b>Skull ${i + 1}</b><div class="sd-odd-pic"><img class="sd-ct" data-sk="${id}" src="${esc(ANY(id).ct.flat)}" alt="CT scan of skull ${i + 1}, side view, snout to the left"></div>${btn("o", `Skull ${i + 1} is the odd one out`, "sd-choice", ` data-v="${id}"`)}</div>`).join("")}</div>
+        <p class="sd-std">${rich("One scan still has its lower jaw, the {mandible}. That's not a clue: it's just how that skull was scanned.")}</p>`, {
+        o: el => {
+          if (el.dataset.v === "raccoon") { el.classList.add("sd-ok"); say(`${pick(PH.yes)} That's the raccoon. Its back teeth are low and bumpy for crushing, not blades for slicing.`).then(ok => ok && check()); }
+          else { flash(el, false); say("Look again. That skull has blade-like back teeth for slicing meat, so it's a mustelid."); }
+        }
+      });
+      say("The odd skull out. Three real CT-scanned skulls arrived at the lab. Two are mustelids and one is a procyonid. Turn each skull in 3D and look closely at the teeth. Which skull is not a mustelid? " + plain(clue));
+    };
+    const check = () => {
+      const opts = shuffle([["crush", "Crushing and grinding fruit, nuts, and shellfish"], ["slice", "Slicing meat like scissors"], ["none", "Nothing, they are just for show"]]);
+      const q = young() ? "Raccoons eat fruit, nuts, crayfish, and bugs. What are their bumpy back teeth best for?" : "Raccoons eat fruit, nuts, crayfish, and insects. What are {bunodont} molars best for?";
+      screen(`${head(q)}<div class="sd-pair"><div class="sd-mid-skull"><img class="sd-ct" data-sk="raccoon" src="${esc(rc.ct.flat)}" alt="CT scan of the raccoon skull, side view"></div></div>${choices(opts)}`, {
+        o: el => {
+          if (el.dataset.v !== "crush") { flash(el, false); say(pick(PH.no)); return; }
+          el.classList.add("sd-ok");
+          const msg = young()
+            ? "Raccoons and mustelids belong to two closely related families. Mustelids kept sharp teeth for meat, and raccoons have bumpy teeth for eating plants and animals."
+            : "Mustelids and procyonids are sister families: they shared a common ancestor about 30 million years ago. Mustelids kept blade-like {carnassial|carnassials} for meat, while raccoons evolved {bunodont} molars for a mixed, {omnivore} diet.";
+          say(pick(PH.yes) + " Bumpy teeth crush and grind.").then(ok => ok && solved("bonus", msg));
+        }
+      });
+      say(plain(q) + " " + opts.map(o => o[1]).join(". Or, ") + "?");
+    };
+    meetR();
+  };
+
   function holdGear() {
     const g = $("sd-gear"); let t = 0;
     const start = e => { e.preventDefault(); g.classList.add("holding"); t = setTimeout(settings, 900); };

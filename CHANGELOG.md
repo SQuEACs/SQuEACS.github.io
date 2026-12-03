@@ -59,6 +59,7 @@ CT skull game (`skull-detective.html`, classroom edition `skull-detective-classr
 
 ### v2 (Dec 3, 2026)
 - Turn the real skulls in 3D: the American marten and fisher skulls from the lab's micro-CT scans open in a drag-to-rotate viewer (pinch or scroll to zoom, "Side view" to reset). A "Turn it in 3D" button sits under those skulls in the cases, and the case file lists every skull you can turn. Without internet it shows a flat picture instead [#46].
+- Bonus case, "The odd skull out": meet the raccoon, turn three real CT skulls (marten, fisher, raccoon) in 3D, and find the one that is not a mustelid by its teeth. New words: procyonid, omnivore, bunodont [#46].
 
 ### v1 (Nov 16 to 19, 2026)
 - First release [#16], revised [#18].

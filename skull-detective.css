@@ -258,3 +258,12 @@ ellipse.sd-lit, circle.sd-lit { stroke: #c2552a; }
 .sd-mid-skull .s3d-btn { font-size: .85rem; padding: 5px 10px; }
 .sd-3drow p { display: flex; flex-wrap: wrap; gap: .5rem; }
 .sd-3drow .s3d-btn { font-family: var(--sd-font); }
+
+/* Bonus case: the odd skull out */
+.sd-clue { width: min(100%, 52rem); background: #fff; border: 3px solid var(--sd-ink); border-radius: 14px; padding: .6rem .9rem; }
+.sd-odd { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .8rem; width: min(100%, 60rem); }
+.sd-odd-card { display: grid; gap: .45rem; align-content: start; justify-items: center; background: #fff; border: 3px solid var(--sd-ink); border-radius: 16px; padding: .6rem; }
+.sd-odd-card > b { font: 700 1.2rem var(--sd-font); }
+.sd-odd-pic { width: 100%; display: grid; justify-items: center; }
+.sd-odd-pic .sd-ct, .sd-pair .sd-mid-skull .sd-ct { width: 100%; aspect-ratio: 16 / 10; object-fit: contain; background: #1f2a44; padding: .4rem; box-sizing: border-box; }
+.sd-odd-card .sd-choice { width: 100%; text-align: center; min-height: 52px; padding: .6rem; font-size: 1rem; }

@@ -324,6 +324,11 @@ if(/[?&](plain|noheader)\b/.test(location.search)) document.querySelector(".even
   [[8,62,7,"#ffd23f"],[22,84,5,"#ff5c7a"],[48,78,6,"#4fe39a"],[66,30,5,"#b98cff"],[78,74,8,"#5ab8ff"],[90,46,6,"#ff9a52"],[96,82,4,"#ffd23f"],[58,60,4,"#ff5c7a"]].forEach(([x,y,r,c])=>{
     const d=document.createElement("span"); d.className="bokeh"; d.setAttribute("aria-hidden","true"); Object.assign(d.style,{left:x+"%",top:y+"%",width:r*2+"px",height:r*2+"px",background:c,boxShadow:`0 0 ${r*2}px ${c}`}); ev.appendChild(d); });
 })();</script>
+<script>// Visit counter: the same Google Sheet as the rest of the site (see ../script.js and ../counter/Code.gs). Fire-and-forget; never blocks the lab.
+var lastRoute=null;
+function SQ_track(event,model,label){ try{ fetch("https://script.google.com/macros/s/AKfycbwX39W08Ex43gFEn0304uEZ386CL40Azq_WrvVnqJ6Faic6dcPQ8u9J7pmzw4o6awcn/exec",{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain"},body:JSON.stringify({event:event,model:model||"",label:label||""})}).catch(function(){}); }catch(e){} }
+SQ_track("page","anatomy-lab",/[?&](plain|noheader)\b/.test(location.search)?"anatomy-lab plain":"anatomy-lab");
+</script>
 <script src="../inside-the-tadpole-data.js?v=6"></script>
 <script src="../inside-the-tadpole-art.js?v=7"></script>
 <script src="../skull-3d.js?v=1"></script>
@@ -436,7 +441,7 @@ function hub(){
   nx.onclick=()=>{ if(!armed){ armed=true; nx.textContent="Tap again to clear the notebook"; tm=setTimeout(()=>{armed=false; nx.textContent="New explorer";},4000); return; }
     clearTimeout(tm); newExplorer(); };
 }
-function newExplorer(){ S.earned={};S.cer={};S.done={};S.plates={}; plateKey="tadpole"; pickWord=pickSlot=null; save(); location.hash=""; route(); }
+function newExplorer(){ SQ_track("play","anatomy-lab","new explorer"); S.earned={};S.cer={};S.done={};S.plates={}; plateKey="tadpole"; pickWord=pickSlot=null; save(); location.hash=""; route(); }
 const bar=(s,sub)=>`<div class="bar"><div class="t"><span class="move" style="font-family:var(--display);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${s.color}">${s.move} · ${hi()?"Grades 6-8":"Grades 4-5"}</span><h2>${s.game}: ${sub}</h2>
   <span>${s.std.map(c=>`<span class="std">${c}</span>`).join(" ")}</span></div><button class="btn" data-home>Back to the lab</button></div>`;
 const wireHome=()=>view.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>{location.hash="";});
@@ -1005,7 +1010,7 @@ function plate(){
   if(complete&&!S.done["plate-"+plateKey]){ S.done["plate-"+plateKey]=true; save(); }
 }
 
-function route(){const h=location.hash.slice(1); ({observe,infer,explain,test,plate}[h]||hub)(); window.scrollTo(0,0);}
+function route(){const h=location.hash.slice(1); if(h!==lastRoute){ lastRoute=h; SQ_track("play","anatomy-lab",h||"hub"); } ({observe,infer,explain,test,plate}[h]||hub)(); window.scrollTo(0,0);}
 window.addEventListener("hashchange",route);
 $("#lv45").setAttribute("aria-pressed",!hi()); $("#lv68").setAttribute("aria-pressed",hi());
 paintNb(); route();

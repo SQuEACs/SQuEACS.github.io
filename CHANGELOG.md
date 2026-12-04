@@ -84,6 +84,9 @@ CT slice game (`inside-the-tadpole.html`, classroom edition `inside-the-tadpole-
 
 Grades 4-8 lab that combines Inside the Tadpole, Skull Detective, a Shared Bones fossil timeline, and Build-a-Chimera into four stations (`anatomy-lab/`). Hidden until it is announced; only people with the link can find it. No classroom edition yet.
 
+### v4 (Dec 4, 2026)
+- Visit counter: the lab now reports to the site's Google Sheet like the other games. Each page load logs a visit (model `anatomy-lab`), and each station opened and each New explorer tap logs a `play` event, so ZooLights use shows up in the Sheet. No personal data is sent.
+
 ### v3 (Dec 3, 2026)
 - Field notebook final page: color and label a river frog tadpole and an adult river frog like a figure in a science journal (numbered leader lines, anatomical terms with definitions, color key, scale bar, save as a picture; no names are collected). Grades 6-8 label more structures and can color by body system [#45].
 - Holiday header to match the ZooLights flier: night-sky banner, twinkling string lights, gold-ringed seal, and "Be an anatomist this holiday!" [#45].

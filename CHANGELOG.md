@@ -86,6 +86,7 @@ Grades 4-8 lab that combines Inside the Tadpole, Skull Detective, a Shared Bones
 
 ### v4 (Dec 4, 2026)
 - Visit counter: the lab now reports to the site's Google Sheet like the other games. Each page load logs a visit (model `anatomy-lab`), and each station opened and each New explorer tap logs a `play` event, so ZooLights use shows up in the Sheet. No personal data is sent.
+- Dec 5: the counter's Google Sheet was reconnected with a new web app address, so the lab and the rest of the site start recording again (nothing was saved before this).
 
 ### v3 (Dec 3, 2026)
 - Field notebook final page: color and label a river frog tadpole and an adult river frog like a figure in a science journal (numbered leader lines, anatomical terms with definitions, color key, scale bar, save as a picture; no names are collected). Grades 6-8 label more structures and can color by body system [#45].

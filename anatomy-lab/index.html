@@ -326,7 +326,7 @@ if(/[?&](plain|noheader)\b/.test(location.search)) document.querySelector(".even
 })();</script>
 <script>// Visit counter: the same Google Sheet as the rest of the site (see ../script.js and ../counter/Code.gs). Fire-and-forget; never blocks the lab.
 var lastRoute=null;
-function SQ_track(event,model,label){ try{ fetch("https://script.google.com/macros/s/AKfycbwX39W08Ex43gFEn0304uEZ386CL40Azq_WrvVnqJ6Faic6dcPQ8u9J7pmzw4o6awcn/exec",{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain"},body:JSON.stringify({event:event,model:model||"",label:label||""})}).catch(function(){}); }catch(e){} }
+function SQ_track(event,model,label){ try{ fetch("https://script.google.com/macros/s/AKfycbybl5j0Enfl24GbCFk3mVf8UmFWRjdEhG6B50KgolfjlESclQjVY8bOR9OVtSkkSECw/exec",{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain"},body:JSON.stringify({event:event,model:model||"",label:label||""})}).catch(function(){}); }catch(e){} }
 SQ_track("page","anatomy-lab",/[?&](plain|noheader)\b/.test(location.search)?"anatomy-lab plain":"anatomy-lab");
 </script>
 <script src="../inside-the-tadpole-data.js?v=6"></script>

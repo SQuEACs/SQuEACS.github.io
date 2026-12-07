@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<!-- SQuEACs Anatomy Lab (classroom edition): Inside the Tadpole, Skull Detective, a Shared Bones fossil timeline, and Build-a-Chimera
+     for grades 4-8. The page script and styles are shared with index.html: lab.js and lab.css. This page sets window.AL_CLASSROOM. -->
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>SQuEACs Anatomy Lab: Classroom edition</title>
+<meta name="description" content="Classroom edition of the SQuEACs Anatomy Lab. Private link for teachers.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="lab.css?v=1">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <button class="brand" id="home" aria-label="Back to the lab">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#ffd23f" stroke="#2a2233" stroke-width="3"/><path d="M13 27c2-8 4-12 7-12s5 4 7 12" fill="none" stroke="#2a2233" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="12" r="3" fill="#2a2233"/></svg>
+      SQuEACs Anatomy Lab
+    </button>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Level">
+        <button id="lv45" aria-pressed="true">Grades 4-5</button><button id="lv68" aria-pressed="false">Grades 6-8</button>
+      </div>
+      <button class="btn" id="nbBtn">Field notebook <span class="pill" id="nbCount">0</span></button>
+    </div>
+  </header>
+  <main id="view"></main>
+</div>
+
+<dialog id="pop"><h3 id="popT"></h3><p class="say" id="popS"></p><p id="popD"></p><p style="margin-top:12px"><button class="btn" id="popX">Got it</button></p></dialog>
+<dialog id="nb"><h3>Field notebook</h3><p class="note">Parts you earned, and your claim, evidence and reasoning answers. Saved on this device.</p>
+  <ul class="nb-list" id="nbList"></ul>
+  <section class="nb-final"><b>Final page: anatomy plates</b><span class="note">Color and label a tadpole and a frog, the way scientists draw figures for a journal.</span><p class="note" id="nbPlates"></p><p><button class="btn primary" id="nbPlate">Color and label</button></p></section>
+  <p><button class="btn" id="nbReset">Start over</button> <button class="btn" id="nbX">Close</button></p></dialog>
+
+<script>window.AL_CLASSROOM = true;</script>
+<script src="../inside-the-tadpole-data.js?v=6"></script>
+<script src="../inside-the-tadpole-art.js?v=7"></script>
+<script src="../skull-3d.js?v=1"></script>
+<script src="lab.js?v=1"></script>
+</body>
+</html>

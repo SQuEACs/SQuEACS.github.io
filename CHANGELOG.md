@@ -82,7 +82,13 @@ CT slice game (`inside-the-tadpole.html`, classroom edition `inside-the-tadpole-
 
 ## Anatomy Lab (unlisted)
 
-Grades 4-8 lab that combines Inside the Tadpole, Skull Detective, a Shared Bones fossil timeline, and Build-a-Chimera into four stations (`anatomy-lab/`). Hidden until it is announced; only people with the link can find it. No classroom edition yet.
+Grades 4-8 lab that combines Inside the Tadpole, Skull Detective, a Shared Bones fossil timeline, and Build-a-Chimera into four stations (`anatomy-lab/`). Hidden until it is announced; only people with the link can find it. Classroom edition `anatomy-lab/classroom.html` and teacher guide `anatomy-lab/teachers.html`.
+
+### v5 (Dec 2026)
+- Ready for the main site: the ZooLights event banner (seal, dates, holiday lights) is gone, and so is the booth-only New explorer button. The notebook's Start over button still clears it. `?plain` links keep working [#50].
+- Teacher guide with verified NGSS codes for grades 4-8 and a table showing where in the lab each standard is met, station-by-station notes, a 60-minute lesson, off-screen activities, misconceptions, key words, and a printable lab record sheet. The lab's main screen links to it: "Teachers: lesson guide and classroom edition" [#50].
+- Classroom edition: lock the level with `?level=4-5` or `?level=6-8`, a Next student button (tap twice) that clears the device's notebook, a separate notebook from the public lab, and no visit counts sent [#50].
+- The lab's script and styles moved into `lab.js` and `lab.css`, shared by both pages [#50].
 
 ### v4 (Dec 4, 2026)
 - Visit counter: the lab now reports to the site's Google Sheet like the other games. Each page load logs a visit (model `anatomy-lab`), and each station opened and each New explorer tap logs a `play` event, so ZooLights use shows up in the Sheet. No personal data is sent.

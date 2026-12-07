@@ -7,7 +7,7 @@ An unlisted draft that combines the lab's anatomy games into one grades 4-8 expe
 - **Explain**: Shared Bones fossil timeline (order fossils by bone clues, check against rock layers, dated tree).
 - **Test**: Build-a-Chimera (build from earned parts, predict, race the mystery chimera).
 
-Not linked from the site and set to noindex. It stays on this branch until Leigha says to release it; merging to `main` would put it on the live site.
+Not linked from the site and set to noindex until Leigha says to release it. `index.html` is the public lab; `classroom.html` is the classroom edition (sets `window.AL_CLASSROOM`) and `teachers.html` is the teacher guide. Both lab pages load the shared `lab.js` and `lab.css`.
 
 ## Files
 
@@ -19,4 +19,4 @@ Not linked from the site and set to noindex. It stays on this branch until Leigh
 
 - Real tadpole CT slices (the tadpole views are simulated).
 - Fossil limb drawings in the Chimera style (current ones are schematic), and a source for each fossil date.
-- Embryo comparison (MS-LS4-3) and a combined teacher guide and classroom edition.
+- Embryo comparison (MS-LS4-3).

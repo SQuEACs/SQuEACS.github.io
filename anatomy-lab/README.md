@@ -7,7 +7,7 @@ An unlisted draft that combines the lab's anatomy games into one grades 4-8 expe
 - **Explain**: Shared Bones fossil timeline (order fossils by bone clues, check against rock layers, dated tree).
 - **Test**: Build-a-Chimera (build from earned parts, predict, race the mystery chimera).
 
-Not linked from the site and set to noindex until Leigha says to release it. `index.html` is the public lab; `classroom.html` is the classroom edition (sets `window.AL_CLASSROOM`) and `teachers.html` is the teacher guide. Both lab pages load the shared `lab.js` and `lab.css`.
+Listed on the site (menu, home page, Open Science games, sitemap). `index.html` is the public lab; `classroom.html` is the classroom edition (sets `window.AL_CLASSROOM`) and `teachers.html` is the teacher guide. Both lab pages load the shared `lab.js` and `lab.css`.
 
 ## Files
 

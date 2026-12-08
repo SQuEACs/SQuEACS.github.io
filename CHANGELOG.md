@@ -112,6 +112,9 @@ Grades 4-8 lab that combines Inside the Tadpole, Skull Detective, a Shared Bones
 
 3D pathway pinball for the medical-school Ascending/Descending Pathways lecture (`neuraxis-run/`). Not in the menu, home page, sitemap or offline cache, and set to noindex; only people with the link can find it.
 
+### v2 (Dec 8, 2026)
+- Explore & learn: click a nucleus or tract in the cross-section viewer to open its lecture card and drop a lesion, the same as clicking it in the 3D model.
+
 ### v1 (Dec 8, 2026)
 - First release. Three levels: Explore & learn, Pinball with recap pop-ups, and a Quiz game with lecture questions tagged by learning objective.
 - Steer the signal ball through PCML, spinothalamic and corticospinal lanes, sink it in the right nucleus and name it; cross-section viewer (drawn diagrams; the stained sections are not published) shows the level at each fork and landing.

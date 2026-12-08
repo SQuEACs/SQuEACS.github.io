@@ -112,6 +112,9 @@ Grades 4-8 lab that combines Inside the Tadpole, Skull Detective, a Shared Bones
 
 3D pathway pinball for the medical-school Ascending/Descending Pathways lecture (`neuraxis-run/`). Not in the menu, home page, sitemap or offline cache, and set to noindex; only people with the link can find it.
 
+### v3 (Dec 8, 2026)
+- Explore & learn: "Full pathways, step by step" lists for PCML, spinothalamic and corticospinal, from receptor or UMN to cortex or muscle, with each synapse, the crossing point, the tracts, the thalamic relay and the cortical target.
+
 ### v2 (Dec 8, 2026)
 - Explore & learn: click a nucleus or tract in the cross-section viewer to open its lecture card and drop a lesion, the same as clicking it in the 3D model.
 

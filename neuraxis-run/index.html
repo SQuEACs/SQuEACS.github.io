@@ -1,9 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
 <title>Neuraxis Run</title>
-<meta name="claude:search" content="A 3D classroom game for tracing the posterior column–medial lemniscus, spinothalamic and corticospinal pathways through stacked spinal cord, brainstem and forebrain sections. Teams route a glowing signal ball from receptor to cortex, or cortex to muscle, by picking the right structure at each level, then solve lesion-localization cases and explore lesions freely. Schematic cross-section diagrams stacked in a rotatable 3D model; plays like a pinball run crossed with an anatomy quiz.">
+<meta name="claude:search" content="A 3D classroom game for tracing the posterior column–medial lemniscus, spinothalamic and corticospinal pathways through stacked spinal cord, brainstem and forebrain sections. Teams route a glowing signal ball from receptor to cortex, or cortex to muscle, by picking the right structure at each level, then solve lesion-localization cases and explore lesions freely. Real myelin-stained sections (or schematic diagrams) stacked in a rotatable 3D model; plays like a pinball run crossed with an anatomy quiz.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -276,7 +275,7 @@ const CASES=[
 /* positions on the stained slices (slices/*.webp, from the drawing-workshop images) */
 const STL={"l4":[1.1,1.07],"t10":[0.95,0.83],"c7":[1.25,0.744],"cm":[1.2,0.965],"rm":[1.4,0.926],"po":[1.9,1.573],"mb":[1.7,1.147],"ic":[3.0,3.173]};
 const STN={"fgL":[0.15,-0.679],"phL":[0.464,-0.518],"ahL":[0.562,0.311],"lcL":[0.831,-0.15],"alsL":[0.831,0.518],"awcL":[0.0,0.242],"fgT":[0.15,-0.512],"alsT":[0.687,0.371],"lcT":[0.667,-0.071],"fgC":[0.15,-0.529],"fcC":[0.245,-0.364],"phC":[0.477,-0.265],"ahC":[0.606,0.248],"lcC":[0.838,-0.066],"alsC":[0.863,0.314],"awcC":[0.0,0.215],"ngM":[0.161,-0.689],"ncM":[0.433,-0.532],"pyC":[0.186,0.768],"alsCM":[0.928,0.118],"iaf":[0.0,-0.079],"pdx":[0.0,0.551],"mlR":[0.15,0.34],"pyR":[0.212,0.739],"alsR":[0.976,-0.035],"mlP":[0.38,0.346],"bpP":[0.456,1.038],"alsP":[0.95,0.126],"mlM":[0.734,-0.167],"alsM":[0.984,-0.382],"ccM":[0.841,0.454],"vpl":[0.804,-0.635],"plicM":[1.125,0.19],"plicS":[1.393,-0.698]};
-/* Stained slices are course material (likely Haines atlas) and are not published here; set true only where slices/ is present. */
+/* Stained slices are course material (likely Haines atlas): keep false on the public site, which has no slices/ folder. */
 const HAS_SLICES=false;
 let STAIN=HAS_SLICES;
 /* decoy nuclei: real nuclei the ball can roll into but that are never a synapse for these pathways */
@@ -808,11 +807,15 @@ for(const [lk,L] of Object.entries(LV))if(L.kind&&HAS_SLICES){const im=new Image
 const sv=$('#slideview'),svc=sv.querySelector('canvas'),svx=svc.getContext('2d');let svBig=false,svOff=false;
 sv.querySelector('.big').onclick=()=>{svBig=!svBig;sv.classList.toggle('lg',svBig);sv.querySelector('.big').textContent=svBig?'⤡':'⤢'};
 function setSV(on){svOff=!on;if(!on)sv.hidden=true;const b=$('#svBtn');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
-sv.querySelector('.x').onclick=()=>setSV(false);$('#svBtn').onclick=()=>setSV(svOff);
+sv.querySelector('.x').onclick=()=>setSV(false);
+function svFind(e){if(curMode!=='explore')return null;const r=svc.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;let best=null,bd=16;for(const h of svHit){const d=Math.hypot(h.x-mx,h.y-my);if(d<bd){bd=d;best=h}}return best}
+svc.addEventListener('click',e=>{const h=svFind(e);if(h)onPick({key:h.k})});
+svc.addEventListener('pointermove',e=>{const h=svFind(e);svc.style.cursor=h?'pointer':'';svc.title=h?nm(h.k):''});$('#svBtn').onclick=()=>setSV(svOff);
 const hx=n=>'#'+n.toString(16).padStart(6,'0');
 function svKey(){const t=R.phase==='roll'&&!R.next&&R.fopts?R.fopts[R.sel??0].b:R.cur,n=N[t.split(':')[0]];return LV[n.lv]?.kind&&!n.peri?t:R.cur}
 function svLevel(){if(curMode==='run'){if(!R||!ball.visible)return null;const atFork=R.phase==='roll'&&!R.next&&R.fopts,landing=R.phase==='land';if(!atFork&&!landing)return null;const n=N[svKey().split(':')[0]];return LV[n.lv]?.kind&&!n.peri?n.lv:null}return curLv&&LV[curLv]?.kind?curLv:null}
-function svTick(now){const lk=svLevel();const show=!!lk&&!svOff;sv.hidden=!show;if(!show)return;const L=LV[lk];
+let svHit=[];
+function svTick(now){svHit=[];const lk=svLevel();const show=!!lk&&!svOff;sv.hidden=!show;if(!show)return;const L=LV[lk];
   const [ex,ez]=STAIN?STL[lk]:[L.rx,L.rz];const W=sv.clientWidth-16||340,H=Math.round(W*ez/ex),dpr=devicePixelRatio||1;
   if(svc.width!==Math.round(W*dpr)||svc.height!==Math.round(H*dpr)){svc.width=W*dpr;svc.height=H*dpr;svc.style.height=H+'px'}
   const g=svx;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
@@ -829,7 +832,7 @@ function svTick(now){const lk=svLevel();const show=!!lk&&!svOff;sv.hidden=!show;
       g.strokeStyle=aim?'#170f2e':'#ffffff';g.lineWidth=aim?2:3;g.beginPath();g.arc(x,y,aim?(on?11:9):10,0,7);g.fill();g.stroke();
       if(o.i>=0){g.fillStyle=aim?'#170f2e':'#fff';g.fillText(String(o.i+1),x,y+.5)}}
     g.textAlign='start';g.textBaseline='alphabetic';
-  }else if(curMode==='explore'){g.font='600 11px Barlow, sans-serif';for(const k of Object.keys(nodeMesh)){const id=k.split(':')[0];if(N[id].lv!==lk)continue;const [x,y]=P2(pos(k)),les=EX.les.has(k),sel=EX.sel===k;
+  }else if(curMode==='explore'){g.font='600 11px Barlow, sans-serif';for(const k of Object.keys(nodeMesh)){const id=k.split(':')[0];if(N[id].lv!==lk)continue;const [x,y]=P2(pos(k)),les=EX.les.has(k),sel=EX.sel===k;svHit.push({k,x,y});
       g.fillStyle=les?'#ffc23d':'#efe6cf';g.beginPath();g.arc(x,y,sel?7:5,0,7);g.fill();if(sel){g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(x,y,11,0,7);g.stroke()}
       if(sel||svBig){g.fillStyle='#fff';g.strokeStyle='#170f2e';g.lineWidth=3;const tx=N[id].name.replace(/ \(.*\)$/,'');g.strokeText(tx,x+8,y-6);g.fillText(tx,x+8,y-6)}}}
 }
@@ -981,7 +984,7 @@ function exploreSetup(){
 }
 function renderEx(){if(EX.sel){const o=INFOON;INFOON=true;nodeInfo(EX.sel);INFOON=o}else hideInfo();
   const tg=(grp,k,t)=>`<button class="opt${EX[grp][k]?' on':''}" data-act="tg" data-v="${grp}.${k}">${t}</button>`;
-  let info='<p class="mut">Click any dot in the model to see what it is and drop a lesion there. Click it again to remove the lesion.</p>';
+  let info='<p class="mut">Click any dot in the model or in the cross section to see what it is and drop a lesion there. Click it again to remove the lesion.</p>';
   if(EX.sel){const [id]=EX.sel.split(':'),uses=[...new Set(TRACES.filter(t=>t.keys.includes(EX.sel)).map(t=>`${P[t.pid].name} (${BODY[t.b]} body)`))];
     info=`<div class="vig"><b>${esc(nm(EX.sel))}</b><br><span class="small">${esc(N[id].lv==='cx'?'Cerebral cortex':LV[N[id].lv].name)} · ${esc(ART[N[id].art]||'No artery listed')}</span><br><span class="small mut">Carries: ${esc(uses.join('; ')||'n/a')}</span></div>`}
   show(`<h2>Explore &amp; learn</h2><p class="small mut">Click any structure to read the lecture summary and its blood supply, and to drop a lesion there. Drag to rotate, scroll to zoom, right-drag to pan.</p>
@@ -990,7 +993,7 @@ function renderEx(){if(EX.sel){const o=INFOON;INFOON=true;nodeInfo(EX.sel);INFOO
   ${legend}<h3>Selected</h3>${info}
   <h3>Lecture topics</h3><p class="small mut">* = commonly tested on COMLEX/USMLE</p><div class="grid">${Object.entries(TOPIC).map(([k,t])=>`<button class="opt" data-act="topic" data-v="${k}">${t.hy?'* ':''}${esc(t.h)}</button>`).join('')}</div>
   <div class="row"><button class="btn" data-act="clr">Clear lesions (${EX.les.size})</button></div>
-  <h3>Predicted deficits</h3>${defHTML(EX.les)}<p class="small mut" style="margin-top:18px">Stained sections are the drawing-workshop images, placed at L4, T10, C7, caudal and rostral medulla, caudal pons, midbrain and an axial forebrain slice. Tract positions are hand-placed on each image.</p>`,
+  <h3>Predicted deficits</h3>${defHTML(EX.les)}${HAS_SLICES?`<p class="small mut" style="margin-top:18px">Stained sections are the drawing-workshop images, placed at L4, T10, C7, caudal and rostral medulla, caudal pons, midbrain and an axial forebrain slice. Tract positions are hand-placed on each image.</p>`:''}`,
   {topic:v=>topicCard(v),tg:v=>{const [g,k]=v.split('.');EX[g][k]=EX[g][k]?0:1;exDraw();renderEx()},clr:()=>{EX.les.clear();EX.sel=null;selLabel.visible=false;exDraw();renderEx()}});
 }
 

@@ -112,6 +112,9 @@ Grades 4-8 lab that combines Inside the Tadpole, Skull Detective, a Shared Bones
 
 3D pathway pinball for the medical-school Ascending/Descending Pathways lecture (`neuraxis-run/`). Not in the menu, home page, sitemap or offline cache, and set to noindex; only people with the link can find it.
 
+### v5 (Dec 8, 2026)
+- Explore: synapse nuclei (gracilis, cuneatus, lamina I, VPL, S1, anterior horn) are enlarged and filled in their tract color in the 3D model and the cross-section viewer; shared PCML/ALS stops get a second-color ring. Follows the pathway, arm/leg and side filters.
+
 ### v4 (Dec 8, 2026)
 - Full pathway lists name every synapse nucleus (marked ●), with a one-line synapse summary per pathway and the ALS indirect branch.
 - Explore: clicking a structure only opens its card, so the colored paths stay on. Lesions are added with a button on the Selected card.

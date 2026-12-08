@@ -833,8 +833,9 @@ function svTick(now){svHit=[];const lk=svLevel();const show=!!lk&&!svOff;sv.hidd
       g.strokeStyle=aim?'#170f2e':'#ffffff';g.lineWidth=aim?2:3;g.beginPath();g.arc(x,y,aim?(on?11:9):10,0,7);g.fill();g.stroke();
       if(o.i>=0){g.fillStyle=aim?'#170f2e':'#fff';g.fillText(String(o.i+1),x,y+.5)}}
     g.textAlign='start';g.textBaseline='alphabetic';
-  }else if(curMode==='explore'){g.font='600 11px Barlow, sans-serif';for(const k of Object.keys(nodeMesh)){const id=k.split(':')[0];if(N[id].lv!==lk)continue;const [x,y]=P2(pos(k)),les=EX.les.has(k),sel=EX.sel===k;svHit.push({k,x,y});
-      g.fillStyle=les?'#ffc23d':'#efe6cf';g.beginPath();g.arc(x,y,sel?7:5,0,7);g.fill();if(sel){g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(x,y,11,0,7);g.stroke()}
+  }else if(curMode==='explore'){g.font='600 11px Barlow, sans-serif';for(const k of Object.keys(nodeMesh)){const id=k.split(':')[0];if(N[id].lv!==lk)continue;const [x,y]=P2(pos(k)),les=EX.les.has(k),sel=EX.sel===k,sy=EXSYN[k];svHit.push({k,x,y});
+      if(sy&&!les){g.fillStyle=hx(SYS[sy[0]].c);g.strokeStyle=sy[1]?hx(SYS[sy[1]].c):'#170f2e';g.lineWidth=sy[1]?3.5:2;g.beginPath();g.arc(x,y,sel?10:8,0,7);g.fill();g.stroke()}
+      else{g.fillStyle=les?'#ffc23d':'#efe6cf';g.beginPath();g.arc(x,y,sel?7:5,0,7);g.fill()}if(sel){g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(x,y,11,0,7);g.stroke()}
       if(sel||svBig){g.fillStyle='#fff';g.strokeStyle='#170f2e';g.lineWidth=3;const tx=N[id].name.replace(/ \(.*\)$/,'');g.strokeText(tx,x+8,y-6);g.fillText(tx,x+8,y-6)}}}
 }
 function hideSink(){$('#sinkbar').hidden=true;if(R?.ring){scene.remove(R.ring);R.ring.geometry.dispose();R.ring=null}if(R)R.bKey=null}
@@ -974,10 +975,20 @@ function labPick(i){
 
 /* ================= Explore ================= */
 const EX={sys:{pcml:1,stt:1,cst:1},reg:{UE:1,LE:1},b:{R:1,L:1},les:new Set(),sel:null};
+/* synapse nuclei per system (where a neuron in the pathway synapses) */
+const SYNSYS={ngM:['pcml'],ncM:['pcml'],phC:['stt'],phL:['stt'],vpl:['pcml','stt'],s1U:['pcml','stt'],s1L:['pcml','stt'],ahC:['cst'],ahL:['cst']};
+let EXSYN={};
+function exSynMap(){const f=t=>EX.sys[P[t.pid].sys]&&EX.reg[P[t.pid].reg]&&EX.b[t.b],o={};
+  for(const t of TRACES){if(!f(t))continue;const sy=P[t.pid].sys;for(const k of t.keys){const id=k.split(':')[0];if(SYNSYS[id]?.includes(sy))(o[k]??=new Set()).add(sy)}}
+  for(const k in o)o[k]=['pcml','stt','cst'].filter(x=>o[k].has(x));return o}
 function exDraw(){
-  drawTraces(t=>EX.sys[P[t.pid].sys]&&EX.reg[P[t.pid].reg]&&EX.b[t.b],EX.les);
-  for(const [k,m] of Object.entries(nodeMesh)){const l=EX.les.has(k);m.material.color.set(l?0xffc23d:0xefe6cf);m.scale.setScalar(l?1.9:1)}
+  drawTraces(t=>EX.sys[P[t.pid].sys]&&EX.reg[P[t.pid].reg]&&EX.b[t.b],EX.les);EXSYN=exSynMap();
+  for(const [k,m] of Object.entries(nodeMesh)){const l=EX.les.has(k),sy=EXSYN[k];
+    m.material.color.set(l?0xffc23d:sy?SYS[sy[0]].c:0xefe6cf);m.material.emissive.set(l?0x333333:sy?SYS[sy[0]].c:0x333333);m.material.emissiveIntensity=sy&&!l?.55:1;m.scale.setScalar(l?1.9:sy?1.8:1);
+    if(m.userData.ring){m.remove(m.userData.ring);m.userData.ring.geometry.dispose();m.userData.ring=null}
+    if(sy&&sy[1]&&!l){const c=SYS[sy[1]].c,r=new THREE.Mesh(new THREE.TorusGeometry(.16,.035,10,32),new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.6}));r.rotation.x=Math.PI/2;r.raycast=()=>{};m.add(r);m.userData.ring=r}}
 }
+function exResetNodes(){for(const [k,m] of Object.entries(nodeMesh)){m.material.color.set(0xefe6cf);m.material.emissive.set(0x333333);m.material.emissiveIntensity=1;m.scale.setScalar(1);if(m.userData.ring){m.remove(m.userData.ring);m.userData.ring.geometry.dispose();m.userData.ring=null}}EXSYN={}}
 function exploreSetup(){
   epoch++;nodeGroup.visible=true;pickables=nodeGroup.children;focus(1,34);
   onPick=d=>{const k=d.key;EX.sel=k;hiLevel(N[k.split(':')[0]].lv);selLabel.element.textContent=nm(k);selLabel.position.copy(pos(k));selLabel.visible=true;exDraw();renderEx()};
@@ -1027,7 +1038,7 @@ function renderEx(){if(EX.sel){const o=INFOON;INFOON=true;nodeInfo(EX.sel);INFOO
   show(`<h2>Explore &amp; learn</h2><p class="small mut">Click any structure to read the lecture summary and its blood supply. Lesions are optional: add one from the Selected card. Drag to rotate, scroll to zoom, right-drag to pan.</p>
   <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">${tg('sys','pcml','PCML')}${tg('sys','stt','ALS')}${tg('sys','cst','CST')}</div>
   <div class="grid" style="margin-top:8px">${tg('reg','UE','Arm')}${tg('reg','LE','Leg')}${tg('b','R','Right body')}${tg('b','L','Left body')}</div>
-  ${legend}${fullPathHTML()}<h3>Selected</h3>${info}
+  ${legend}<p class="small mut">Big colored dots are the nuclei where each pathway synapses. Two colors (a dot with a ring) means both PCML and ALS synapse there.</p>${fullPathHTML()}<h3>Selected</h3>${info}
   <h3>Lecture topics</h3><p class="small mut">* = commonly tested on COMLEX/USMLE</p><div class="grid">${Object.entries(TOPIC).map(([k,t])=>`<button class="opt" data-act="topic" data-v="${k}">${t.hy?'* ':''}${esc(t.h)}</button>`).join('')}</div>
   <div class="row"><button class="btn" data-act="clr">Clear lesions (${EX.les.size})</button></div>
   <h3>Predicted deficits</h3>${defHTML(EX.les)}${HAS_SLICES?`<p class="small mut" style="margin-top:18px">Stained sections are the drawing-workshop images, placed at L4, T10, C7, caudal and rostral medulla, caudal pons, midbrain and an axial forebrain slice. Tract positions are hand-placed on each image.</p>`:''}`,
@@ -1044,7 +1055,7 @@ document.querySelector('.viewsw').addEventListener('click',e=>{const b=e.target.
 let curTab='run';
 function setMode(m){
   curTab=m;if(m==='quiz'){cfg.level='quiz';m='run'}else if(m==='run')cfg.level='learn';
-  epoch++;curMode=m;hiLevel(null);tweens.length=0;ball.scale.setScalar(1);if(R)R.phase='idle';anim=null;ball.visible=false;clearGroup(bumpGroup);clearGroup(tubeGroup);clearGroup(laneGroup);clearGroup(coinGroup);clearGroup(lightGroup);scene.background.set(BG);hideSink();hideInfo();nodeGroup.visible=false;selLabel.visible=false;pickables=[];keyPick=null;onPick=()=>{};
+  epoch++;curMode=m;hiLevel(null);tweens.length=0;ball.scale.setScalar(1);if(R)R.phase='idle';anim=null;ball.visible=false;clearGroup(bumpGroup);clearGroup(tubeGroup);clearGroup(laneGroup);clearGroup(coinGroup);clearGroup(lightGroup);scene.background.set(BG);hideSink();hideInfo();exResetNodes();nodeGroup.visible=false;selLabel.visible=false;pickables=[];keyPick=null;onPick=()=>{};
   document.querySelectorAll('.tabs:not(.viewsw) button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===curTab));
   if(m==='run')runSetup();else if(m==='lab')startCase();else exploreSetup();
 }

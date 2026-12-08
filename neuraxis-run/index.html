@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Neuraxis Run</title>
+<meta name="claude:search" content="A 3D classroom game for tracing the posterior column–medial lemniscus, spinothalamic and corticospinal pathways through stacked spinal cord, brainstem and forebrain sections. Teams route a glowing signal ball from receptor to cortex, or cortex to muscle, by picking the right structure at each level, then solve lesion-localization cases and explore lesions freely. Real myelin-stained sections (or schematic diagrams) stacked in a rotatable 3D model; plays like a pinball run crossed with an anatomy quiz.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<style>
+/* VOICE: clinical but playful, a lab practical you can cheer at
+   IDEA: a stack of myelin-stained sections turned into a pinball table the signal ball runs through
+   PICTURE: the rotatable 3D neuraxis itself, sections from lumbar cord to cortex
+   COLOUR and TYPE: deep plum ground, lilac ink; tract colours teal / pink / violet, amber lesions (colourblind-checked); Barlow Condensed + Barlow
+   LAYOUT: 3D stage fills the left, a tall control panel on the right; stacks under 820px */
+:root{color-scheme:dark;--bg:#170f2e;--pn:#221640;--pn2:#2e1f52;--ink:#f6eefc;--mut:#b9add0;--line:#45326f;--pc:#5fd8c8;--st:#ff2d78;--cs:#a070ff;--ok:#7cf2e0;--bad:#ffb3cf;--les:#ffc23d;--tan:#d7c4ff}
+/* palette checked for protan/deutan/tritan separation (min ΔE 35) and text contrast ≥ 5.7:1 */
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:10px 16px;border-bottom:1px solid var(--line)}
+h1{font:700 30px/1 'Barlow Condensed',sans-serif;margin:0}
+h1 span{color:var(--tan)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--pc);outline-offset:2px}
+.tabs{display:flex;gap:4px;background:var(--pn);padding:4px;border-radius:12px}
+.tabs button{border:0;background:none;padding:8px 14px;border-radius:9px;font-weight:600;min-height:40px}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+#teams{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.team{border:1px solid var(--line);background:var(--pn);border-radius:10px;padding:4px 12px;font:600 16px/1.2 'Barlow Condensed',sans-serif;min-height:40px}
+.team b{font-size:24px;margin-left:8px;font-variant-numeric:tabular-nums}
+.team.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mini{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:none}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,410px);min-height:0}
+#view{position:relative;min-height:0;overflow:hidden}
+#view>canvas{display:block}
+#labels{position:absolute;inset:0;pointer-events:none}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:18px;text-align:center;padding:20px}
+.lvl{font:500 12.5px Barlow,sans-serif;color:var(--mut);white-space:nowrap;opacity:.85;transition:color .2s}
+.lvl::after{content:'';display:inline-block;width:18px;height:1px;background:currentColor;opacity:.5;margin-left:6px;vertical-align:middle}
+.nuc{font:600 11.5px Barlow,sans-serif;color:var(--ink);white-space:nowrap;padding-left:12px;position:relative;text-shadow:0 1px 3px #000}
+.nuc::before{content:'';position:absolute;left:0;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--c)}
+#sinkbar{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:21;display:flex;flex-direction:column;align-items:center;gap:10px;background:#170f2ef0;border:1px solid var(--line);border-radius:20px;padding:14px 18px 16px;box-shadow:0 8px 30px #000a;animation:sbIn .35s cubic-bezier(.2,1.4,.4,1)}
+#sinkbar[hidden]{display:none}
+#sinkbar .q{font:700 22px/1.1 'Barlow Condensed',sans-serif;letter-spacing:.02em;color:var(--ink)}
+#sinkbar .bs{display:flex;gap:12px}
+#sinkbar button{white-space:nowrap;font:700 26px/1 'Barlow Condensed',sans-serif;border-radius:999px;padding:16px 30px;cursor:pointer;border:3px solid transparent;display:flex;align-items:center;gap:10px}
+#sinkbar .sink{background:#5fd8c8;color:#170f2e;animation:sbPulse 1.2s ease-in-out infinite}
+#sinkbar .out{background:transparent;color:#ff8fb5;border-color:#ff2d78}
+#sinkbar button:hover{filter:brightness(1.12)}#sinkbar button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#sinkbar kbd{font:600 13px/1 Barlow,sans-serif;border:1px solid currentColor;border-radius:5px;padding:3px 6px;opacity:.75}
+@keyframes sbIn{from{transform:translate(-50%,40px);opacity:0}}
+@keyframes sbPulse{50%{box-shadow:0 0 0 8px #5fd8c855}}
+#infocard{position:absolute;top:12px;left:12px;z-index:20;width:min(360px,calc(100% - 24px));max-height:calc(100% - 140px);overflow:auto;background:#170f2ef2;border:1px solid var(--line);border-left:5px solid var(--c,#d9ccff);border-radius:14px;padding:12px 14px 12px;box-shadow:0 8px 30px #0009;font-size:14px;line-height:1.4;animation:icIn .3s ease-out}
+#infocard[hidden]{display:none}#infocard h4{margin:2px 28px 6px 0;font:700 20px/1.1 'Barlow Condensed',sans-serif;color:var(--c,#fff)}#infocard p{margin:0 0 8px}#infocard ul{margin:0 0 8px;padding-left:18px}#infocard li{margin:0 0 5px}
+#infocard .ih{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.7}#infocard .art{font-size:13px;border-top:1px solid var(--line);padding-top:7px}#infocard .x{position:absolute;top:6px;right:8px;background:none;border:0;color:var(--ink);font-size:22px;cursor:pointer;line-height:1}
+@keyframes icIn{from{transform:translateX(-20px);opacity:0}}
+#slideview{position:absolute;top:12px;right:12px;z-index:19;animation:svIn .3s cubic-bezier(.2,1.3,.4,1);width:min(380px,44%);background:#0d0820f0;border:1px solid var(--line);border-radius:14px;padding:6px 8px 8px;box-shadow:0 8px 30px #000a;transition:width .25s}
+@keyframes svIn{from{transform:translateY(-16px) scale(.94);opacity:0}}
+#slideview.lg{width:min(760px,78%)}#slideview[hidden]{display:none}#slideview canvas{display:block;width:100%;border-radius:8px}
+#slideview .hd{display:flex;align-items:center;gap:6px;font:700 16px/1.2 'Barlow Condensed',sans-serif;padding:0 2px 5px}#slideview .ttl{flex:1}
+#slideview button,#svOpen{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;cursor:pointer;font-size:15px;line-height:1;padding:4px 8px}
+#svOpen{position:absolute;top:12px;right:12px;z-index:19;background:#170f2ee6;font:600 13px Barlow,sans-serif;padding:7px 10px}#svOpen[hidden]{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.chip{font:600 12px/1.2 Barlow,sans-serif;border:1px solid var(--c,#d9ccff);background:#ffffff0d;color:var(--ink);border-radius:999px;padding:5px 10px;cursor:pointer}.chip:hover{background:#ffffff22}.chip.back{margin-top:6px}
+.hy{color:#ffc23d;font-weight:800}.hyn{font-size:11px;opacity:.75;margin-top:8px}#infocard h4 .hy{color:#ffc23d}
+#nucLegend{position:absolute;left:12px;bottom:12px;background:#170f2ee6;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;display:grid;gap:4px;z-index:2}
+#nucLegend[hidden]{display:none}
+#nucLegend span{display:flex;align-items:center;gap:8px}
+#nucLegend i{width:14px;height:14px;border-radius:50%;flex:none}
+.pbar{position:relative;height:22px;border-radius:11px;background:var(--pn2);border:1px solid var(--line);overflow:hidden;margin-top:12px}
+.pbar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--cs),var(--st))}
+.pbar b{position:absolute;top:0;bottom:0;left:72%;width:16%;border:2px solid var(--ok);border-radius:6px}
+.score{font:700 30px/1 'Barlow Condensed',sans-serif;color:var(--ok);font-variant-numeric:tabular-nums}
+.popfx{font:700 22px 'Barlow Condensed',sans-serif;color:var(--ok);text-shadow:0 2px 8px #000;white-space:nowrap}.popfx.bad{color:var(--bad)}
+.lvl.on{color:var(--pc);font-weight:700;opacity:1}
+.ori{font:700 16px 'Barlow Condensed',sans-serif;color:var(--tan);opacity:.75}
+.let{font:700 22px/32px 'Barlow Condensed',sans-serif;background:var(--ink);color:var(--bg);border-radius:17px;min-width:34px;padding:0 7px;height:34px;text-align:center;box-shadow:0 2px 10px #0008}
+.let small{display:block;position:absolute;top:36px;left:50%;transform:translateX(-50%);white-space:nowrap;font:500 12px/1.3 Barlow,sans-serif;background:#170f2ee6;color:var(--ink);padding:2px 6px;border-radius:6px}
+.let small[hidden]{display:none}
+.ch.sel{outline:3px solid var(--ink);outline-offset:1px}
+.let.les{background:var(--les);color:#170f2e}
+.sel{font:600 13px Barlow,sans-serif;background:#170f2eee;border:1px solid var(--tan);padding:3px 8px;border-radius:7px;white-space:nowrap}
+aside{background:var(--pn);border-left:1px solid var(--line);overflow-y:auto;padding:18px 20px 28px}
+h2{font:700 30px/1.08 'Barlow Condensed',sans-serif;margin:4px 0 10px;text-wrap:balance}
+h3{font:700 19px/1.2 'Barlow Condensed',sans-serif;margin:18px 0 8px}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+.stim{background:var(--pn2);border-radius:12px;padding:10px 14px;font-weight:500}
+.step{font:600 14px Barlow,sans-serif;color:var(--tan);margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opt{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:var(--pn2);border-radius:12px;padding:10px 12px;min-height:48px;font-weight:600}
+.opt.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.opt i{flex:none;width:12px;height:12px;border-radius:50%}
+.choices{display:grid;gap:8px;margin-top:12px}
+.ch{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--line);background:var(--pn2);border-radius:12px;padding:8px 12px;min-height:52px;font-size:17px}
+.ch b{flex:none;font:700 22px/34px 'Barlow Condensed',sans-serif;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);text-align:center}
+.ch.ok{border-color:var(--ok);background:#123d3a}.ch.bad{border-color:var(--bad);background:#4a1630}
+.ch.ok b::after{content:' ✓'}.ch.bad b::after{content:' ✗'}.ch.ok b,.ch.bad b{width:auto;padding:0 8px;border-radius:17px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--pn2);border-radius:10px;padding:8px 14px;min-height:44px;font-weight:600}
+.btn.big{background:var(--ink);color:var(--bg);border-color:var(--ink);font:700 22px 'Barlow Condensed',sans-serif;padding:8px 22px}
+.chk{display:flex;gap:10px;align-items:center;margin-top:12px;min-height:40px}
+.chk input{width:20px;height:20px;accent-color:var(--ink)}
+.fb{margin-top:12px;padding:10px 14px;border-radius:12px;font-weight:600;font-size:18px}
+.fb.ok{background:#123d3a;color:var(--ok)}.fb.bad{background:#4a1630;color:var(--bad)}
+.meter{display:flex;justify-content:space-between;margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font:600 18px 'Barlow Condensed',sans-serif}
+.vig{font-size:19px;line-height:1.45;background:var(--pn2);border-radius:12px;padding:12px 16px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+td,th{padding:6px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600}
+.def{display:grid;gap:8px}
+.dpart{background:var(--pn2);border-radius:10px;padding:8px 12px}
+.dpart b{display:block;font:700 17px 'Barlow Condensed',sans-serif}
+.dpart div{display:flex;gap:8px;align-items:baseline;font-size:15px}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;display:inline-block}
+.note{border-left:3px solid var(--tan);padding:4px 0 4px 12px;margin-top:12px;font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:10px}
+details{margin-top:18px;font-size:14px;color:var(--mut)}
+summary{cursor:pointer;font-weight:600;color:var(--ink)}
+@media(max-width:820px){body{overflow:auto;height:auto}main{grid-template-columns:minmax(0,1fr)}#view{height:62vh}aside{border-left:0;border-top:1px solid var(--line)}#teams{margin-left:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<header>
+  <h1>Neuraxis <span>Run</span></h1>
+  <nav class="tabs" aria-label="Mode">
+    <button data-m="explore">1 · Explore &amp; learn</button>
+    <button data-m="run" class="on">2 · Pinball + pop-ups</button>
+    <button data-m="quiz">3 · Quiz game</button>
+  </nav>
+  <nav class="tabs viewsw" aria-label="Section style"><button data-v="s" class="on">Stained slices</button><button data-v="d">Diagrams</button></nav>
+  <nav class="tabs" aria-label="Nuclei"><button id="nucBtn" aria-pressed="false">Color nuclei</button><button id="svBtn" class="on" aria-pressed="true" title="Show the slide viewer">Slides</button></nav>
+  <div id="teams"></div>
+</header>
+<main>
+  <section id="view" aria-label="3D model of the neuraxis"><div id="loading">Building the neuraxis…</div><div id="nucLegend" hidden></div><div id="slideview" hidden><div class="hd"><span class="ttl"></span><button class="big" title="Enlarge slide" aria-label="Enlarge slide">⤢</button><button class="x" title="Hide slide viewer" aria-label="Hide slide viewer">×</button></div><canvas></canvas></div><div id="infocard" hidden role="status" aria-live="polite"></div><div id="sinkbar" hidden role="group" aria-label="Synapse decision"><div class="q">Ball on a nucleus. Synapse here?</div><div class="bs"><button class="sink" id="sbYes">⤓ Sink it <kbd>Space</kbd></button><button class="out" id="sbNo">↩ Bounce it out <kbd>B</kbd></button></div></div></section>
+  <aside id="panel" aria-live="polite"></aside>
+</main>
+<script>setTimeout(()=>{const l=document.getElementById('loading');if(l)l.textContent='The 3D library did not load. Check the connection and reload the page.'},12000)</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {CSS2DRenderer,CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
+{
+/* ================= DATA: edit freely =================
+   x = distance from midline (patient's R is drawn on the viewer's left), z = + anterior, - posterior */
+const LV={
+  cx:{y:10.6,name:'Cerebral cortex'},
+  ic:{y:8.9,name:'Thalamus + internal capsule',rx:3.4,rz:2.6,kind:'ic'},
+  mb:{y:7.4,name:'Midbrain',rx:1.7,rz:1.3,kind:'mb'},
+  po:{y:6.2,name:'Pons',rx:1.9,rz:1.5,kind:'po'},
+  rm:{y:5.1,name:'Rostral medulla',rx:1.4,rz:1.1,kind:'rm'},
+  cm:{y:4.2,name:'Caudal medulla',rx:1.2,rz:1.0,kind:'cm'},
+  c7:{y:0.9,name:'Cervical cord (C7)',rx:1.25,rz:.85,kind:'cordC'},
+  t10:{y:-4.4,name:'Thoracic cord (T10)',rx:.95,rz:.8,kind:'cordT'},
+  l4:{y:-7.2,name:'Lumbar cord (L4)',rx:1.1,rz:.9,kind:'cordL'}
+};
+const ART={psa:'Posterior spinal a.',asa:'Anterior spinal a.',dual:'Dual: anterior spinal a. + vasocorona',pica:'PICA',ppara:'Paramedian pontine branches (basilar a.)',pcirc:'Long circumferential branches (basilar a.)',quad:'Quadrigeminal a.',mbpara:'Paramedian branches (medial crus) + quadrigeminal a. (lateral crus)',thg:'Thalamogeniculate a.',ic:'Lenticulostriate / anterior choroidal branches',mca:'MCA, superior division',aca:'ACA'};
+const N={
+  hand:{lv:'c7',x:6.0,y:-9.9,z:1.05,name:'Hand',peri:1},
+  foot:{lv:'l4',x:2.4,y:-24.0,z:1.4,name:'Foot',peri:1},
+  elb:{lv:'c7',x:5.3,y:-5.0,z:.5,name:'Median/ulnar nerve at elbow',peri:1},
+  axl:{lv:'c7',x:3.4,y:-.4,z:.3,name:'Brachial plexus',peri:1},
+  kne:{lv:'l4',x:2.2,y:-17.6,z:.6,name:'Sciatic/tibial nerve at knee',peri:1},
+  hip:{lv:'l4',x:1.7,y:-11.6,z:.3,name:'Sciatic nerve at hip',peri:1},
+  cau:{lv:'l4',x:.55,y:-9.4,z:.1,name:'Cauda equina (anterior root)',peri:1},
+  will:{lv:'cx',x:0,y:13.6,z:0,name:'Intention to move',peri:1,mid:1},
+  prgC:{lv:'c7',x:1.75,z:-.75,name:'Posterior root ganglion C7'},
+  prgL:{lv:'l4',x:1.3,y:-9.6,z:-.6,name:'Posterior root ganglion L4 (at the L4 foramen, below the cord segment)'},
+  fcC:{lv:'c7',x:.42,z:-.55,name:'Fasciculus cuneatus',art:'psa'},
+  fgC:{lv:'c7',x:.16,z:-.6,name:'Fasciculus gracilis',art:'psa'},
+  phC:{lv:'c7',x:.52,z:-.42,name:'Posterior horn (lamina I)',art:'psa'},
+  awcC:{lv:'c7',x:0,z:.12,yo:.35,mid:1,name:'Anterior white commissure',art:'asa'},
+  alsC:{lv:'c7',x:.95,z:.25,name:'Anterolateral system',art:'dual'},
+  lcC:{lv:'c7',x:.85,z:-.2,name:'Lateral corticospinal tract',art:'asa'},
+  ahC:{lv:'c7',x:.6,z:.45,name:'Anterior horn (α-LMN)',art:'asa'},
+  fgT:{lv:'t10',x:.2,z:-.55,name:'Fasciculus gracilis',art:'psa'},
+  alsT:{lv:'t10',x:.78,z:.2,name:'Anterolateral system',art:'dual'},
+  lcT:{lv:'t10',x:.7,z:-.15,name:'Lateral corticospinal tract',art:'asa'},
+  fgL:{lv:'l4',x:.22,z:-.6,name:'Fasciculus gracilis',art:'psa'},
+  phL:{lv:'l4',x:.5,z:-.42,name:'Posterior horn (lamina I)',art:'psa'},
+  awcL:{lv:'l4',x:0,z:.12,yo:.35,mid:1,name:'Anterior white commissure',art:'asa'},
+  alsL:{lv:'l4',x:.9,z:.25,name:'Anterolateral system',art:'dual'},
+  lcL:{lv:'l4',x:.78,z:-.15,name:'Lateral corticospinal tract',art:'asa'},
+  ahL:{lv:'l4',x:.58,z:.45,name:'Anterior horn (α-LMN)',art:'asa'},
+  ngM:{lv:'cm',x:.2,z:-.68,name:'Nucleus gracilis',art:'psa'},
+  ncM:{lv:'cm',x:.52,z:-.6,name:'Nucleus cuneatus',art:'psa'},
+  iaf:{lv:'cm',x:0,z:-.1,yo:.4,mid:1,name:'Internal arcuate fibers (sensory decussation)',art:'asa'},
+  pdx:{lv:'cm',x:0,z:.4,yo:-.75,mid:1,name:'Pyramidal decussation',art:'asa'},
+  pyC:{lv:'cm',x:.3,z:.75,name:'Pyramid',art:'asa'},
+  alsCM:{lv:'cm',x:.95,z:.2,name:'Anterolateral system'},
+  mlR:{lv:'rm',x:.15,z:.25,name:'Medial lemniscus',art:'asa'},
+  pyR:{lv:'rm',x:.32,z:.88,name:'Pyramid',art:'asa'},
+  alsR:{lv:'rm',x:1.05,z:-.05,name:'Anterolateral system',art:'pica'},
+  mlP:{lv:'po',x:.55,z:-.05,name:'Medial lemniscus',art:'ppara'},
+  bpP:{lv:'po',x:.5,z:.8,name:'Basilar pons (corticospinal fibers)',art:'ppara'},
+  alsP:{lv:'po',x:1.05,z:-.3,name:'Anterolateral system',art:'pcirc'},
+  mlM:{lv:'mb',x:.95,z:-.15,name:'Medial lemniscus',art:'quad'},
+  alsM:{lv:'mb',x:1.15,z:-.45,name:'Anterolateral system',art:'quad'},
+  ccM:{lv:'mb',x:1.05,z:.7,name:'Crus cerebri (middle third)',art:'mbpara'},
+  vpl:{lv:'ic',x:1.05,z:-.55,name:'VPL nucleus of thalamus',art:'thg'},
+  plicM:{lv:'ic',x:1.2,z:-.05,name:'Posterior limb, internal capsule (corticospinal)',art:'ic'},
+  plicS:{lv:'ic',x:1.66,z:-.55,name:'Posterior limb, internal capsule (thalamocortical)',art:'ic'},
+  m1U:{lv:'cx',x:3.05,y:10.9,z:.4,name:'Precentral gyrus (M1, arm/hand)',art:'mca'},
+  s1U:{lv:'cx',x:3.05,y:10.9,z:-.4,name:'Postcentral gyrus (S1, arm/hand)',art:'mca'},
+  m1L:{lv:'cx',x:.6,y:11.85,z:.4,name:'Anterior paracentral lobule (M1, leg/foot)',art:'aca'},
+  s1L:{lv:'cx',x:.6,y:11.85,z:-.4,name:'Posterior paracentral lobule (S1, leg/foot)',art:'aca'}
+};
+/* steps: [node, side, question]; side b = body side, o = opposite, m = midline. Steps without a question are passed through. */
+const P={
+  pcmlU:{name:'PCML: hand',sys:'pcml',reg:'UE',stim:'A tuning fork is placed on the {B} index finger.',steps:[
+    ['hand','b'],['elb','b'],['axl','b'],['prgC','b','Where is the cell body of neuron 1?'],['fcC','b','Neuron 1 sends its central process up the cord in which tract?'],
+    ['ncM','b','Where does neuron 1 synapse on neuron 2?'],['iaf','m','Neuron 2 axons cross the midline. Where?'],['mlR','o','Neuron 2 ascends through the rostral medulla in…'],
+    ['mlP','o','…and through the pons in…'],['mlM','o','…and through the midbrain in…'],['vpl','o','Where is the cell body of neuron 3?'],
+    ['plicS','o','Neuron 3 axons reach cortex through…'],['s1U','o','Where is the vibration consciously perceived?']]},
+  pcmlL:{name:'PCML: foot',sys:'pcml',reg:'LE',stim:'With eyes closed, the {B} great toe is moved up.',steps:[
+    ['foot','b'],['kne','b'],['hip','b'],['prgL','b','Where is the cell body of neuron 1?'],['fgL','b','Neuron 1 ascends in which tract?'],['fgT','b'],
+    ['fgC','b','At C7, which tract still carries these leg fibers?'],['ngM','b','Where does neuron 1 synapse on neuron 2?'],['iaf','m','Neuron 2 axons cross the midline. Where?'],
+    ['mlR','o','Neuron 2 ascends through the rostral medulla in…'],['mlP','o','…and through the pons in…'],['mlM','o'],['vpl','o','Where is the cell body of neuron 3?'],
+    ['plicS','o','Neuron 3 axons reach cortex through…'],['s1L','o','Where is toe position consciously perceived?']]},
+  sttU:{name:'ALS / STT: hand',sys:'stt',reg:'UE',stim:'A pin pricks the {B} palm.',steps:[
+    ['hand','b'],['elb','b'],['axl','b'],['prgC','b','Where is the cell body of neuron 1?'],['phC','b','Via Lissauer\'s tract, neuron 1 synapses on the tract cell. Where?'],
+    ['awcC','m','The tract cell axon crosses. Where?'],['alsC','o','Neuron 2 now ascends in…'],['alsCM','o'],['alsR','o','In the rostral medulla, pain fibers run in…'],
+    ['alsP','o','…and in the pons in…'],['alsM','o'],['vpl','o','Where is the cell body of neuron 3?'],['plicS','o','Neuron 3 axons reach cortex through…'],
+    ['s1U','o','Where is the pinprick localized?']]},
+  sttL:{name:'ALS / STT: foot',sys:'stt',reg:'LE',stim:'Cold metal touches the {B} foot.',steps:[
+    ['foot','b'],['kne','b'],['hip','b'],['prgL','b','Where is the cell body of neuron 1?'],['phL','b','Neuron 1 synapses on the tract cell. Where?'],['awcL','m','The tract cell axon crosses. Where?'],
+    ['alsL','o','Neuron 2 now ascends in…'],['alsT','o'],['alsC','o','At C7, where are the fibers from the foot?'],['alsCM','o'],
+    ['alsR','o','In the rostral medulla, they run in…'],['alsP','o'],['alsM','o','In the midbrain, they run in…'],['vpl','o','Where is the cell body of neuron 3?'],
+    ['plicS','o'],['s1L','o','Where is the cold localized?']]},
+  cstU:{name:'CST: hand',sys:'cst',reg:'UE',stim:'The patient decides to wiggle the {B} fingers.',steps:[
+    ['will','m'],['m1U','o','Where is the UMN cell body (layer V, Betz cells)?'],['plicM','o','UMN axons descend through…'],['ccM','o','In the midbrain they travel in…'],
+    ['bpP','o','In the pons they travel in…'],['pyR','o','In the medulla they form the…'],['pyC','o'],['pdx','m','Where do about 85% of the fibers cross?'],
+    ['lcC','b','They now descend in…'],['ahC','b','Where does the UMN synapse on the LMN?'],['axl','b'],['elb','b'],['hand','b']]},
+  cstL:{name:'CST: foot',sys:'cst',reg:'LE',stim:'The patient taps the {B} foot.',steps:[
+    ['will','m'],['m1L','o','Where is the UMN cell body for the foot?'],['plicM','o','UMN axons descend through…'],['ccM','o'],['bpP','o'],
+    ['pyR','o','In the medulla they form the…'],['pyC','o'],['pdx','m','Where do about 85% of the fibers cross?'],['lcC','b','At C7, leg fibers descend in…'],
+    ['lcT','b'],['lcL','b'],['ahL','b','Where does the UMN synapse on the LMN?'],['cau','b'],['hip','b'],['kne','b'],['foot','b']]}
+};
+const SYS={pcml:{c:0x5fd8c8,css:'var(--pc)',n:'PCML (touch, vibration, proprioception)'},stt:{c:0xff2d78,css:'var(--st)',n:'ALS / STT (pain, temperature, crude touch)'},cst:{c:0xa070ff,css:'var(--cs)',n:'CST (voluntary movement)'}};
+const k1=(ids,s)=>ids.map(i=>i+':'+s);
+const SITES={
+  bsT10:{name:'Hemisection at T10',nodes:s=>k1(['fgT','alsT','lcT'],s)},
+  bsC7:{name:'Hemisection at C7',nodes:s=>k1(['fgC','fcC','phC','alsC','lcC','ahC'],s)},
+  syr:{name:'Central cord, anterior white commissure at C7',nodes:()=>['awcC:M']},
+  asaT:{name:'Anterior two-thirds of cord at T10',nodes:()=>['alsT:R','alsT:L','lcT:R','lcT:L']},
+  dcT:{name:'Posterior columns at T10, both sides',nodes:()=>['fgT:R','fgT:L']},
+  medMed:{name:'Medial medulla',nodes:s=>k1(['mlR','pyR'],s)},
+  latMed:{name:'Lateral medulla',nodes:s=>k1(['alsR'],s)},
+  parPon:{name:'Paramedian basilar pons',nodes:s=>k1(['bpP','mlP'],s)},
+  crus:{name:'Crus cerebri, midbrain',nodes:s=>k1(['ccM'],s)},
+  plic:{name:'Posterior limb of internal capsule (motor fibers)',nodes:s=>k1(['plicM'],s)},
+  vpl:{name:'VPL thalamus',nodes:s=>k1(['vpl'],s)},
+  aca:{name:'Paracentral lobule, medial hemisphere',nodes:s=>k1(['m1L','s1L'],s)},
+  mca:{name:'Pre- and postcentral gyri, lateral convexity',nodes:s=>k1(['m1U','s1U'],s)},
+  ahC:{name:'Anterior horn at C7',nodes:s=>k1(['ahC'],s)},
+  lcC:{name:'Lateral corticospinal tract at C7',nodes:s=>k1(['lcC'],s)}
+};
+/* first option is the answer; s = lesion side, o = other side, m = midline. {S}/{O} = body side same as / opposite to the lesion */
+const CASES=[
+  {t:'Stab wound',v:'After a knife wound to the back, the {S} leg is weak with brisk reflexes and an upgoing toe, and vibration and joint position are lost in the {S} leg. Pain and temperature are lost in the {O} leg, starting a little below the umbilicus. The arms are normal.',o:[['bsT10','s'],['bsT10','o'],['asaT','m'],['bsC7','s']],n:'Brown-Séquard syndrome. PCML and CST are still ipsilateral in the cord, while ALS fibers have already crossed, so pain and temperature loss is contralateral and begins 1 to 2 segments below the lesion.'},
+  {t:'Cape of numbness',v:'Over months, pain and temperature sense fade across both shoulders and arms in a cape pattern; the patient burns their hands without noticing. Light touch, vibration, and strength are normal.',o:[['syr','m'],['dcT','m'],['asaT','m'],['bsC7','s']],n:'A syrinx expanding around the central canal destroys the ALS fibers crossing in the anterior white commissure at those segments only, so the loss is bilateral and segmental. PCML is spared.'},
+  {t:'During aortic surgery',v:'After aortic surgery, both legs are weak and later spastic, and pain and temperature are lost below T10 on both sides. Vibration and proprioception are preserved.',o:[['asaT','m'],['dcT','m'],['bsT10','s'],['syr','m']],n:'Anterior spinal artery infarct: ASA supplies the anterior two-thirds of the cord (CST and ALS). The posterior columns (posterior spinal arteries) are spared.'},
+  {t:'Stamping gait',v:'A patient walks with a wide-based, stamping gait and falls when closing their eyes (positive Romberg). Vibration and position sense are lost in both legs; the arms, strength, and pain sense are normal.',o:[['dcT','m'],['asaT','m'],['bsT10','s'],['vpl','s']],n:'Bilateral fasciculus gracilis damage (for example tabes dorsalis). Arms are spared because the fasciculus cuneatus only joins at T6 and above.'},
+  {t:'Tongue deviation',v:'The tongue deviates to the {S} on protrusion. The {O} arm and leg are weak with hyperreflexia, and the {O} body has lost vibration and position sense. Pain and temperature are intact.',o:[['medMed','s'],['medMed','o'],['latMed','s'],['parPon','s']],n:'Medial medullary syndrome (ASA / paramedian vertebral branches): pyramid and medial lemniscus, plus CN XII fibers causing ipsilateral tongue weakness (CN XII not modeled here).'},
+  {t:'Hoarse and dizzy',v:'Sudden vertigo, hoarseness, a {S} Horner syndrome, and {S} limb ataxia. Pain and temperature are lost on the {S} face and on the {O} arm, trunk, and leg. Strength is normal.',o:[['latMed','s'],['latMed','o'],['medMed','s'],['bsC7','s']],n:'Lateral medullary (Wallenberg) syndrome, PICA territory. The ALS explains the contralateral body loss; face loss comes from the spinal trigeminal tract (not modeled).'},
+  {t:'Eye that will not abduct',v:'The {S} eye cannot abduct. The {O} arm and leg are weak with UMN signs, and the {O} body has lost vibration and proprioception.',o:[['parPon','s'],['parPon','o'],['crus','s'],['medMed','s']],n:'Paramedian pontine branches of the basilar artery supply both the basilar pons (CST) and the medial lemniscus: the same vascular territory. CN VI fibers give the eye finding.'},
+  {t:'Down and out',v:'The {S} eye is turned down and out with a dilated pupil. The {O} arm and leg are weak with brisk reflexes. Sensation is normal.',o:[['crus','s'],['crus','o'],['parPon','s'],['plic','s']],n:'Weber syndrome: crus cerebri (CST) plus exiting CN III fibers in the midbrain.'},
+  {t:'Pure motor stroke',v:'Sudden {O} face, arm, and leg weakness of equal severity. No sensory loss, no aphasia, no visual field loss, normal eye movements.',o:[['plic','s'],['plic','o'],['mca','s'],['vpl','s']],n:'Lacunar infarct in the posterior limb of the internal capsule gives pure motor hemiparesis; fibers are tightly packed, so face, arm, and leg are equally affected.'},
+  {t:'Burning months later',v:'The {O} side of the body has lost all sensation: touch, vibration, pain, and temperature. Months later, severe burning pain develops on that side.',o:[['vpl','s'],['vpl','o'],['latMed','s'],['mca','s']],n:'VPL thalamic lesion (thalamogeniculate artery), later Dejerine-Roussy thalamic pain syndrome.'},
+  {t:'Weak leg, normal arm',v:'The {O} leg and foot are weak with an upgoing toe, and sensation is reduced in the {O} leg. The arm and face are normal.',o:[['aca','s'],['aca','o'],['mca','s'],['bsT10','o']],n:'ACA infarct: the leg and foot areas of M1 and S1 sit in the paracentral lobule on the medial hemisphere.'},
+  {t:'Weak, numb arm',v:'The {O} arm and lower face are weak and numb; the leg is relatively spared.',o:[['mca','s'],['aca','s'],['mca','o'],['plic','s']],n:'MCA superior division: lateral convexity, the arm and face areas of the pre- and postcentral gyri.'},
+  {t:'Wasting hand',v:'The {S} hand is weak and wasted with fasciculations, and the triceps reflex is absent. Sensation is normal.',o:[['ahC','s'],['lcC','s'],['ahC','o'],['plic','o']],n:'Lower motor neuron signs (flaccid, atrophy, fasciculations, reduced reflexes) point to the anterior horn, not the UMN pathway.'}
+];
+
+/* positions on the stained slices (slices/*.webp, from the drawing-workshop images) */
+const STL={"l4":[1.1,1.07],"t10":[0.95,0.83],"c7":[1.25,0.744],"cm":[1.2,0.965],"rm":[1.4,0.926],"po":[1.9,1.573],"mb":[1.7,1.147],"ic":[3.0,3.173]};
+const STN={"fgL":[0.15,-0.679],"phL":[0.464,-0.518],"ahL":[0.562,0.311],"lcL":[0.831,-0.15],"alsL":[0.831,0.518],"awcL":[0.0,0.242],"fgT":[0.15,-0.512],"alsT":[0.687,0.371],"lcT":[0.667,-0.071],"fgC":[0.15,-0.529],"fcC":[0.245,-0.364],"phC":[0.477,-0.265],"ahC":[0.606,0.248],"lcC":[0.838,-0.066],"alsC":[0.863,0.314],"awcC":[0.0,0.215],"ngM":[0.161,-0.689],"ncM":[0.433,-0.532],"pyC":[0.186,0.768],"alsCM":[0.928,0.118],"iaf":[0.0,-0.079],"pdx":[0.0,0.551],"mlR":[0.15,0.34],"pyR":[0.212,0.739],"alsR":[0.976,-0.035],"mlP":[0.38,0.346],"bpP":[0.456,1.038],"alsP":[0.95,0.126],"mlM":[0.734,-0.167],"alsM":[0.984,-0.382],"ccM":[0.841,0.454],"vpl":[0.804,-0.635],"plicM":[1.125,0.19],"plicS":[1.393,-0.698]};
+let STAIN=true;
+/* decoy nuclei: real nuclei the ball can roll into but that are never a synapse for these pathways */
+const DECOY={vestN:['rm',.72,-.7,.64,-.46,'Vestibular nuclei'],io:['rm',.72,.5,.69,.41,'Inferior olivary nucleus'],xii:['rm',.13,-.66,.15,-.5,'Hypoglossal nucleus (CN XII)'],
+  sp5:['rm',.98,-.22,1.03,-.25,'Spinal trigeminal nucleus'],rfP:['po',.42,-.5,.27,-.13,'Pontine reticular formation'],vi:['po',.26,-.95,.23,-.47,'Abducens nucleus (CN VI)'],
+  pn:['po',.22,.95,.22,1.0,'Pontine nuclei (basilar pons)'],rn:['mb',.3,-.05,.3,.02,'Red nucleus'],iii:['mb',.1,-.45,.12,-.31,'Oculomotor nucleus (CN III)'],
+  sn:['mb',.66,.42,.63,.14,'Substantia nigra'],vpm:['ic',.72,-.5,.6,-.62,'VPM nucleus of thalamus']};
+for(const [id,[lv,x,z,sx,sz,name]] of Object.entries(DECOY)){N[id]={lv,x,z,name,decoy:1};STN[id]=[sx,sz]}
+/* side lanes into nuclei the signal passes: [from tract node, [nuclei]] */
+const SPUR={up:{fcC:['ngM'],fgC:['ncM'],alsCM:['ncM'],mlR:['io','xii'],alsR:['sp5','vestN'],mlP:['rfP'],alsP:['vi'],mlM:['rn','vpm'],alsM:['iii','vpm']},
+  down:{plicM:['vpl'],ccM:['sn','rn'],bpP:['pn'],pyR:['io']}};
+
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s);
+const SX={R:-1,L:1,M:0},opp=s=>s==='R'?'L':'R',BODY={R:'right',L:'left'};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+function pos(key){const [id,s]=key.split(':'),n=N[id],st=STAIN&&STN[id];return new THREE.Vector3(SX[s]*(st?st[0]:n.x),(n.y??LV[n.lv].y)+(n.yo||0),st?st[1]:n.z)}
+const nm=key=>{const [id,s]=key.split(':');return N[id].name+(s==='M'?'':`, ${BODY[s]}`)};
+function trace(pid,b){return P[pid].steps.map(([id,m,q])=>{const s=m==='b'?b:m==='o'?opp(b):'M';return{id,s,q,key:id+':'+s}})}
+const TRACES=[];for(const pid in P)for(const b of['R','L'])TRACES.push({pid,b,keys:trace(pid,b).map(s=>s.key)});
+
+/* ================= scene ================= */
+const view=$('#view');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+view.appendChild(renderer.domElement);
+const lab=new CSS2DRenderer();lab.domElement.id='labels';view.appendChild(lab.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#170f2e');
+const cam=new THREE.PerspectiveCamera(38,1,.1,200);cam.position.set(11,14,28);
+const ctl=new OrbitControls(cam,renderer.domElement);ctl.target.set(0,3,0);ctl.enableDamping=true;ctl.minDistance=3;ctl.maxDistance=80;
+scene.add(new THREE.AmbientLight(0xffffff,.8));const dl=new THREE.DirectionalLight(0xffffff,1.3);dl.position.set(5,12,9);scene.add(dl);
+function size(){const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;renderer.setSize(w,h);lab.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
+const sizeObs=new ResizeObserver(size);sizeObs.observe(view);
+function label(text,cls,p,center){const d=document.createElement('div');d.className=cls;d.textContent=text;const o=new CSS2DObject(d);o.position.copy(p);if(center)o.center.set(...center);return o}
+
+const NAVY='#252d66',DARK='#161b48',TAN='#d8cba6',PALE='#e8dfc3',BG='#170f2e';
+/* diagrams drawn like a myelin stain: white matter dark blue, gray matter tan. Coordinates are world units (x lateral, z + anterior). */
+function paint(kind,rx,rz){
+  const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d');
+  g.translate(512,512);g.scale(512/rx,512/rz);
+  let seed=11;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+  const both=f=>{f(-1);f(1)};
+  const ell=(x,z,a,b,col,rot=0)=>{g.fillStyle=col;g.beginPath();g.ellipse(x,z,a,b,rot,0,7);g.fill()};
+  const ring=(x,z,a,b,col,w,rot=0)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.ellipse(x,z,a,b,rot,0,7);g.stroke()};
+  const smooth=(pts,close=true)=>{g.beginPath();const n=pts.length,m=(i)=>[(pts[i%n][0]+pts[(i+1)%n][0])/2,(pts[i%n][1]+pts[(i+1)%n][1])/2];
+    if(close){const s0=m(n-1);g.moveTo(...s0);for(let i=0;i<n;i++)g.quadraticCurveTo(pts[i][0],pts[i][1],...m(i));g.closePath()}else{g.moveTo(...pts[0]);for(let i=1;i<n-1;i++)g.quadraticCurveTo(pts[i][0],pts[i][1],...m(i));g.lineTo(...pts[n-1])}};
+  const blob=(pts,col)=>{both(s=>{smooth(pts.map(([x,z])=>[s*x,z]));g.fillStyle=col;g.fill()})};
+  const shape=(pts,col)=>{smooth(pts);g.fillStyle=col;g.fill()};
+  const clear=pts=>{g.save();g.globalCompositeOperation='destination-out';smooth(pts);g.fill();g.restore()};
+  const speck=(n,col,a,b,cz=0)=>{g.fillStyle=col;for(let i=0;i<n;i++){const t=rnd()*7,r=Math.sqrt(rnd());const x=Math.cos(t)*r*a,z=cz+Math.sin(t)*r*b;g.fillRect(x,z,.012,.012)}};
+  const wavyC=(cx,cz,a,b,open,s,w)=>{g.strokeStyle=TAN;g.lineWidth=w;g.beginPath();for(let i=0;i<=120;i++){const t=open+(i/120)*(Math.PI*2-2*open),k=1+.13*Math.sin(t*9);const x=cx+s*Math.cos(t)*a*k,z=cz+Math.sin(t)*b*k;i?g.lineTo(x,z):g.moveTo(x,z)}g.stroke()};
+  /* outline + white matter */
+  const out={cordC:null,cordT:null,cordL:null,
+    cm:[[0,-.86],[.3,-.98],[.62,-.9],[.95,-.62],[1.15,-.15],[1.1,.35],[.85,.72],[.5,.96],[0,.9],[-.5,.96],[-.85,.72],[-1.1,.35],[-1.15,-.15],[-.95,-.62],[-.62,-.9],[-.3,-.98]],
+    rm:[[0,-.6],[.6,-1.0],[1.15,-.85],[1.38,-.3],[1.3,.25],[1.0,.7],[.6,1.0],[0,1.05],[-.6,1.0],[-1.0,.7],[-1.3,.25],[-1.38,-.3],[-1.15,-.85],[-.6,-1.0]],
+    po:[[0,-.95],[.8,-1.35],[1.5,-1.1],[1.85,-.3],[1.8,.5],[1.4,1.15],[.6,1.45],[0,1.38],[-.6,1.45],[-1.4,1.15],[-1.8,.5],[-1.85,-.3],[-1.5,-1.1],[-.8,-1.35]],
+    mb:[[0,-1.28],[.35,-1.22],[.7,-1.05],[1.0,-.75],[1.35,-.35],[1.65,.2],[1.5,.75],[1.05,1.15],[.45,1.05],[0,.72],[-.45,1.05],[-1.05,1.15],[-1.5,.75],[-1.65,.2],[-1.35,-.35],[-1.0,-.75],[-.7,-1.05],[-.35,-1.22]],
+    ic:null}[kind];
+  if(out){shape(out,NAVY)}else{g.fillStyle=NAVY;g.beginPath();g.ellipse(0,0,rx*.985,rz*.985,0,0,7);g.fill()}
+  speck(2500,'#3a4389',rx*.95,rz*.95);
+  if(kind.startsWith('cord')){
+    const H={cordC:[[0,-.04],[.12,-.2],[.3,-.42],[.5,-.66],[.66,-.76],[.62,-.6],[.56,-.42],[.44,-.18],[.5,0],[.76,.16],[.84,.38],[.7,.56],[.46,.6],[.28,.5],[.16,.3],[0,.2]],
+      cordT:[[0,-.04],[.1,-.2],[.22,-.42],[.38,-.62],[.52,-.66],[.46,-.5],[.36,-.3],[.3,-.12],[.4,0],[.36,.08],[.4,.2],[.42,.38],[.3,.46],[.18,.38],[.1,.22],[0,.18]],
+      cordL:[[0,-.04],[.18,-.2],[.3,-.48],[.44,-.7],[.62,-.74],[.72,-.58],[.66,-.36],[.5,-.14],[.58,.02],[.76,.14],[.8,.36],[.68,.6],[.44,.66],[.26,.54],[.16,.32],[0,.22]]}[kind];
+    both(s=>{const pts=[...H.map(([x,z])=>[s*x,z])];smooth(pts);g.fillStyle=TAN;g.fill()});
+    shape([[-.2,-.04],[.2,-.04],[.2,.18],[-.2,.18]],TAN);
+    /* substantia gelatinosa caps */
+    const sg={cordC:[.56,-.62,.11,.07,-.6],cordT:[.43,-.56,.08,.05,-.7],cordL:[.56,-.62,.14,.08,-.5]}[kind];both(s=>ell(s*sg[0],sg[1],sg[2],sg[3],PALE,s*sg[4]));
+    ell(0,.07,.035,.035,BG);
+    clear([[-.025,.55],[.025,.55],[.02,rz*1.02],[-.02,rz*1.02]]);
+    g.strokeStyle='#121539';g.lineWidth=.012;g.beginPath();g.moveTo(0,-.05);g.lineTo(0,-rz);g.stroke();
+    /* rootlets */
+    both(s=>{g.strokeStyle='#121539';g.lineWidth=.02;for(let i=0;i<4;i++){g.beginPath();g.moveTo(s*(.5+i*.05),.62+i*.03);g.lineTo(s*(.58+i*.08),rz*.98);g.stroke()}});
+  }
+  if(kind==='cm'){
+    ell(0,-.12,.34,.3,TAN);ell(0,-.14,.04,.04,BG);
+    both(s=>{ell(s*.2,-.68,.15,.13,TAN);ell(s*.52,-.6,.19,.15,TAN);ell(s*.86,-.36,.14,.2,TAN,s*.4);
+      g.strokeStyle=PALE;g.lineWidth=.025;for(let i=0;i<5;i++){g.beginPath();g.moveTo(s*(.25+i*.06),-.55);g.quadraticCurveTo(s*(.45+i*.05),.0,s*.02,-.02+i*.03);g.stroke()}
+      shape([[s*.08,.55],[s*.5,.52],[s*.58,.8],[s*.32,.98],[s*.08,.92]],DARK);wavyC(s*.62,.42,.18,.12,.9,s,.05)});
+  }
+  if(kind==='rm'){
+    shape([[-.95,-.72],[0,-.5],[.95,-.72],[.8,-.4],[0,-.3],[-.8,-.4]],TAN);
+    both(s=>{ell(s*.13,-.66,.09,.07,PALE);ell(s*.34,-.68,.1,.07,TAN);ell(s*.72,-.7,.2,.1,TAN);ell(s*1.05,-.55,.22,.2,DARK,s*.3);ell(s*.98,-.22,.14,.17,TAN);
+      wavyC(s*.72,.5,.3,.24,.75,s,.07);shape([[s*.06,.66],[s*.5,.66],[s*.58,.95],[s*.3,1.05],[s*.06,1.02]],DARK);
+      g.fillStyle=DARK;g.fillRect(s>0?.04:-.25,-.24,.21,.92);speck(180,'#c9bd98',.05,.05);});
+    clear([[-.7,-1.2],[0,-1.1],[.7,-1.2],[.55,-.7],[0,-.52],[-.55,-.7]]);
+  }
+  if(kind==='po'){
+    shape([[-1.55,.05],[0,.02],[1.55,.05],[1.6,.6],[1.2,1.2],[.5,1.42],[0,1.35],[-.5,1.42],[-1.2,1.2],[-1.6,.6]],TAN);
+    g.strokeStyle='#2c3474';g.lineWidth=.035;for(let i=0;i<14;i++){const z=.15+i*.085;g.beginPath();g.moveTo(-1.55,z);for(let x=-1.5;x<=1.55;x+=.1)g.lineTo(x,z+.03*Math.sin(x*6+i));g.stroke()}
+    both(s=>{for(let i=0;i<9;i++)ell(s*(.32+rnd()*.42),.55+rnd()*.55,.06+rnd()*.05,.05,DARK);
+      ell(s*.55,-.06,.42,.09,DARK);ell(s*.26,-.95,.12,.09,TAN);ell(s*.75,-.42,.14,.12,TAN);ell(s*.08,-.82,.05,.07,DARK);ell(s*.45,-.5,.28,.22,'#36407f')});
+    clear([[-.85,-1.45],[0,-1.35],[.85,-1.45],[.6,-1.05],[0,-.98],[-.6,-1.05]]);
+  }
+  if(kind==='mb'){
+    ell(0,-.75,.34,.32,TAN);ell(0,-.75,.08,.08,BG);
+    both(s=>{ell(s*.42,-1.0,.32,.22,TAN);ell(s*.1,-.45,.08,.06,TAN);ell(s*.3,-.05,.21,.21,'#7a6f9c');ring(s*.3,-.05,.21,.21,DARK,.04);
+      g.save();g.translate(s*.62,.4);g.rotate(s*-.45);ell(0,0,.62,.13,TAN);speck(120,'#3a2a2a',.55,.1);g.restore();
+      g.save();g.translate(s*1.02,.74);g.rotate(s*-.55);ell(0,0,.52,.3,DARK);g.restore();
+      g.save();g.translate(s*.92,-.12);g.rotate(s*-.9);ell(0,0,.26,.07,DARK);g.restore()});
+    clear([[-.22,1.3],[0,.82],[.22,1.3]]);
+  }
+  if(kind==='ic'){
+    const gy=[];for(let i=0;i<72;i++){const t=i/72*Math.PI*2,k=1+.035*Math.sin(t*23);gy.push([Math.cos(t)*rx*.97*k,Math.sin(t)*rz*.97*k])}
+    shape(gy,TAN);const inner=gy.map(([x,z])=>[x*.86,z*.86]);shape(inner,NAVY);speck(1500,'#3a4389',rx*.8,rz*.8);
+    both(s=>{
+      shape([[s*1.62,-.55],[s*2.25,-.35],[s*2.32,.4],[s*2.1,1.05],[s*1.6,.92],[s*1.42,.2]].map(([x,z])=>[x,z]),TAN);
+      shape([[s*1.42,-.25],[s*1.62,.05],[s*1.55,.6],[s*1.38,.45],[s*1.3,.1]],PALE);
+      ell(s*.55,-.62,.55,.78,TAN);ell(s*.48,1.0,.3,.36,TAN);ell(s*2.6,.2,.06,.8,TAN);
+      clear([[s*.12,.45],[s*.32,.5],[s*.34,1.3],[s*.18,1.42],[s*.08,1.0]]);
+      clear([[s*.7,-1.55],[s*1.05,-1.65],[s*1.15,-2.0],[s*.85,-2.1],[s*.6,-1.85]])});
+    clear([[-.05,-1.25],[.05,-1.25],[.05,.25],[-.05,.25]]);
+  }
+  return c;
+}
+/* ---- faded body: anatomical proportions, fresnel "x-ray" shading so nothing hides the tracts ---- */
+const bodyGroup=new THREE.Group();scene.add(bodyGroup);
+function ghost(color,k){return new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{c:{value:new THREE.Color(color)},k:{value:k}},
+  vertexShader:'varying vec3 vN;varying vec3 vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
+  fragmentShader:'uniform vec3 c;uniform float k;varying vec3 vN;varying vec3 vV;void main(){float f=pow(1.-abs(dot(normalize(vN),normalize(vV))),2.);gl_FragColor=vec4(c,f*k);}'})}
+const BONE=ghost(0xe9ddff,.42),RIB=ghost(0xe9ddff,.24),SKIN=ghost(0xd7c4ff,.2),CORD=ghost(0xf6eefc,.45),BRAIN=ghost(0xf0dcff,.3),GHOSTS=[[BONE,.42],[RIB,.24],[SKIN,.2],[BRAIN,.3]];
+const addB=(geo,mat,p,sc,rot)=>{const m=new THREE.Mesh(geo,mat);if(p)m.position.set(...p);if(sc)m.scale.set(...sc);if(rot)m.rotation.set(...rot);bodyGroup.add(m);return m};
+const tubeB=(pts,r,mat)=>addB(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),48,r,12,false),mat);
+const UP=new THREE.Vector3(0,1,0);
+function seg(a,b,ra,rb,mat){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A);const m=addB(new THREE.CylinderGeometry(rb,ra,d.length(),24,1,true),mat);m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(UP,d.normalize());return m}
+function bumpy(geo,amp,freq){const p=geo.attributes.position,v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const n=Math.sin(v.x*freq)*Math.sin(v.y*freq*1.3+1)*Math.sin(v.z*freq*.9+2);v.multiplyScalar(1+amp*n);p.setXYZ(i,v.x,v.y,v.z)}geo.computeVertexNormals();return geo}
+/* head: cranium, posterior fossa, face */
+addB(new THREE.SphereGeometry(1,48,32),SKIN,[0,10.2,-.3],[3.6,3.4,4.4]);
+addB(new THREE.SphereGeometry(1,32,24),SKIN,[0,6.7,-1.9],[3.0,2.2,2.6]);
+addB(new THREE.SphereGeometry(1,32,24),SKIN,[0,7.1,2.3],[2.6,3.1,2.0]);
+/* brain: gyrated hemispheres, temporal lobes, foliated cerebellum */
+for(const s of[-1,1]){addB(bumpy(new THREE.SphereGeometry(1,96,64),.045,11),BRAIN,[s*1.6,10.4,0],[1.5,2,3]);addB(bumpy(new THREE.SphereGeometry(1,48,32),.05,10),BRAIN,[s*2.25,8.75,.7],[.95,.85,1.7])}
+{const g=new THREE.SphereGeometry(1,64,48),p=g.attributes.position,v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);v.multiplyScalar(1+.018*Math.sin(v.y*38));p.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals();addB(g,BRAIN,[0,5.6,-2.35],[2.5,1.25,1.5])}
+/* neck, torso, pelvis */
+seg([0,.3,.5],[0,4.4,.6],1.75,1.6,SKIN).scale.z=.85;
+{const prof=[[.05,.8],[1.9,.6],[3.7,.2],[4.6,-.7],[4.5,-2.2],[4.2,-4.2],[3.6,-6.4],[3.5,-7.6],[3.9,-9.6],[3.9,-10.9],[3.2,-12.0],[.05,-12.3]].map(([r,y])=>new THREE.Vector2(r,y));
+ const t=addB(new THREE.LatheGeometry(prof,64),SKIN,[0,0,.85]);t.scale.z=.58}
+/* vertebral column: 7 cervical, 12 thoracic (with ribs), 5 lumbar, sacrum */
+{const ring=new THREE.TorusGeometry(1,.09,8,40),vb=new THREE.CylinderGeometry(.6,.6,.28,24),sp=new THREE.ConeGeometry(.16,1,10);
+ const V=[];for(let i=0;i<7;i++)V.push([3.4-i*.5,1.45,.75]);for(let j=0;j<12;j++)V.push([-.1-j*.62,1.25,.95]);for(let k=0;k<5;k++)V.push([-7.6-k*.72,1.4,1.2]);
+ V.forEach(([y,w,b],i)=>{addB(ring,BONE,[0,y,0],[w,1.1,1],[Math.PI/2,0,0]);addB(vb,BONE,[0,y-.02,1.65],[b,1,b]);addB(sp,BONE,[0,y-.25,-1.7],[1,1,1],[-2.2,0,0]);
+  if(i>=7&&i<17){const j=i-7,w2=2.4+Math.min(j,5)*.3,dz=1.6+Math.min(j,4)*.35;for(const s of[-1,1])tubeB([[s*1.1,y,-.5],[s*w2,y-.35,-.4],[s*(w2+.5),y-.9,dz*.6],[s*(w2-.6),y-1.4,dz+.8],[s*.6,y-1.7-j*.05,dz+1.2]],.06,RIB)}});
+ addB(new THREE.ConeGeometry(1.1,2.2,20),BONE,[0,-11.7,-.4],[1,1,.55],[Math.PI,0,0]);
+ addB(new THREE.TorusGeometry(2.6,.35,10,48),BONE,[0,-10.6,.6],[1,.75,1],[Math.PI/2,0,0])}
+/* limbs: shoulder to hand, hip to foot */
+for(const s of[-1,1]){
+  addB(new THREE.SphereGeometry(.9,20,14),SKIN,[s*4.4,-.8,.6]);
+  seg([s*4.5,-.9,.6],[s*5.3,-5.0,.5],.85,.62,SKIN);addB(new THREE.SphereGeometry(.62,16,12),SKIN,[s*5.3,-5.0,.5]);
+  seg([s*5.3,-5.0,.5],[s*5.8,-8.8,.9],.62,.4,SKIN);addB(new THREE.SphereGeometry(1,20,14),SKIN,[s*6.0,-9.8,1.0],[.5,.9,.25]);
+  seg([s*2.0,-11.3,.7],[s*2.2,-17.6,.8],1.5,.95,SKIN);addB(new THREE.SphereGeometry(.95,16,12),SKIN,[s*2.2,-17.6,.8]);
+  seg([s*2.2,-17.6,.8],[s*2.3,-23.4,.6],.9,.5,SKIN);addB(new THREE.SphereGeometry(1,20,14),SKIN,[s*2.4,-24.0,1.3],[.6,.4,1.4]);
+}
+const lvlLab={};
+const diagObjs=[],stainObjs=[],texLoader=new THREE.TextureLoader();
+for(const [lk,L] of Object.entries(LV)){
+  if(!L.kind)continue;
+  {const [sx,sz]=STL[lk];const t=texLoader.load('slices/'+lk+'.webp');t.colorSpace=THREE.SRGBColorSpace;
+   const sm=new THREE.Mesh(new THREE.PlaneGeometry(2*sx,2*sz),new THREE.MeshBasicMaterial({map:t,transparent:true,alphaTest:.04,side:THREE.DoubleSide,depthWrite:false}));
+   sm.rotation.x=-Math.PI/2;sm.position.y=L.y;scene.add(sm);stainObjs.push(sm)}
+  const tex=new THREE.CanvasTexture(paint(L.kind,L.rx,L.rz));tex.colorSpace=THREE.SRGBColorSpace;
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.03,opacity:L.kind==='ic'?.8:.95,side:THREE.DoubleSide,depthWrite:false}));
+  m.rotation.x=-Math.PI/2;m.scale.set(L.rx,L.rz,1);m.position.y=L.y;scene.add(m);diagObjs.push(m);
+  const ring=[];for(let a=0;a<=64;a++){const t=a/64*Math.PI*2;ring.push(new THREE.Vector3(L.rx*Math.cos(t),L.y,L.rz*Math.sin(t)))}
+  
+  {const o=label(L.name,'lvl',new THREE.Vector3(L.kind.startsWith('cord')?-1.7:-L.rx-.15,L.y,0),[1,.5]);scene.add(o);lvlLab[lk]=o}
+}
+const prof=[[.02,-8.3],[.55,-8.0],[.95,-7.2],[.8,-5.6],[.72,-4.4],[.85,-2],[1.15,.9],[1.1,3],[1.15,4.2],[1.4,5.1],[1.8,6.2],[1.5,7.4],[1.75,8.2],[1.5,9.0],[.02,9.4]].map(([r,y])=>new THREE.Vector2(r,y));
+const bodyM=new THREE.Mesh(new THREE.LatheGeometry(prof,64),CORD);bodyM.scale.z=.78;scene.add(bodyM);
+for(let i=0;i<10;i++){const s=i%2?1:-1,o=.08+Math.floor(i/2)*.12;tubeB([[s*o*.6,-7.9,-.15],[s*(o+.1),-9.5,-.25],[s*(o+.25),-11.4,-.35]],.025,CORD)}
+const sulc=[];for(const s of[-1,1]){const pts=[];for(let a=-25;a<=165;a+=5){const t=a*Math.PI/180;pts.push(new THREE.Vector3(s*(1.6+1.53*Math.cos(t)),10.4+2.04*Math.sin(t),0))}
+  const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xefe6cf,transparent:true,opacity:.6}));scene.add(l)}
+{const o=label('Cerebral cortex','lvl',new THREE.Vector3(-3.2,10.6,0),[1,.5]);scene.add(o);lvlLab.cx=o}
+for(const [t,p] of [['R',[-3.6,-25.2,.8]],['L',[3.6,-25.2,.8]]])scene.add(label(t,'ori',new THREE.Vector3(...p)));
+const periGeo=new THREE.SphereGeometry(.16,16,12),periMat=new THREE.MeshStandardMaterial({color:0xd6c9a2,emissive:0x2a2a2a});
+for(const id of['hand','foot'])for(const s of['R','L']){const m=new THREE.Mesh(periGeo,periMat);m.position.copy(pos(id+':'+s));scene.add(m)}
+
+const nodeGroup=new THREE.Group(),tubeGroup=new THREE.Group(),bumpGroup=new THREE.Group();scene.add(nodeGroup,tubeGroup,bumpGroup);
+const nodeMesh={},sGeo=new THREE.SphereGeometry(.11,16,12);
+for(const id in N){if(N[id].peri||N[id].decoy)continue;for(const s of N[id].mid?['M']:['R','L']){const k=id+':'+s;const m=new THREE.Mesh(sGeo,new THREE.MeshStandardMaterial({color:0xefe6cf,emissive:0x333333}));m.position.copy(pos(k));m.userData={key:k};nodeGroup.add(m);nodeMesh[k]=m}}
+const selLabel=label('','sel',new THREE.Vector3(),[.5,1.6]);scene.add(selLabel);selLabel.visible=false;
+const curveOf=keys=>new THREE.CatmullRomCurve3(keys.map(pos),false,'centripetal');
+function tube(keys,color,op,r=.045){if(keys.length<2)return;const m=new THREE.Mesh(new THREE.TubeGeometry(curveOf(keys),keys.length*16,r,8,false),new THREE.MeshBasicMaterial({color,transparent:true,opacity:op,depthWrite:false}));tubeGroup.add(m)}
+function clearGroup(g){for(const o of[...g.children]){o.traverse(c=>c.element?.remove());g.remove(o);o.geometry?.dispose();o.material?.dispose()}}
+/* ---- key nuclei, color-coded by the pathway they serve (toggle "Color nuclei") ---- */
+const NUC_T={pcml:{c:'#5fd8c8',n:'PCML relay'},stt:{c:'#ff2d78',n:'ALS / STT relay'},both:{c:'#5fd8c8',ring:'#ff2d78',n:'PCML + ALS relay'},cst:{c:'#a070ff',n:'Motor: LMN pool / M1'},bs:{c:'#ffffff',n:'Origin of a brainstem→spinal tract'},lm:{c:null,n:'Clinical landmark (dashed)'}};
+/* [name, type, level, node id OR diagram [x,z,a,b], stained [x,z,a,b], radii when node] */
+const NUC=[
+ ['Lamina I / substantia gelatinosa','stt','c7','phC',null,[.1,.07]],['Lamina I / substantia gelatinosa','stt','l4','phL',null,[.11,.08]],
+ ['Anterior horn (α-LMNs)','cst','c7','ahC',null,[.17,.13]],['Anterior horn (α-LMNs)','cst','l4','ahL',null,[.18,.15]],
+ ['Nucleus gracilis','pcml','cm','ngM',null,[.13,.11]],['Nucleus cuneatus','pcml','cm','ncM',null,[.16,.12]],
+ ['VPL nucleus','both','ic','vpl',null,[.28,.32]],
+ ['Vestibular nuclei','bs','rm',[.72,-.7,.2,.1],[.64,-.46,.18,.1]],['Medullary reticular formation','bs','rm',[.42,-.25,.13,.12],[.32,-.06,.12,.1]],
+ ['Pontine reticular formation','bs','po',[.42,-.5,.2,.15],[.27,-.13,.15,.12]],['Red nucleus','bs','mb',[.3,-.05,.2,.2],[.3,.02,.15,.15]],
+ ['Inferior olive','lm','rm',[.72,.5,.3,.24],[.69,.41,.25,.2]],['Hypoglossal nucleus (CN XII)','lm','rm',[.13,-.66,.09,.07],[.15,-.5,.08,.06]],
+ ['Spinal trigeminal nucleus','lm','rm',[.98,-.22,.14,.17],[1.03,-.25,.12,.14]],['Abducens nucleus (CN VI)','lm','po',[.26,-.95,.12,.09],[.23,-.47,.1,.08]],
+ ['Oculomotor nucleus (CN III)','lm','mb',[.1,-.45,.08,.07],[.12,-.31,.08,.07]],['Substantia nigra','lm','mb',[.66,.42,.42,.11],[.63,.14,.35,.1]]
+];
+const nucGroup=new THREE.Group();scene.add(nucGroup);let NUCON=false;
+function ellLine(x,y,z,a,b,mat){const pts=[];for(let i=0;i<=48;i++){const t=i/48*Math.PI*2;pts.push(new THREE.Vector3(x+a*Math.cos(t),y,z+b*Math.sin(t)))}const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),mat);if(mat.isLineDashedMaterial)l.computeLineDistances();return l}
+function buildNuc(){
+  clearGroup(nucGroup);nucGroup.visible=NUCON;if(!NUCON)return;
+  for(const [name,type,lv,src,st,rr] of NUC){
+    const T=NUC_T[type];let x,z,a,b;
+    if(typeof src==='string'){const p=pos(src+':L');x=p.x;z=p.z;[a,b]=rr}else[x,z,a,b]=STAIN?st:src;
+    const y=LV[lv].y+.035;
+    for(const s of[-1,1]){
+      if(T.c){const m=new THREE.Mesh(new THREE.CircleGeometry(1,40),new THREE.MeshBasicMaterial({color:T.c,transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.scale.set(a,b,1);m.position.set(s*x,y,z);nucGroup.add(m)}
+      nucGroup.add(ellLine(s*x,y+.005,z,a,b,T.c?new THREE.LineBasicMaterial({color:T.ring||T.c}):new THREE.LineDashedMaterial({color:0xffffff,dashSize:.05,gapSize:.035})));
+      if(T.ring)nucGroup.add(ellLine(s*x,y+.006,z,a*1.08,b*1.08,new THREE.LineBasicMaterial({color:T.ring})));
+    }
+    const o=label(name,'nuc',new THREE.Vector3(x+a+.06,y,z),[0,.5]);o.element.style.setProperty('--c',T.ring||T.c||'#fff');o.userData.lv=lv;o.visible=lv===curLv;nucGroup.add(o);
+  }
+  for(const [z,col,nm] of [[.45,'#a070ff','M1 (precentral)'],[-.45,'#5fd8c8','S1 (postcentral)']])for(const s of[-1,1]){
+    const k=Math.sqrt(1-(z/3)**2),pts=[];for(let a=-20;a<=160;a+=6){const t=a*Math.PI/180;pts.push(new THREE.Vector3(s*(1.6+1.53*k*Math.cos(t)),10.4+2.04*k*Math.sin(t),z))}
+    nucGroup.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),60,.07,8,false),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.75,depthWrite:false})));
+    if(s>0){const o=label(nm,'nuc',pts[4].clone().add(new THREE.Vector3(.15,0,0)),[0,.5]);o.element.style.setProperty('--c',col);o.userData.lv='cx';o.visible=curLv==='cx';nucGroup.add(o)}}
+  $('#nucLegend').hidden=!NUCON;
+}
+function drawTraces(filter,les){clearGroup(tubeGroup);for(const t of TRACES){if(!filter(t))continue;const c=SYS[P[t.pid].sys].c,h=t.keys.findIndex(k=>les.has(k));if(h<0)tube(t.keys,c,.85);else{tube(t.keys.slice(0,h+1),c,.85);tube(t.keys.slice(h),0x8a8fa8,.22,.025)}}}
+
+const ball=new THREE.Mesh(new THREE.SphereGeometry(.2,24,16),new THREE.MeshStandardMaterial({color:0xfff6dc,emissive:0xfff0c0,emissiveIntensity:.9}));
+ball.add(new THREE.PointLight(0xfff0c0,6,4));ball.visible=false;scene.add(ball);
+
+let pickables=[],onPick=()=>{},down=null;
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();
+renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=renderer.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,cam);const hit=ray.intersectObjects(pickables,false)[0];if(hit)onPick(hit.object.userData)});
+
+function bumpers(list,handler){
+  clearGroup(bumpGroup);const used={};
+  list.forEach((b,i)=>{const g=new THREE.Group();g.userData={i};
+    const mat=new THREE.MeshStandardMaterial({color:b.les?0xffc23d:0xfff6dc,emissive:b.les?0x5a3d00:0x6b6040,transparent:true,opacity:.95});
+    if(b.hole){const d=new THREE.Mesh(new THREE.CircleGeometry(.24,40),new THREE.MeshBasicMaterial({color:0x05030c,side:THREE.DoubleSide}));d.rotation.x=-Math.PI/2;d.position.copy(b.p).add(new THREE.Vector3(0,.05,0));d.userData={i,disc:1};g.add(d);
+      const rim=new THREE.Mesh(new THREE.TorusGeometry(.24,.045,10,40),new THREE.MeshStandardMaterial({color:0xfff6dc,emissive:0x6b6040}));rim.rotation.x=Math.PI/2;rim.position.copy(d.position);rim.userData={i};g.add(rim);
+      const dd=document.createElement('div');dd.className='let';dd.innerHTML=`${b.letter||'ABCD'[i]}<small hidden>${esc(b.name)}</small>`;const lo=new CSS2DObject(dd);lo.position.copy(b.p).add(new THREE.Vector3(0,.55,0));g.add(lo);bumpGroup.add(g);return}
+    const pts=(b.pts||[b.p]).map(p=>{const k=p.toArray().map(v=>v.toFixed(2)).join();const n=used[k]=(used[k]||0)+1;return p.clone().add(new THREE.Vector3(0,(n-1)*.34,0))});
+    for(const p of pts){const m=new THREE.Mesh(new THREE.SphereGeometry(b.r,24,16),mat);m.position.copy(p);m.userData={i};g.add(m)}
+    if(pts.length>1)g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xffc23d})));
+    const cen=pts.reduce((a,p)=>a.add(p),new THREE.Vector3()).multiplyScalar(1/pts.length);
+    const d=document.createElement('div');d.className='let'+(b.les?' les':'');d.innerHTML=`${b.letter||'ABCD'[i]}<small hidden>${esc(b.name)}</small>`;
+    const o=new CSS2DObject(d);o.position.copy(cen).add(new THREE.Vector3(0,b.r+.35,0));g.add(o);bumpGroup.add(g)});
+  pickables=bumpGroup.children.flatMap(g=>g.children.filter(c=>c.isMesh));onPick=d=>handler(d.i);
+}
+function showNames(on){bumpGroup.traverse(o=>{const s=o.element?.querySelector('small');if(s)s.hidden=!on})}
+function markBump(i,ok){const g=bumpGroup.children[i];if(!g)return;g.children.filter(c=>c.isMesh&&!c.userData.disc).forEach(m=>{m.material.color.set(ok?0x7cf2e0:0xff2d78);m.material.emissive?.set(ok?0x1d5a52:0x5a1030)});g.userData.mark=1;const el=g.children.find(c=>c.element)?.element;if(el)el.firstChild.textContent+=ok?' ✓':' ✗'}
+
+const goal={t:new THREE.Vector3(0,3,0),d:null,on:false};
+function focus(y,d,x=0){goal.t.set(x,y,0);goal.d=d;goal.on=true}
+let anim=null;
+let lastNow=0;
+function loop(now){
+  requestAnimationFrame(loop);const dt=Math.min(.05,(now-(lastNow||now))/1000);lastNow=now;
+  if(anim){const k=Math.min(1,(now-anim.start)/anim.dur),e=anim.lin?k:k<.5?2*k*k:1-((-2*k+2)**2)/2;ball.position.copy(anim.curve.getPoint(anim.t0+(anim.t1-anim.t0)*e));goal.t.set(0,ball.position.y,0);goal.on=true;if(k>=1){const f=anim.done;anim=null;f()}}
+  if(goal.on){const dv=goal.t.clone().sub(ctl.target).multiplyScalar(.07);ctl.target.add(dv);cam.position.add(dv);
+    if(goal.d){const off=cam.position.clone().sub(ctl.target),len=off.length(),nl=len+(goal.d-len)*.07;off.setLength(nl);cam.position.copy(ctl.target).add(off);if(Math.abs(nl-goal.d)<.05)goal.d=null}
+    if(dv.length()<.002&&!goal.d&&!anim)goal.on=false}
+  const t=now/300;bumpGroup.children.forEach((g,i)=>{if(!g.userData.mark)g.children.forEach(c=>{if(c.isMesh&&!c.userData.disc)c.scale.setScalar(1+.1*Math.sin(t+i))})});
+  for(const tw of [...tweens]){const k=Math.min(1,(now-tw.s)/tw.dur);tw.fn(k);if(k>=1){tweens.splice(tweens.indexOf(tw),1);tw.done&&tw.done()}}
+  physTick(dt);lightsTick(now,dt);svTick(now);
+  if(R&&R.phase==='plunger'&&R.charging){const ph=((now-R.t0)/1300)%2;R.power=ph<1?ph:2-ph;ball.position.copy(R.base).add(new THREE.Vector3(0,-R.power*.35,0));const f=$('#pfill');if(f)f.style.width=(R.power*100)+'%'}
+  {const f=Math.min(1,Math.max(.3,(cam.position.distanceTo(ctl.target)-7)/16));for(const [m,k] of GHOSTS)m.uniforms.k.value=k*f}
+  ctl.update();renderer.render(scene,cam);lab.render(scene,cam);
+}
+size();requestAnimationFrame(loop);$('#loading')?.remove();
+
+/* ================= teams ================= */
+const teams=[{n:'Team A',s:0},{n:'Team B',s:0}];let active=0;
+function renderTeams(){$('#teams').innerHTML=teams.map((t,i)=>`<button class="team${i===active?' on':''}" data-i="${i}" title="Make this team's turn">${esc(t.n)}<b>${t.s}</b></button>`).join('')+'<button class="mini" data-t="+" title="Add team" aria-label="Add team">+</button><button class="mini" data-t="-" title="Remove team" aria-label="Remove team">−</button>'}
+$('#teams').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i)active=+b.dataset.i;else if(b.dataset.t==='+'&&teams.length<4)teams.push({n:'Team '+'ABCD'[teams.length],s:0});else if(b.dataset.t==='-'&&teams.length>1){teams.pop();active=Math.min(active,teams.length-1)}renderTeams()});
+const award=p=>{teams[active].s+=p;renderTeams()};
+const nextTeam=()=>{active=(active+1)%teams.length;renderTeams()};
+
+/* ================= panel plumbing ================= */
+const panel=$('#panel');let ACT={},keyPick=null,epoch=0;
+const show=(html,acts)=>{panel.innerHTML=html;ACT=acts||{}};
+panel.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&ACT[b.dataset.act])ACT[b.dataset.act](b.dataset.v,b)});
+addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;const k=e.key.toLowerCase(),i=Math.max('abcd'.indexOf(k),'1234'.indexOf(k));
+  if(i>=0&&keyPick){keyPick(i);e.preventDefault()}else if(k===' '||k==='enter'){const p=panel.querySelector('[data-primary]');if(p){p.click();e.preventDefault()}}});
+const later=(f,ms)=>{const tok=epoch;setTimeout(()=>{if(tok===epoch)f()},ms)};
+const choices=(opts,named)=>`<div class="choices">${opts.map((o,i)=>`<button class="ch" data-act="pick" data-v="${i}"><b>${'ABCD'[i]}</b><span>${named?esc(o):'Pick '+'ABCD'[i]+' in the model'}</span></button>`).join('')}</div>`;
+function deficits(les){const out={};for(const t of TRACES){const h=t.keys.findIndex(k=>les.has(k));if(h<0)continue;const {sys,reg}=P[t.pid];const part=cap(BODY[t.b])+' '+(reg==='UE'?'arm':'leg');
+  const txt=sys==='cst'?(/^ah/.test(t.keys[h])?'LMN weakness: flaccid, atrophy, fasciculations, reduced reflexes':'UMN weakness: spastic, brisk reflexes, Babinski sign'):sys==='pcml'?'Lost discriminative touch, vibration, proprioception':'Lost pain, temperature, crude touch';
+  (out[part]??=[]).push({sys,txt})}return out}
+function defHTML(les){const d=deficits(les),parts=['Right arm','Right leg','Left arm','Left leg'].filter(p=>d[p]);
+  if(!parts.length)return '<p class="mut">No deficits in the modeled pathways.</p>';
+  return `<div class="def">${parts.map(p=>`<div class="dpart"><b>${p}</b>${d[p].map(x=>`<div><span class="dot" style="background:${SYS[x.sys].css}"></span>${esc(x.txt)}</div>`).join('')}</div>`).join('')}</div>`}
+const legend=`<div class="legend">${Object.values(SYS).map(s=>`<span><span class="dot" style="background:${s.css}"></span> ${s.n}</span>`).join('')}</div>`;
+
+/* ================= Signal run (pinball) ================= */
+const cfg={pid:'pcmlU',side:'X',bonus:false,sound:true,block:'off',level:'learn'};let R=null;
+const SYN=new Set(['ncM','ngM','phC','phL','vpl','s1U','s1L','m1U','m1L','ahC','ahL',...Object.keys(DECOY)]);
+const NAMEQ={ncM:['Nucleus gracilis','Accessory cuneate nucleus','Spinal trigeminal nucleus'],ngM:['Nucleus cuneatus','Nucleus dorsalis (Clarke)','Inferior olivary nucleus'],
+  phC:['Anterior horn (α-LMN)','Nucleus dorsalis (Clarke)','Intermediolateral cell column'],phL:['Anterior horn (α-LMN)','Nucleus dorsalis (Clarke)','Intermediolateral cell column'],
+  ahC:['Posterior horn (lamina I)','Intermediolateral cell column','Nucleus dorsalis (Clarke)'],ahL:['Posterior horn (lamina I)','Intermediolateral cell column','Nucleus dorsalis (Clarke)'],
+  vpl:['VPM nucleus of thalamus','Ventral lateral (VL) nucleus of thalamus','Lateral geniculate nucleus'],
+  s1U:['Precentral gyrus (M1, arm/hand)','Posterior paracentral lobule (S1, leg/foot)','Superior parietal lobule (areas 5, 7)'],s1L:['Anterior paracentral lobule (M1, leg/foot)','Postcentral gyrus (S1, arm/hand)','Supplementary motor area'],
+  m1U:['Postcentral gyrus (S1, arm/hand)','Premotor cortex (area 6)','Anterior paracentral lobule (M1, leg/foot)'],m1L:['Posterior paracentral lobule (S1, leg/foot)','Supplementary motor area','Precentral gyrus (M1, arm/hand)']};
+const NAME={vpl:'VPL nucleus of thalamus'};
+const synName=id=>NAME[id]||N[id].name.replace(/ \(at the.*\)$/,'');
+let AC=null;
+function snd(type){if(type==='tilt'){shake();if(R)flash(0xff2d78,.35,450)}if(!cfg.sound)return;try{AC??=new AudioContext();const S={ding:[880,1320,.14,'triangle'],sink:[700,160,.5,'sine'],launch:[160,760,.28,'sawtooth'],tilt:[150,70,.4,'square'],name:[990,1560,.22,'triangle'],skill:[1200,2400,.3,'triangle']}[type];
+  const t=AC.currentTime,o=AC.createOscillator(),gn=AC.createGain();o.type=S[3];o.frequency.setValueAtTime(S[0],t);o.frequency.exponentialRampToValueAtTime(S[1],t+S[2]);gn.gain.setValueAtTime(.1,t);gn.gain.exponentialRampToValueAtTime(.001,t+S[2]+.05);o.connect(gn);gn.connect(AC.destination);o.start(t);o.stop(t+S[2]+.06)}catch(e){}}
+const tweens=[];const tween=(dur,fn,done)=>tweens.push({s:performance.now(),dur,fn,done});
+function pop(text,ok){const o=label(text,'popfx'+(ok?'':' bad'),ball.position.clone().add(new THREE.Vector3(0,.5,0)));scene.add(o);tween(1100,k=>{o.position.y+=.012;o.element.style.opacity=String(1-k)},()=>{o.element.remove();scene.remove(o)})}
+function runSetup(){
+  ball.visible=false;focus(1,34);
+  const Q=cfg.level==='quiz';
+  show(`<h2>${Q?'Quiz game':'Pinball + pop-ups'}</h2><p class="fb ${Q?'bad':'ok'}">${Q?'Quiz level: no pop-ups and no name hints. Every synapse adds a blood-supply question and a lecture question tied to a learning objective, and each run ends with a 3-question lightning round (reflexes, brainstem tracts, posturing, somatotopy). * marks board favorites.':'Learning level: lecture facts and arteries pop up as the signal passes each structure, and you can show names for half points.'}</p><p>Each neuron is one ball. Pull the plunger to launch it, then grab the ball and roll it yourself. Every tract is an open lane, so the ball goes wherever you drag it at each fork. When it lands on a nucleus, decide whether it is the right synapse and name it. A correct synapse swallows the ball, and you launch the next neuron from that hole.</p>
+  <h3>Pathway</h3><div class="grid">${Object.entries(P).map(([k,p])=>`<button class="opt${cfg.pid===k?' on':''}" data-act="pid" data-v="${k}"><i style="background:${SYS[p.sys].css}"></i>${p.name}</button>`).join('')}</div>
+  <h3>Body side</h3><div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['R','Right'],['L','Left'],['X','Random']].map(([v,t])=>`<button class="opt${cfg.side===v?' on':''}" data-act="side" data-v="${v}">${t}</button>`).join('')}</div>
+  <h3>Blockages</h3><div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['off','Off'],['rand','Random blockage'],['case','Clinical cases']].map(([v,t])=>`<button class="opt${cfg.block===v?' on':''}" data-act="blk" data-v="${v}">${t}</button>`).join('')}</div>
+  <p class="small mut">${cfg.block==='rand'?'A hidden lesion sits somewhere on the route. When the ball hits it, answer questions about the deficit, the side and the blood supply.':cfg.block==='case'?'Read a patient case and find the lesion in the model. Pathway and side choices are ignored.':'Clear route from receptor to cortex, or cortex to muscle.'}</p>
+  ${Q?'':`<label class="chk"><input type="checkbox" id="bonus" ${cfg.bonus?'checked':''}> Blood-supply bonus at each synapse</label>`}
+  <label class="chk"><input type="checkbox" id="sound" ${cfg.sound?'checked':''}> Sound effects</label>
+  <div class="row"><button class="btn big" data-act="go" data-primary>Load ball 1</button><span class="mut small">Hold Space to pull the plunger. Drag the ball, or hold ↑ / ↓.</span></div>
+  <h3>Scoring</h3><table><tbody>
+  <tr><td>Confirming the right synapse</td><td>200 × streak</td></tr><tr><td>Each clean turn on the way there</td><td>+100 × streak</td></tr><tr><td>Rejecting a wrong nucleus</td><td>50</td></tr><tr><td>Nodes of Ranvier (sparkles on the lanes); chain them fast for a saltatory combo</td><td>5+</td></tr>
+  <tr><td>Naming the nucleus you sank</td><td>150</td></tr><tr><td>Skill shot (release in the bright zone)</td><td>50</td></tr>
+  <tr><td>Sinking a wrong nucleus: tilt, streak resets</td><td>0</td></tr><tr><td>Show names</td><td>half points</td></tr></tbody></table>
+  <details><summary>Running it in class</summary><p>Project the page full screen. Add up to four teams with the + button; the highlighted team earns the points and play passes to the next team after each pathway. The class calls out which lane to take at each fork and whether to sink the ball; the presenter (or a student at the board) drags the ball.</p></details>`,
+  {pid:v=>{cfg.pid=v;runSetup()},side:v=>{cfg.side=v;runSetup()},blk:v=>{cfg.block=v;runSetup()},go:()=>{INFOON=!Q;cfg.bonus=Q||$('#bonus').checked;cfg.sound=$('#sound').checked;if(cfg.block==='case')startCase();else startRun()}});
+}
+/* steering: every tract of the same direction is a lane; the player aims at forks */
+const DIR={pcml:'up',stt:'up',cst:'down'};
+function buildGraph(dir){const out={};for(const t of TRACES){const sys=P[t.pid].sys;if(DIR[sys]!==dir)continue;for(let i=0;i<t.keys.length-1;i++){const a=t.keys[i],b=t.keys[i+1];(out[a]??=new Map());if(!out[a].has(b))out[a].set(b,sys)}}const sp=SPUR[dir];for(const k of new Set([...Object.keys(out),...Object.values(out).flatMap(m=>[...m.keys()])])){const [id,sd]=k.split(':');for(const d of sp[id]||[]){const dk=d+':'+sd;(out[k]??=new Map());if(!out[k].has(dk))out[k].set(dk,'decoy')}}
+  return out}
+function edgeCurve(a,b){const A=pos(a),B=pos(b),dy=(B.y-A.y)*.4;return new THREE.CubicBezierCurve3(A,A.clone().add(new THREE.Vector3(0,dy,0)),B.clone().add(new THREE.Vector3(0,-dy,0)),B)}
+const laneGroup=new THREE.Group();scene.add(laneGroup);
+function drawLanes(){clearGroup(laneGroup);const holes=new Set(),lm=new THREE.MeshBasicMaterial({color:0xd9ccff,transparent:true,opacity:.3,depthWrite:false});
+  for(const [a,m] of Object.entries(R.G))for(const b of m.keys()){laneGroup.add(new THREE.Mesh(new THREE.TubeGeometry(edgeCurve(a,b),20,.03,6,false),lm.clone()));for(const k of[a,b])if(SYN.has(k.split(':')[0]))holes.add(k)}
+  for(const k of holes){const p=pos(k).add(new THREE.Vector3(0,.02,0));const d=new THREE.Mesh(new THREE.CircleGeometry(.2,32),new THREE.MeshBasicMaterial({color:0x05030c,side:THREE.DoubleSide}));d.rotation.x=-Math.PI/2;d.position.copy(p);laneGroup.add(d);
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(.2,.035,8,32),new THREE.MeshStandardMaterial({color:0xfff6dc,emissive:0x6b6040}));rim.rotation.x=Math.PI/2;rim.userData.rim=1;rim.position.copy(p);laneGroup.add(rim)}}
+function startRun(){
+  epoch++;tweens.length=0;anim=null;const b=cfg.side==='X'?(Math.random()<.5?'R':'L'):cfg.side;const steps=trace(cfg.pid,b);
+  steps.forEach((s,i)=>{s.syn=SYN.has(s.id)||i===steps.length-1});
+  R={pid:cfg.pid,b,steps,at:0,cur:steps[0].key,on:true,trail:[],forkOk:0,streak:1,score:0,log:[],ballNo:1,hint:false,balls:steps.filter((s,i)=>i>0&&s.syn).length,G:buildGraph(DIR[P[cfg.pid].sys])};
+  if(cfg.block==='rand'){const c=steps.map((s,i)=>i).filter(i=>i>=2&&i<=steps.length-2&&!N[steps[i].id].peri);R.block=c[Math.random()*c.length|0]}
+  clearGroup(tubeGroup);clearGroup(bumpGroup);drawLanes();buildCoins();buildLights();R.segStart=0;pathInfo();ball.visible=true;ball.scale.setScalar(1);ball.position.copy(pos(R.cur));
+  plunger();
+}
+function trail(){clearGroup(tubeGroup);const c=SYS[P[R.pid].sys].c;for(const [a,b] of R.trail)tubeGroup.add(new THREE.Mesh(new THREE.TubeGeometry(edgeCurve(a,b),20,.06,8,false),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.9,depthWrite:false})))}
+function arc(to,dur,done){const a=ball.position.clone(),b=to.clone();tween(dur,k=>{ball.position.lerpVectors(a,b,k);ball.position.y+=Math.sin(k*Math.PI)*.6},done)}
+/* physical ball: drag it (mouse/touch) or hold ↑/↓ along the lanes; launches carry momentum */
+function setEdge(b){R.next=b;R.t=0;R.curve=edgeCurve(R.cur,b);R.len=R.curve.getLength();clearGroup(bumpGroup);pickables=[];R.fopts=null}
+function reach(){const a=R.cur,b=R.next,wasFork=R.G[a]?.size>1;R.trail.push([a,b]);
+  if(R.on){const ok=R.steps[R.at+1]?.key===b;if(wasFork)R.log.push({key:a,ok});if(ok){R.at++;if(wasFork)R.forkOk++}else{R.on=false;R.wrongMark=R.trail.length-1}}
+  R.cur=b;R.next=null;R.t=0;ball.position.copy(pos(b));trail();{const bid=b.split(':')[0];if(/^prg/.test(bid)&&INFOON)pop('Neuron 1 cell body (no synapse)',true);else if(INFOON&&['iaf','awcC','awcL','pdx'].includes(bid))pop('Crossing the midline!',true)}hiLevel(N[b.split(':')[0]].lv);if(wasFork||R.G[b]?.size>1)snd('ding');arrive()}
+function arrive(){const k=R.cur,id=k.split(':')[0];const stop=()=>{R.v=0;drag=null;ctl.enabled=true;view.style.cursor=''};
+  if(R.on&&R.block!=null&&R.at===R.block){const h=R.block;R.block=null;stop();return blocked(h)}
+  const outs=[...(R.G[k]?.keys()||[])];
+  if(SYN.has(id)&&R.launched!==k){stop();return land()}
+  if(!outs.length){stop();return R.on?sink(finish):land()}
+  if(R.phase!=='roll'){R.phase='roll';renderRoll()}
+  const k0=k;if(outs.length===1)setEdge(outs[0]);else{if(!drag&&R.v>1){snd('ding');tween(260,k=>ball.position.y=pos(k0).y+Math.sin(k*Math.PI)*.18*Math.min(1,R.v0/5))}R.v0=R.v;R.v=0;showFork(outs)}
+}
+function depart(){R.launched=R.cur;R.segStart=R.at;hideInfo();R.v=3+R.power*7;R.phase='launch';resetCoins();arrive()}
+const promptNow=()=>R.steps.slice(R.at+1).find(s=>s.syn&&s.q)?.q||'Roll the signal out to the muscle.';
+function renderRoll(){
+  show(`${runHead()}<h2>${esc(promptNow())}</h2><p class="small mut">Grab the ball and fling it along the lanes, or hold ↑ / ↓. Collect the sparkles (nodes of Ranvier) in a quick chain for a saltatory combo. At a fork, drag it into the lane you want (or aim with ← → and push ↑). When it lands on a nucleus you decide whether it belongs there.</p>
+  <div id="fk"></div>${cfg.level==='quiz'?'':`<div class="row"><button class="btn" data-act="pinfo">ⓘ Pathway summary</button><button class="btn" data-act="hint">${R.hint?'Names shown':'Show names (half points)'}</button></div>`}${meter()}`,
+  {pinfo:()=>pathInfo(true),hint:()=>{R.hint=true;showNames(true);renderRoll()}});
+}
+function showFork(outs){
+  const here=R.cur;focus(pos(here).y);clearGroup(bumpGroup);
+  R.fopts=outs.map(b=>{const c=edgeCurve(here,b),t=Math.min(.8,1.6/c.getLength());const p=c.getPoint(t);return{b,c,p,tan:c.getTangent(t).normalize(),sx:p.clone().project(cam).x}}).sort((u,v)=>u.sx-v.sx);
+  R.fopts.forEach((o,i)=>{const g=new THREE.Group();g.userData={i,mark:1};
+    const m=new THREE.Mesh(new THREE.ConeGeometry(.13,.36,16),new THREE.MeshStandardMaterial({color:0xfff6dc,emissive:0x6b6040,transparent:true}));m.position.copy(o.p);m.quaternion.setFromUnitVectors(UP,o.tan);m.userData={i};g.add(m);
+    const pre=new THREE.Mesh(new THREE.TubeGeometry(o.c,24,.055,8,false),new THREE.MeshBasicMaterial({color:0xfff6dc,transparent:true,opacity:0,depthWrite:false}));pre.userData={i,pre:1};g.add(pre);
+    const d=document.createElement('div');d.className='let';d.innerHTML=`${i+1}<small ${R.hint?'':'hidden'}>${esc(nm(o.b))}</small>`;const lo=new CSS2DObject(d);lo.position.copy(o.p).add(new THREE.Vector3(0,.3,0));const n=R.fopts.length;lo.center.set(n<2?.5:1.15-1.3*i/(n-1),1);g.add(lo);bumpGroup.add(g)});
+  pickables=bumpGroup.children.flatMap(g=>g.children.filter(c=>c.isMesh&&!c.userData.pre));onPick=d=>push(d.i);
+  keyPick=i=>{if(R.fopts?.[i])push(i)};
+  const f=$('#fk');if(f)f.innerHTML=`<div class="fb">Fork: ${R.fopts.length} lanes. Drag the ball into one, or aim with ← → and push ↑.</div>`;
+  selFork(R.sel=0);
+}
+function selFork(i){if(!R.fopts)return;R.sel=(i+R.fopts.length)%R.fopts.length;
+  bumpGroup.children.forEach((g,j)=>{const on=j===R.sel;for(const c of g.children){if(c.userData.pre)c.material.opacity=on?.6:0;else if(c.isMesh){c.scale.setScalar(on?1.45:.9);c.material.opacity=on?1:.45;c.material.emissive.set(on?0xb8a860:0x3a3424)}else if(c.element)c.element.style.opacity=on?'1':'.55'}})}
+function push(i){if(R?.phase!=='roll'||!R.fopts?.[i])return;setEdge(R.fopts[i].b);R.v=4.5;const f=$('#fk');if(f)f.innerHTML=''}
+function advance(ds){if(!R.next)return;R.t=Math.min(1,Math.max(0,R.t+ds/R.len));ball.position.copy(R.curve.getPoint(R.t));collect();
+  if(R.t>=.995)return reach();
+  if(R.t<=0){R.v=0;if(R.G[R.cur]?.size>1){R.next=null;showFork([...R.G[R.cur].keys()])}}}
+let drag=null;const held={};
+const ballHit=new THREE.Mesh(new THREE.SphereGeometry(.6,12,8),new THREE.MeshBasicMaterial({visible:false}));ball.add(ballHit);
+const band=new THREE.Mesh(new THREE.TorusGeometry(.2,.03,8,32),new THREE.MeshStandardMaterial({color:0xa070ff,emissive:0x3a2070}));ball.add(band);
+const band2=band.clone();band2.rotation.y=Math.PI/2;ball.add(band2);
+view.addEventListener('pointerdown',e=>{if(curMode!=='run'||R?.phase!=='roll'||!ball.visible)return;const r=renderer.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,cam);
+  if(!ray.intersectObject(ballHit,false).length)return;e.stopPropagation();e.preventDefault();drag={x:e.clientX,y:e.clientY};ctl.enabled=false;view.style.cursor='grabbing'},true);
+addEventListener('pointermove',e=>{if(drag){drag.x=e.clientX;drag.y=e.clientY}});
+addEventListener('pointerup',()=>{if(drag){drag=null;ctl.enabled=true;view.style.cursor=''}});
+function dragTarget(){const r=renderer.domElement.getBoundingClientRect(),px=drag.x-r.left,py=drag.y-r.top,v=new THREE.Vector3();
+  const near=c=>{let best={d:1e12,t:0};for(let i=0;i<=60;i++){const t=i/60;v.copy(c.getPoint(t)).project(cam);const d=((v.x+1)/2*r.width-px)**2+((1-v.y)/2*r.height-py)**2;if(d<best.d)best={d,t}}return best};
+  if(!R.next){if(!R.fopts)return null;let bi=-1,bb=null;R.fopts.forEach((o,i)=>{const n=near(o.c);if(!bb||n.d<bb.d){bb=n;bi=i}});if(bi!==R.sel)selFork(bi);if(bb.t<.04)return null;setEdge(R.fopts[bi].b);const f=$('#fk');if(f)f.innerHTML=''}
+  return near(R.curve).t}
+addEventListener('keydown',e=>{if(curMode!=='run'||R?.phase!=='roll'||e.target.matches('input,select,textarea'))return;const k=e.key;
+  if(k==='ArrowLeft'||k==='ArrowRight'){if(R.fopts)selFork(R.sel+(k==='ArrowLeft'?-1:1));e.preventDefault();e.stopImmediatePropagation()}
+  else if(k==='ArrowUp'||k==='ArrowDown'||k==='w'||k==='s'){held[k==='ArrowUp'||k==='w'?'up':'dn']=1;if(R.fopts&&(k==='ArrowUp'||k==='w'))push(R.sel);e.preventDefault();e.stopImmediatePropagation()}},true);
+addEventListener('keyup',e=>{if(e.key==='ArrowUp'||e.key==='w')held.up=0;if(e.key==='ArrowDown'||e.key==='s')held.dn=0});
+/* ---- juice: comet tail, nodes of Ranvier, bursts, shake, rolling hum ---- */
+const TAIL=[],tailHist=[];{const g=new THREE.SphereGeometry(.15,12,8);for(let i=0;i<18;i++){const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xfff6dc,transparent:true,opacity:.5*(1-i/18),depthWrite:false}));m.scale.setScalar(1-i/20);m.visible=false;scene.add(m);TAIL.push(m)}}
+function tailTick(on){if(on){tailHist.unshift(ball.position.clone());tailHist.length=Math.min(tailHist.length,40)}else tailHist.length=0;
+  const c=R?SYS[P[R.pid].sys].c:0xfff6dc;TAIL.forEach((m,i)=>{const p=tailHist[i*2+1];m.visible=!!p&&ball.visible;if(p){m.position.copy(p);m.material.color.setHex(c)}})}
+const coinGroup=new THREE.Group();scene.add(coinGroup);let COINS={},combo=0,comboT=0;
+const coinGeo=new THREE.OctahedronGeometry(.075),coinMat=new THREE.MeshStandardMaterial({color:0xfff6dc,emissive:0x8a7cc0,emissiveIntensity:1});
+function buildCoins(){clearGroup(coinGroup);COINS={};for(const [a,m] of Object.entries(R.G))for(const b of m.keys()){const c=edgeCurve(a,b),L=c.getLength(),n=Math.floor(L/.8),arr=[];
+  for(let i=1;i<n;i++){const t=i/n,o=new THREE.Mesh(coinGeo,coinMat);o.position.copy(c.getPoint(t));coinGroup.add(o);arr.push({o,t})}COINS[a+'>'+b]=arr}}
+coinGroup.children.length;
+function resetCoins(){coinGroup.children.forEach(o=>o.visible=true)}
+function collect(){const arr=COINS[R.cur+'>'+R.next];if(!arr)return;for(const c of arr){if(!c.o.visible||Math.abs(c.t-R.t)*R.len>.18)continue;c.o.visible=false;
+  combo=performance.now()-comboT<900?combo+1:0;comboT=performance.now();const pts=5+Math.min(combo,10);R.score+=pts;coinSnd(combo);
+  burst(c.o.position,SYS[P[R.pid].sys].c,5,.35);bumpScore();if(combo&&combo%5===0)pop(`Saltatory ×${combo}!`,true)}}
+function coinSnd(n){if(!cfg.sound)return;try{AC??=new AudioContext();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),f=880*Math.pow(2,Math.min(n,12)/12);o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.5,t+.07);g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.13)}catch(e){}}
+const pGeo=new THREE.SphereGeometry(.05,8,6);
+function burst(p,color,n=24,spd=1.6,dur=700){for(let i=0;i<n;i++){const m=new THREE.Mesh(pGeo,new THREE.MeshBasicMaterial({color:Array.isArray(color)?color[i%color.length]:color,transparent:true,depthWrite:false}));m.position.copy(p);scene.add(m);
+  const v=new THREE.Vector3(Math.random()-.5,Math.random()*.9,Math.random()-.5).normalize().multiplyScalar(spd*(.5+Math.random()));const p0=p.clone();
+  tween(dur,k=>{m.position.copy(p0).addScaledVector(v,k).add(new THREE.Vector3(0,-1.2*k*k*spd/1.6,0));m.material.opacity=1-k;m.scale.setScalar(1-.6*k)},()=>{scene.remove(m);m.material.dispose()})}}
+function shake(){view.animate([{transform:'translate(0,0)'},{transform:'translate(-8px,4px)'},{transform:'translate(7px,-3px)'},{transform:'translate(-4px,-2px)'},{transform:'translate(0,0)'}],{duration:320})}
+let hum=null;function humTick(v){if(!cfg.sound||!AC){if(hum)hum.g.gain.value=0;return}try{if(!hum){const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';f.type='lowpass';f.frequency.value=320;g.gain.value=0;o.connect(f);f.connect(g);g.connect(AC.destination);o.start();hum={o,g}}
+  const s=Math.abs(v);hum.g.gain.setTargetAtTime(Math.min(.035,s*.006),AC.currentTime,.05);hum.o.frequency.setTargetAtTime(55+s*18,AC.currentTime,.05)}catch(e){}}
+const _ax=new THREE.Vector3(),_cd=new THREE.Vector3();
+function physTick(dt){const rolling=curMode==='run'&&R?.phase==='roll';
+  coinGroup.visible=curMode==='run'&&!!R&&R.phase!=='done'&&R.phase!=='idle';if(coinGroup.visible)coinGroup.children.forEach((o,i)=>o.rotation.y+=dt*2.5);
+  if(!rolling){humTick(0);tailTick(R?.phase==='launch');return}
+  if(drag){const tg=dragTarget();if(tg!=null&&R.next){const ds=(tg-R.t)*R.len;R.v+=(ds*90-R.v*16)*dt}}
+  else if(held.up||held.dn){R.v+=((held.up?6.5:-6.5)-R.v)*5*dt}
+  else R.v*=Math.exp(-.75*dt);
+  if(!drag&&!held.up&&!held.dn&&Math.abs(R.v)<.06)R.v=0;
+  R.v=Math.max(-10,Math.min(10,R.v));
+  if(R.next&&R.v){const ds=R.v*dt;const tan=R.curve.getTangent(R.t);cam.getWorldDirection(_cd);_ax.crossVectors(_cd,tan).normalize();ball.rotateOnWorldAxis(_ax,-ds/.2);advance(ds)}
+  humTick(R.v);tailTick(Math.abs(R.v)>.3);
+  if(R?.phase==='roll'){goal.t.set(ball.position.x*.85,ball.position.y,0);goal.on=true}}
+/* ---- info pop-ups: facts from the Ascending/Descending Pathways I–V lecture notes ---- */
+const INFERRED=new Set(['ngM','ncM','alsP','mlM','alsM','plicS','plicM']);
+const PINFO={
+ pcml:{h:'Posterior column–medial lemniscus system',b:['Carries discriminative touch, vibration and conscious proprioception.','Neuron 1: cell body in the posterior root ganglion (pseudounipolar, large, heavily myelinated, fast). It enters via the medial division of the root entry zone and ascends the <b>ipsilateral</b> fasciculus gracilis (below T6) or cuneatus (T6 and above).','Neuron 2: nucleus gracilis or cuneatus in the caudal medulla. Its axons <b>decussate in the caudal medulla</b> and ascend in the contralateral medial lemniscus.','Neuron 3: VPL, then the posterior limb of the internal capsule, then S1 (BA 3, 1, 2).'],a:'Spinal cord: posterior spinal a. · Medulla: anterior spinal a. (ML) · VPL: thalamogeniculate a. · S1: MCA superior division (UE), ACA (LE)'},
+ stt:{h:'Anterolateral system: spinothalamic tract',b:['Carries pain, temperature and crude touch. The direct pathway to VPL gives well-localized pain (what, where, when).','Neuron 1: PRG cell body with small, lightly myelinated Aδ fibers (fast pain). It enters via the lateral division of the root entry zone and runs up or down a few segments in the posterolateral fasciculus (Lissauer).','Neuron 2: tract cells in lamina I. Their axons <b>decussate in the anterior white commissure</b>, rising 2–3 segments as they cross, then ascend in the contralateral ALS.','Neuron 3: VPL, then the posterior limb of the internal capsule, then S1 (border of 3b and 1).'],a:'Spinal cord: dual supply (ASA + vasocorona) · Rostral medulla: PICA · VPL: thalamogeniculate a. · S1: MCA (UE), ACA (LE)'},
+ cst:{h:'Corticospinal tract',b:['Fine, fractionated movements of the distal extremities.','UMN: layer V pyramidal cells of M1 (BA 4: precentral gyrus and anterior paracentral lobule). Betz cells synapse directly on LMNs for forearm and hand muscles.','Course: posterior limb of the internal capsule, then the crus cerebri (middle third), basilar pons, medullary pyramid, and the <b>pyramidal decussation (85% cross)</b> into the lateral CST.','LMN: α-motor neurons in the anterior horn. They exit in the anterior root to reach the neuromuscular junction.'],a:'Cortex: MCA (UE), ACA (LE) · Internal capsule: small penetrating vessels, lacunar risk · Midbrain: paramedian + quadrigeminal a. · Pons: paramedian pontine branches · Medulla and cord: anterior spinal a.'}};
+const INFO={
+ prg:['Posterior root ganglion','Cell body of neuron 1. It is pseudounipolar, so there is no synapse here: the signal passes straight from the peripheral process into the central process.'],
+ fc:['Fasciculus cuneatus','Touch, vibration and proprioception from <b>T6 and above</b> (upper limb, neck). Lateral part of the posterior funiculus. Ipsilateral.'],
+ fg:['Fasciculus gracilis','Touch, vibration and proprioception from <b>below T6</b> (lower limb, pelvis, abdomen). Medial part of the posterior funiculus. Ipsilateral.'],
+ ph:['Posterior horn, lamina I','Aδ fibers synapse on tract cells (neuron 2) here, often after ascending a few segments in the posterolateral fasciculus.'],
+ awc:['Anterior white commissure','Tract-cell axons cross here obliquely, rising 2–3 segments. Clinical: an ALS lesion causes <b>contralateral</b> loss of pain and temperature beginning a few segments <b>below</b> the lesion.'],
+ als:['Anterolateral system','Spinothalamic fibers carrying pain, temperature and crude touch from the <b>contralateral</b> body. Somatotopic: the foot is lateral, the hand medial.'],
+ lc:['Lateral corticospinal tract','The ~85% of CST fibers that crossed at the pyramidal decussation. Somatotopically organized. Lesion here: ipsilateral UMN signs below the level.'],
+ ah:['Anterior horn (α-LMNs)','Final common pathway. Flexor LMNs lie posterior to extensors, and axial LMNs medial to distal ones. Lesion: <b>LMN signs</b> (flaccid weakness, atrophy, fasciculations, hyporeflexia).'],
+ ngM:['Nucleus gracilis','Neuron 2 cell bodies for the lower limb, in the caudal medulla.'],ncM:['Nucleus cuneatus','Neuron 2 cell bodies for the upper limb, in the caudal medulla.'],
+ iaf:['Internal arcuate fibers','Neuron 2 axons sweep ventromedially and <b>cross the midline in the caudal medulla</b> to form the contralateral medial lemniscus.'],
+ pdx:['Pyramidal decussation','About 85% of CST fibers cross at the spinomedullary junction and become the lateral CST. A lesion above this point gives contralateral weakness, and below it ipsilateral weakness.'],
+ py:['Medullary pyramid','Corticospinal fibers, still on the same side as their cortex of origin. Paramedian, in the anterior spinal artery territory along with the medial lemniscus.'],
+ mlR:['Medial lemniscus (rostral medulla)','Paramedian and vertically oriented, next to the pyramid in the anterior spinal artery territory. The ALS lies laterally in PICA territory, a separate vascular territory.'],
+ alsR:['Anterolateral system (rostral medulla)','Lateral medulla, in PICA territory, so it is spared by paramedian (ASA) lesions that hit the ML and pyramid.'],
+ mlP:['Medial lemniscus (pons)','Tilts horizontal at the base of the tegmentum. It is in the paramedian pontine branch territory, <b>the same as the CST</b> in the basilar pons.'],
+ bpP:['Basilar pons','CST fibers are broken into bundles by the pontine nuclei but do not synapse there. Paramedian pontine branches (basilar a.).'],
+ alsP:['Anterolateral system (pons)','Lateral tegmentum, outside the paramedian territory.'],
+ mlM:['Medial lemniscus (midbrain)','Moves laterally in the tegmentum, just dorsal to the substantia nigra.'],alsM:['Anterolateral system (midbrain)','Dorsolateral tegmentum, near the inferior colliculus and brachium.'],
+ ccM:['Crus cerebri','The CST occupies the <b>middle third</b>, so it is supplied by both paramedian branches (medial crus) and the quadrigeminal a. (lateral crus).'],
+ vpl:['VPL nucleus of thalamus','Neuron 3 cell bodies. PCML and STT fibers synapse on distinct clusters. Thalamogeniculate a. Clinical: Dejerine-Roussy (thalamic pain) syndrome, with contralateral sensory loss followed by severe contralateral pain.'],
+ plic:['Posterior limb of internal capsule','Thalamocortical (sensory) and corticospinal (motor) fibers. Supplied by many small vessels at high risk of <b>lacunar infarcts</b>, which cause pure motor hemiparesis or sensorimotor deficits. A visual deficit points to anterior choroidal a. syndrome.'],
+ s1:['Primary somatosensory cortex (S1)','BA 3, 1, 2. The postcentral gyrus (UE) is supplied by the MCA superior division, and the posterior paracentral lobule (LE) by the ACA. Thalamocortical axons end in layer IV. Lesion: astereognosis, agraphesthesia, extinction.'],
+ m1:['Primary motor cortex (M1)','BA 4: precentral gyrus (UE, MCA) and anterior paracentral lobule (LE, ACA). Agranular cortex with an expanded layer V and Betz cells. Lesions in motor areas outside M1 cause apraxia.'],
+ vestN:['Vestibular nuclei','Origin of the vestibulospinal tracts (posture, head and eye control). Not a relay for PCML, ALS or CST.'],io:['Inferior olivary nucleus','Sends climbing fibers to the cerebellum. Sits beside the pyramid, but CST fibers do not synapse here.'],
+ xii:['Hypoglossal nucleus (CN XII)','Motor to the tongue. The CN XII rootlets exit beside the pyramid, a classic landmark for medial medullary lesions.'],sp5:['Spinal trigeminal nucleus','Pain and temperature from the <b>face</b>. The body ALS runs next to it but does not synapse here.'],
+ rfP:['Pontine reticular formation','Origin of the medial reticulospinal tract. ALS collaterals reach the reticular formation in the indirect pain pathway, but spinothalamic fibers do not synapse here.'],vi:['Abducens nucleus (CN VI)','Lateral gaze. Landmark at the facial colliculus in the caudal pons.'],
+ pn:['Pontine nuclei','Corticopontine fibers synapse here and project to the cerebellum. <b>CST fibers pass straight through.</b>'],rn:['Red nucleus','Origin of the rubrospinal tract, whose role in humans is unclear. Not a synapse for these pathways.'],
+ iii:['Oculomotor nucleus (CN III)','Eye movements, at the level of the superior colliculus.'],sn:['Substantia nigra','Dopaminergic, part of the basal nuclei circuitry. CST fibers in the crus pass just ventral to it.'],vpm:['VPM nucleus of thalamus','Relays sensation from the <b>face</b> (trigeminal). Body sensation goes to VPL, just lateral to it.']};
+function infoFor(key){const id=key.split(':')[0];const base=INFO[id]||INFO[id.replace(/[CTLMRP]+$/,'')]||INFO[id.slice(0,3)]||INFO[id.slice(0,2)]||(/^m1/.test(id)?INFO.m1:/^s1/.test(id)?INFO.s1:/^plic/.test(id)?INFO.plic:/^prg/.test(id)?INFO.prg:null);return base}
+const icard=$('#infocard');let icT=0,INFOON=true;
+const TOPIC={"vest": {"h": "Vestibulospinal tracts", "hy": true, "b": ["<b>Lateral VST</b>: from the lateral vestibular nucleus. Mostly <b>ipsilateral</b> and runs the whole cord. It excites paravertebral and proximal limb <b>extensors</b> for balance and posture, and inhibits flexors.", "LVST afferents: the cerebellum (cortex inhibitory, nuclei excitatory) and the vestibular apparatus via CN VIII (otoliths, excitatory). It gets <b>no cerebral cortex input</b>.", "<b>Medial VST</b>: from the medial and inferior vestibular nuclei. Descends <b>bilaterally in the MLF</b> to the upper thoracic cord. It adjusts the neck extensors when the semicircular canals detect head rotation.", "These tracts give fast feedback corrections for postural instability."]}, "ret": {"h": "Reticulospinal tracts", "hy": false, "b": ["Both are mostly ipsilateral, run the whole cord and synapse at multiple levels through collaterals.", "<b>Medial (pontine) RST</b>: from the pontine reticular formation. <b>Excites extensors</b> (axial muscles and leg extensors) for postural support.", "<b>Lateral (medullary) RST</b>: from the medullary reticular formation. <b>Inhibits extensors</b> (girdle and proximal limb) and facilitates flexors.", "Afferents: corticoreticular fibers, especially from premotor cortex (\"Set\"), plus spinoreticular C-fiber pain input from the indirect ALS.", "Feedforward: they make anticipatory postural adjustments <b>before</b> a limb moves. Vestibulospinal responses are feedback."]}, "rubro": {"h": "Rubrospinal tract", "hy": false, "b": ["Arises in the red nucleus and <b>crosses</b> (a contralateral pathway). In humans it reaches only about C3.", "Afferents are corticorubral and cerebellorubral. Its role in humans is unclear: red nucleus damage produces cerebellar signs.", "It is classed with the lateral (distal-limb) tracts. Only the <b>CST</b> supports fractionated movements of the distal extremities."]}, "antcst": {"h": "Anterior CST and the medial tracts", "hy": false, "b": ["About <b>85%</b> of CST fibers cross at the pyramidal decussation and form the lateral CST. The uncrossed remainder descends as the <b>anterior CST</b>.", "The anterior CST is grouped with the <b>medial tracts for posture</b> (with the LVST and both RSTs). These act on LMNs to axial and proximal (mainly extensor) muscles.", "The <b>lateral tracts</b> (lateral CST and rubrospinal) act on LMNs to distal (mainly flexor) muscles."]}, "posture": {"h": "Decorticate vs decerebrate posturing", "hy": true, "b": ["<b>Decorticate</b> (upper limbs flexed, lower limbs extended): an extensive supratentorial lesion of the forebrain down to the midbrain, with <b>brainstem function intact</b> (normal eye movements). Cortical influence on the brainstem motor nuclei is lost.", "<b>Decerebrate</b> (all limbs extended): a lower lesion, from central herniation through the tentorial notch. A change from decorticate to decerebrate means the lesion is <b>progressing</b>, an ominous sign with a worse prognosis.", "Before herniation (diencephalic stage): lethargy and small, poorly reactive pupils. After herniation: coma, fixed dilated pupils, no eye movements, Cheyne–Stokes breathing.", "Also seen: hyperactive reflexes, bilateral Babinski, and an intact (spinal) triple flexion reflex."]}, "lmn": {"h": "Lower motor neurons and motor units", "hy": true, "b": ["LMN cell bodies sit in the anterior horn. Axons leave in the anterior root, travel in the spinal nerve and peripheral nerve, and end at the neuromuscular junction.", "<b>Motor unit</b>: one LMN and the muscle fibers it supplies. Large units (600–1000 fibers) make high force. Small units (10–100 fibers) make fine, low-force movements.", "<b>Size principle</b>: units are recruited from small to large.", "<b>Somatotopy</b>: flexor LMNs lie posterior to extensors, axial LMNs medial and distal LMNs lateral.", "Most muscles are multisegmental, so a <b>radiculopathy causes paresis, not paralysis</b>.", "<b>Myasthenia gravis</b>: antibodies to postsynaptic ACh receptors cause fatigable weakness that improves with rest."]}, "signs": {"h": "UMN vs LMN lesion signs", "hy": true, "b": ["<b>UMN</b> (cortex, internal capsule, brainstem, lateral CST): spastic weakness, hyperreflexia, clonus, <b>Babinski sign</b>, little atrophy. Below the pyramidal decussation it is ipsilateral; above it, contralateral.", "<b>LMN</b> (anterior horn, root, nerve): flaccid weakness, hypo- or areflexia, <b>atrophy, fasciculations</b>, all ipsilateral and segmental.", "Clues: weakness plus Babinski points to UMN. Weakness plus fasciculations and atrophy points to LMN."]}, "spindle": {"h": "Muscle spindles and gamma motor neurons", "hy": true, "b": ["Spindles are 6–7 intrafusal fibers in a capsule, set <b>in parallel</b> with the extrafusal fibers. Small muscles used for fine control have many spindles.", "Each fiber has a central sensory region (Ia and II endings) and contractile poles innervated by <b>γ motor neurons</b>.", "<b>Nuclear bag (dynamic)</b>: Ia endings respond phasically to the rate of change in length, giving velocity and direction.", "<b>Nuclear chain</b>: the most numerous. II endings fire tonically in proportion to stretch, giving static position.", "<b>α–γ coactivation</b>: descending systems drive α and γ together so the spindle never goes slack and stays sensitive through the whole range. α activity alone would unload the spindle.", "Spindles are active at rest and set muscle tone along with α and γ excitability."]}, "gto": {"h": "Golgi tendon organs (Ib)", "hy": true, "b": ["Found at the myotendinous junction, woven into the collagen fibers. Tension compresses the <b>Ib</b> endings.", "They fire with <b>active contraction</b> (tension), are silent at rest, and barely respond to passive stretch.", "<b>Autogenic inhibition</b>: Ib fibers excite an inhibitory interneuron that inhibits α-MNs to the <b>same</b> muscle, lowering tension and modulating force.", "When more force is needed, this Ib inhibition can be turned down, turned off or even reversed."]}, "stretch": {"h": "Stretch (deep tendon) reflexes", "hy": true, "b": ["A reflex is involuntary and stereotyped, with no cortex involved. Stretch reflexes use spindle afferents in the PCML route of entry.", "<b>Myotatic reflex</b>: a tendon tap passively stretches the muscle, <b>Ia</b> afferents fire, and they synapse <b>monosynaptically</b> on α-MNs to that same muscle, which contracts.", "<b>Reciprocal inhibition</b>: Ia fibers also excite inhibitory interneurons that inhibit α-MNs to the <b>antagonist</b>.", "Hyperreflexia suggests a UMN lesion. Hypo- or areflexia suggests a lesion of the reflex arc (Ia afferent, LMN or root)."]}, "cutaneous": {"h": "Cutaneous reflexes: triple flexion and crossed extension", "hy": true, "b": ["Triggered by a <b>noxious skin stimulus</b> carried by Aδ or C fibers (the ALS route of entry). These reflexes are polysynaptic and multisegmental.", "<b>Triple flexion (withdrawal)</b>: ipsilateral flexors are excited and extensors inhibited.", "<b>Crossed extension</b>: interneurons cross the midline to excite <b>contralateral extensors</b> and inhibit flexors, stabilizing the body.", "In a comatose patient, a stimulus to the dorsum of the foot that makes the limb flex <b>toward</b> the stimulus is a stereotyped spinal withdrawal, which suggests a supraspinal lesion. Purposeful withdrawal away from it means the pathways are intact."]}, "fibers": {"h": "Peripheral afferent fiber classes", "hy": true, "b": ["<b>Aα (Ia, Ib)</b>: 13–20 µm, 80–120 m/s. Muscle spindles (Ia) and GTOs (Ib).", "<b>Aβ (II)</b>: 6–12 µm, 35–75 m/s. Spindles (II) and low-threshold mechanoreceptors, i.e. <b>PCML</b> touch and vibration.", "<b>Aδ (III)</b>: 1–5 µm, 5–30 m/s, lightly myelinated. Fast, sharp pain and cold, i.e. the direct <b>ALS</b>.", "<b>C (IV)</b>: 0.2–1.5 µm, 0.5–2 m/s, unmyelinated. Slow, burning pain, feeding the indirect (spinoreticular) pathway."]}, "mechano": {"h": "Receptors and mechanotransduction", "hy": false, "b": ["PCML uses cutaneous low-threshold mechanoreceptors (touch, vibration) and deep mechanoreceptors, the spindles and joint receptors (proprioception). The ALS uses nociceptors, thermoreceptors and high-threshold mechanoreceptors.", "Mechanotransduction: deforming the receptor ending opens <b>mechanically gated cation channels</b>, producing a graded receptor (generator) potential. If it reaches threshold, the first node fires action potentials, and stimulus strength is coded by firing rate.", "All primary sensory neurons are <b>pseudounipolar</b>, with cell bodies in the PRG."]}, "indirect": {"h": "Indirect ALS pathway (affective pain)", "hy": false, "b": ["The <b>direct</b> pathway (spinothalamic tract to VPL to S1) gives well-localized pain: what, where and when.", "The <b>indirect</b> pathway (spinoreticular, mostly C fibers, to the brainstem reticular formation, then the <b>intralaminar</b> thalamic nuclei) gives poorly localized pain and its affective-motivational side.", "The same spinoreticular input also reaches the reticulospinal neurons."]}, "soma": {"h": "Somatotopy, level by level", "hy": true, "b": ["<b>Posterior columns</b>: gracilis (leg) is medial and cuneatus (arm) lateral, so the leg is medial.", "<b>Medial lemniscus</b>: in the medulla it is vertical, with the leg <b>anterior</b> (ventral) and the arm posterior. In the pons it is horizontal, with the arm medial and leg lateral, and it stays lateral into the midbrain.", "<b>ALS (cord)</b>: leg and sacral fibers are lateral (posterolateral), arm fibers medial (anteromedial).", "<b>Lateral CST</b>: leg lateral, arm medial. <b>Crus cerebri</b> (middle third): arm medial, leg lateral. <b>Posterior limb of the IC</b>: arm anterior, leg posterior.", "<b>Cortex</b>: the arm and hand are on the lateral convexity (MCA), the leg and foot on the medial paracentral lobule (ACA)."]}, "motorctx": {"h": "Motor cortices: Ready, Set, Go", "hy": true, "b": ["<b>Supplementary motor (superior BA 6)</b>, \"Ready\": plans the sequence of muscle activation. Bimanual and memory-guided movements.", "<b>Premotor (inferior BA 6)</b>, \"Set\": sets proximal posture before a movement. Guided by sensory input and projects to M1 and the reticular formation.", "<b>M1 (BA 4)</b>, \"Go\": the precentral gyrus and anterior paracentral lobule. Agranular cortex with an expanded layer V and Betz cells. Executes fractionated finger movements.", "<b>Parietal BA 5/7</b>: plans movement in 3D space (reaching, eye–hand coordination). It projects to SMA and premotor, not M1. <b>Cingulate (BA 24)</b>: movements with emotional context.", "A lesion outside M1 causes <b>apraxia</b>: the person cannot perform a learned movement despite normal power and tone."]}, "s1org": {"h": "S1 organization and cortical sensory loss", "hy": true, "b": ["S1 is BA 3, 1, 2. Thalamocortical axons end in <b>layer IV</b>. Submodalities stay segregated in vertical columns.", "3a: proprioceptors (spindles). 3b and 1: cutaneous mechanoreceptors (STT input reaches the 3b/1 border). 2: tactile plus proprioceptive (GTO) input.", "Parietal association cortex (BA 5, 7) and SII do higher processing. A lesion here leaves primary sensation intact but causes <b>astereognosis, agraphesthesia and tactile extinction</b>."]}, "clin": {"h": "Clinical lesion patterns", "hy": true, "b": ["<b>ALS lesion</b> in the cord: contralateral loss of pain and temperature beginning a few segments <b>below</b> the lesion, because fibers cross obliquely in the AWC.", "<b>Medial medulla (ASA)</b>: pyramid, ML and XII are involved, causing contralateral weakness and loss of touch and vibration, with the tongue deviating to the lesion side. <b>Lateral medulla (PICA)</b>: ALS is involved, causing contralateral loss of body pain and temperature.", "<b>Paramedian pontine branches</b>: the CST and ML share a territory, so both are lost together on the contralateral side.", "<b>Internal capsule lacune</b>: pure motor hemiparesis, or sensorimotor loss. Anterior choroidal syndrome adds a visual field deficit.", "<b>VPL lesion</b>: contralateral loss of all somatosensation, which can later turn into Dejerine-Roussy thalamic pain."]}};
+const QB=[{"t": ["pcml", "fiber"], "lo": "Ascending 3", "q": "Primary afferents of the PCML are…", "a": "Pseudounipolar, large-diameter, heavily myelinated, fast-conducting", "d": ["Small, lightly myelinated Aδ fibers", "Unmyelinated C fibers", "Multipolar neurons with cell bodies in the posterior horn"], "e": "PCML neuron 1 is pseudounipolar, with large, heavily myelinated, rapidly conducting fibers and its cell body in the PRG.", "hy": false}, {"t": ["pcml"], "lo": "Ascending 1", "q": "Which modality is NOT carried by the PCML?", "a": "Pain and temperature", "d": ["Vibration", "Conscious proprioception", "Discriminative touch"], "e": "Pain, temperature and crude touch travel in the ALS.", "hy": true}, {"t": ["pcml", "soma"], "lo": "Somatotopy 2", "q": "The fasciculus gracilis carries input from…", "a": "Below T6 (lower limb, pelvis, abdomen)", "d": ["T6 and above (upper limb, neck)", "Only the sacral dermatomes", "The contralateral body below T6"], "e": "Gracilis carries below T6 and cuneatus T6 and above, both ipsilateral.", "hy": true}, {"t": ["pcml"], "lo": "Sections 3", "q": "Where do PCML fibers decussate?", "a": "Caudal medulla (internal arcuate fibers)", "d": ["Anterior white commissure at the level of entry", "Pyramidal decussation", "Midbrain tegmentum"], "e": "Neuron 2 axons leave gracilis and cuneatus, cross as internal arcuate fibers, and form the contralateral ML.", "hy": true}, {"t": ["pcml", "cortex"], "lo": "Ascending 1", "q": "Primary sensation is intact, but the patient cannot identify a key by touch and misses a stimulus on one side during double stimulation. Lesion?", "a": "Parietal association cortex / SII", "d": ["Primary motor cortex", "Ipsilateral fasciculus cuneatus", "VPL nucleus"], "e": "Astereognosis, agraphesthesia and extinction with intact primary sensation point to association cortex.", "hy": true}, {"t": ["pcml", "cortex"], "lo": "Ascending 2", "q": "Area 3a of S1 receives input mainly from…", "a": "Muscle spindles (proprioceptors)", "d": ["Cutaneous mechanoreceptors", "Nociceptors", "Golgi tendon organs and tactile receptors combined"], "e": "3a gets proprioceptors (spindles), 3b and 1 cutaneous mechanoreceptors, and 2 tactile plus GTO input.", "hy": false}, {"t": ["pcml", "fiber"], "lo": "Ascending 4", "q": "Mechanotransduction in a cutaneous receptor begins when…", "a": "Deformation opens mechanically gated cation channels, producing a receptor potential", "d": ["Ligand-gated Cl⁻ channels hyperpolarize the ending", "The cell body in the PRG fires first", "Voltage-gated Na⁺ channels open without depolarization"], "e": "Deformation opens mechanically gated channels, giving a graded receptor potential that triggers APs at the first node.", "hy": false}, {"t": ["stt", "fiber"], "lo": "Ascending 3", "q": "Fast, sharp pain is carried by which fibers?", "a": "Aδ (group III), 5–30 m/s", "d": ["C (group IV), 0.5–2 m/s", "Aα Ia, 80–120 m/s", "Aβ (group II), 35–75 m/s"], "e": "The direct ALS uses small, lightly myelinated Aδ fibers. C fibers carry slow, burning pain.", "hy": true}, {"t": ["stt"], "lo": "Sections 2", "q": "First-order ALS fibers enter the cord and travel in…", "a": "Lateral division of the root entry zone, into the posterolateral fasciculus (Lissauer)", "d": ["The medial division, into fasciculus gracilis", "The anterior root", "The AWC directly, crossing at entry"], "e": "They ascend or descend a few segments in Lissauer’s tract, then synapse in lamina I.", "hy": false}, {"t": ["stt", "clin"], "lo": "CST 7 / Sections", "q": "A right ALS lesion at T4 causes…", "a": "Loss of pain and temperature on the LEFT beginning a few segments below T4", "d": ["Loss on the right below T4", "Bilateral loss at T4 only", "Loss on the left above T4"], "e": "Tract-cell axons cross obliquely, rising 2–3 segments, so the deficit is contralateral and starts a few segments below the lesion.", "hy": true}, {"t": ["stt"], "lo": "Ascending 1", "q": "The indirect ALS (spinoreticular to intralaminar thalamus) mediates…", "a": "Poorly localized, affective-motivational aspects of pain", "d": ["Precise localization of pain (what, where, when)", "Discriminative touch", "Vibration"], "e": "The direct STT to VPL handles localization. The indirect route handles the emotional response to pain.", "hy": false}, {"t": ["stt", "art", "clin"], "lo": "Blood supply 1", "q": "Contralateral hemisensory loss, later followed by severe contralateral pain. Lesion and vessel?", "a": "Posterior thalamus (VPL): thalamogeniculate a.", "d": ["Lateral medulla: PICA", "Posterior limb of the IC: anterior choroidal a.", "S1: ACA"], "e": "Dejerine-Roussy (thalamic pain) syndrome.", "hy": true}, {"t": ["stt", "art"], "lo": "Blood supply 1", "q": "The ALS in the spinal cord is supplied by…", "a": "Dual supply: ASA plus the vasocorona", "d": ["Posterior spinal artery only", "PICA", "Lenticulostriate arteries"], "e": "The lecture stresses the ALS’s dual blood supply in the cord.", "hy": false}, {"t": ["pcml", "stt", "art"], "lo": "Blood supply 1", "q": "In the rostral medulla, which vessels supply the ML and the ALS?", "a": "ML: anterior spinal a.; ALS: PICA", "d": ["Both: PICA", "ML: PICA; ALS: anterior spinal a.", "Both: anterior spinal a."], "e": "The paramedian ML sits in ASA territory. The lateral ALS sits in PICA territory.", "hy": true}, {"t": ["cst", "cortex"], "lo": "CST 2", "q": "Which area plans the sequence of muscle activation for memory-guided, bimanual movements (\"Ready\")?", "a": "Supplementary motor cortex (superior BA 6)", "d": ["Premotor cortex (inferior BA 6)", "M1 (BA 4)", "Parietal BA 5/7"], "e": "Ready is supplementary, Set is premotor, and Go is M1.", "hy": false}, {"t": ["cst", "cortex"], "lo": "CST 2", "q": "Which area sets proximal posture before a sensory-guided movement (\"Set\")?", "a": "Premotor cortex (inferior BA 6)", "d": ["Supplementary motor cortex", "Cingulate motor cortex", "M1"], "e": "Premotor cortex projects to M1 and to the reticular formation (reticulospinal).", "hy": false}, {"t": ["cst", "cortex"], "lo": "CST 2", "q": "Normal strength and tone, but the patient cannot perform a learned movement on command. Diagnosis?", "a": "Apraxia from a lesion of motor cortex outside M1", "d": ["UMN paresis from an M1 lesion", "Astereognosis", "Cerebellar ataxia"], "e": "Lesions of premotor, supplementary or parietal motor areas cause apraxia.", "hy": true}, {"t": ["cst"], "lo": "CST 3", "q": "CST axons arise mainly from…", "a": "Layer V pyramidal neurons of M1, including Betz cells", "d": ["Layer IV of S1", "The red nucleus", "The ventral lateral thalamus"], "e": "Betz cells synapse directly on LMNs to forearm and hand muscles.", "hy": false}, {"t": ["cst", "art"], "lo": "CST 6", "q": "In the midbrain, the CST is supplied by…", "a": "Paramedian branches (medial crus) plus the quadrigeminal a. (lateral crus)", "d": ["PICA", "Anterior spinal a.", "Thalamogeniculate a."], "e": "The CST occupies the middle third of the crus cerebri, so it gets dual supply.", "hy": false}, {"t": ["cst", "clin"], "lo": "CST 7", "q": "A lesion of the RIGHT medullary pyramid causes…", "a": "LEFT-sided UMN weakness", "d": ["Right-sided UMN weakness", "Left-sided LMN weakness", "Bilateral flaccid paralysis"], "e": "The pyramid lies above the pyramidal decussation, so the deficit is contralateral.", "hy": true}, {"t": ["cst", "art", "clin"], "lo": "CST 7", "q": "A lacunar infarct causing pure motor hemiparesis is most likely in…", "a": "Posterior limb of the internal capsule", "d": ["Lateral medulla", "VPL", "Nucleus cuneatus"], "e": "Many small vessels supply the posterior limb, which puts it at high risk for lacunes.", "hy": true}, {"t": ["cst", "art", "clin"], "lo": "CST 7", "q": "Hemiparesis, hemisensory loss AND a visual field deficit suggest…", "a": "Anterior choroidal artery syndrome", "d": ["PICA (Wallenberg) syndrome", "ASA occlusion in the cord", "Thalamogeniculate occlusion"], "e": "The visual deficit separates anterior choroidal syndrome from other capsular lesions.", "hy": true}, {"t": ["cst", "pcml", "art"], "lo": "Blood supply", "q": "Occlusion of the paramedian pontine branches damages which two pathways together?", "a": "CST and medial lemniscus", "d": ["ALS and CST", "ML and ALS", "Spinal trigeminal tract and ALS"], "e": "Both sit in the paramedian (basilar) territory of the pons, so the deficits are contralateral weakness plus loss of touch and vibration.", "hy": true}, {"t": ["lmn"], "lo": "LMN 2", "q": "Which finding points to an LMN lesion?", "a": "Fasciculations and atrophy", "d": ["Babinski sign", "Spasticity", "Clonus"], "e": "LMN: flaccid, atrophy, fasciculations, hyporeflexia. UMN: spastic, hyperreflexia, Babinski.", "hy": true}, {"t": ["lmn", "cst"], "lo": "LMN 2", "q": "Which finding points to a UMN lesion?", "a": "Hyperreflexia with an upgoing toe (Babinski)", "d": ["Fasciculations", "Flaccid weakness with atrophy", "Hyporeflexia"], "e": "Babinski and hyperreflexia are UMN signs.", "hy": true}, {"t": ["lmn"], "lo": "LMN 1", "q": "As force increases, motor units are recruited…", "a": "From small to large (size principle)", "d": ["From large to small", "Randomly", "All at once"], "e": "Small units give fine control and come first. Large units give high force.", "hy": false}, {"t": ["lmn"], "lo": "LMN 3", "q": "Somatotopy of the anterior horn:", "a": "Distal-limb LMNs lateral, axial medial; flexors posterior to extensors", "d": ["Distal-limb LMNs medial, axial lateral", "Flexors anterior to extensors", "No somatotopic order"], "e": "Remember lateral for limbs and medial for the trunk.", "hy": false}, {"t": ["lmn"], "lo": "LMN 1", "q": "Fluctuating, fatigable weakness that improves with rest suggests…", "a": "Myasthenia gravis: antibodies to postsynaptic ACh receptors", "d": ["An ALS lesion", "A posterior column lesion", "Decorticate posturing"], "e": "Myasthenia gravis is a disorder of the neuromuscular junction.", "hy": true}, {"t": ["lmn"], "lo": "LMN 1", "q": "A single radiculopathy usually causes paresis, not paralysis, because…", "a": "Most muscles are innervated by several spinal segments", "d": ["Gamma motor neurons take over", "The CST compensates", "Spindles stop firing"], "e": "Each muscle has motor units from more than one root.", "hy": false}, {"t": ["reflex"], "lo": "LMN 9", "q": "In the patellar tendon reflex, the afferent and its synapse are…", "a": "Ia from muscle spindles, monosynaptic onto α-MNs", "d": ["Ib from GTOs onto an inhibitory interneuron", "C fibers onto lamina I", "Group II from GTOs onto γ-MNs"], "e": "The myotatic (stretch) reflex is the classic monosynaptic arc.", "hy": true}, {"t": ["reflex"], "lo": "LMN 9", "q": "Reciprocal inhibition during a stretch reflex works by…", "a": "Ia exciting an inhibitory interneuron that inhibits α-MNs to the antagonist", "d": ["Ib directly inhibiting the agonist", "γ-MNs relaxing the antagonist", "The CST inhibiting the antagonist"], "e": "Inhibiting the antagonist helps the agonist contract.", "hy": false}, {"t": ["reflex"], "lo": "LMN 5", "q": "Golgi tendon organs fire most strongly during…", "a": "Active muscle contraction (tendon tension)", "d": ["Passive stretch of a relaxed muscle", "Rest", "Light skin touch"], "e": "Spindles detect passive stretch. GTOs detect tension generated by active contraction.", "hy": true}, {"t": ["reflex"], "lo": "LMN 6", "q": "Autogenic inhibition:", "a": "Ib → inhibitory interneuron → α-MN of the SAME muscle, reducing tension", "d": ["Ia → α-MN of the same muscle", "Ib → α-MN of the antagonist directly", "II → γ-MN"], "e": "GTO feedback modulates force and can be turned down when more force is needed.", "hy": true}, {"t": ["reflex"], "lo": "LMN 7", "q": "Why are α and γ motor neurons coactivated during voluntary movement?", "a": "To keep spindles from going slack so they stay sensitive", "d": ["To inhibit the antagonist", "To activate GTOs", "To prevent fasciculations"], "e": "α activity alone would unload the spindle, and coactivation keeps the intrafusal and extrafusal fibers matched.", "hy": true}, {"t": ["reflex"], "lo": "LMN 5", "q": "Dynamic nuclear bag fibers with Ia endings signal…", "a": "Rate of change of muscle length (velocity)", "d": ["Static muscle length", "Tendon tension", "Skin vibration"], "e": "Nuclear chain fibers with II endings signal static length.", "hy": false}, {"t": ["reflex"], "lo": "LMN 8", "q": "A cutaneous (withdrawal) reflex is triggered by…", "a": "A noxious skin stimulus carried by Aδ or C fibers", "d": ["A tendon tap carried by Ia fibers", "Active contraction sensed by Ib fibers", "Vibration carried by Aβ fibers"], "e": "Cutaneous reflexes use ALS-type afferents. Stretch reflexes use spindle afferents.", "hy": true}, {"t": ["reflex"], "lo": "LMN 9", "q": "Stepping on a tack with the right foot causes…", "a": "Right flexors and left extensors excited (triple flexion + crossed extension)", "d": ["Right extensors excited, left flexors excited", "Both legs flex", "Right leg only, no effect on the left"], "e": "Crossed extension stabilizes the body while the injured limb withdraws.", "hy": true}, {"t": ["reflex", "posture"], "lo": "Brainstem 6", "q": "In a comatose patient, a stimulus to the dorsum of the foot makes the leg flex TOWARD the stimulus. This suggests…", "a": "A stereotyped spinal withdrawal, indicating a supraspinal lesion", "d": ["Purposeful withdrawal with intact pathways", "A peripheral nerve lesion", "Normal brainstem function"], "e": "Purposeful withdrawal moves the limb away from the stimulus.", "hy": false}, {"t": ["bst"], "lo": "Brainstem 3-4", "q": "Origin and course of the lateral vestibulospinal tract:", "a": "Lateral vestibular nucleus; mostly ipsilateral; whole cord", "d": ["Medial and inferior vestibular nuclei; bilateral in the MLF", "Red nucleus; crossed; to C3", "Medullary RF; bilateral"], "e": "The LVST excites extensors for balance and posture.", "hy": true}, {"t": ["bst"], "lo": "Brainstem 2", "q": "Which tract receives NO input from cerebral cortex?", "a": "Lateral vestibulospinal tract", "d": ["Reticulospinal tracts", "Rubrospinal tract", "Corticospinal tract"], "e": "LVST input comes from the cerebellum and the vestibular apparatus (CN VIII).", "hy": false}, {"t": ["bst"], "lo": "Brainstem 1", "q": "The medial vestibulospinal tract…", "a": "Descends bilaterally in the MLF to the upper thoracic cord and adjusts the neck to head rotation", "d": ["Runs ipsilaterally through the whole cord to the leg extensors", "Crosses and stops at C3", "Arises in the pontine reticular formation"], "e": "It is driven by the semicircular canals and acts on axial (neck) LMNs.", "hy": false}, {"t": ["bst"], "lo": "Brainstem 1", "q": "The medial (pontine) reticulospinal tract…", "a": "Excites extensors (axial and leg) for postural support", "d": ["Inhibits extensors and facilitates flexors", "Controls finger movements", "Carries pain"], "e": "The lateral (medullary) RST does the opposite: it inhibits extensors.", "hy": false}, {"t": ["bst"], "lo": "Brainstem 1", "q": "The lateral (medullary) reticulospinal tract…", "a": "Inhibits extensors and facilitates flexors", "d": ["Excites axial extensors", "Is crossed and reaches C3", "Arises in the lateral vestibular nucleus"], "e": "It comes from the medullary reticular formation.", "hy": false}, {"t": ["bst"], "lo": "Brainstem 1", "q": "An anticipatory postural adjustment made BEFORE you lift your arm is mediated by…", "a": "Premotor (\"Set\") → reticulospinal tracts (feedforward)", "d": ["Vestibulospinal tracts (feedback)", "Rubrospinal tract", "Ia stretch reflex"], "e": "Vestibulospinal responses are feedback corrections after instability is detected.", "hy": false}, {"t": ["bst"], "lo": "Brainstem 3-4", "q": "The rubrospinal tract in humans…", "a": "Arises in the red nucleus, crosses, and reaches only about C3", "d": ["Is ipsilateral and runs the whole cord", "Arises in M1 layer V", "Descends in the MLF"], "e": "Its role in humans is unclear, and red nucleus damage gives cerebellar signs.", "hy": false}, {"t": ["bst", "cst"], "lo": "CST 1", "q": "Which descending tract supports fractionated, independent finger movements?", "a": "Lateral corticospinal tract", "d": ["Lateral vestibulospinal tract", "Medial reticulospinal tract", "Rubrospinal tract"], "e": "The brainstem–spinal tracts handle simple, axial and postural movements.", "hy": true}, {"t": ["posture"], "lo": "Brainstem 5-6", "q": "Decorticate posturing with normal eye movements indicates…", "a": "An extensive supratentorial (forebrain) lesion with the brainstem intact", "d": ["A lesion of the lower brainstem", "A spinal cord transection", "A peripheral neuropathy"], "e": "Decorticate means upper limbs flexed and lower limbs extended.", "hy": true}, {"t": ["posture"], "lo": "Brainstem 5-6", "q": "A patient changes from decorticate to decerebrate posturing. This means…", "a": "The lesion is progressing downward (e.g., central herniation), a worse prognosis", "d": ["The patient is improving", "The lesion is purely spinal", "Cortical function has returned"], "e": "Decerebrate posturing is the ominous sign.", "hy": true}, {"t": ["posture"], "lo": "Brainstem 6", "q": "After central herniation through the tentorial notch, expect…", "a": "Coma, fixed dilated pupils, absent eye movements, Cheyne–Stokes respiration", "d": ["Small reactive pupils and normal eye movements", "Purposeful withdrawal", "Isolated hand weakness"], "e": "Before herniation (diencephalic stage): lethargy and small, poorly reactive pupils.", "hy": false}, {"t": ["soma", "pcml"], "lo": "Somatotopy 2", "q": "Within the posterior funiculus at C7, the fasciculus cuneatus lies…", "a": "Lateral to the fasciculus gracilis", "d": ["Medial to the fasciculus gracilis", "Anterior to the anterior horn", "In the lateral funiculus"], "e": "Gracilis (leg) is medial and cuneatus (arm) lateral.", "hy": false}, {"t": ["soma", "cst"], "lo": "CST 1", "q": "In the lateral CST, leg fibers lie…", "a": "Lateral, with arm fibers medial", "d": ["Medial, with arm fibers lateral", "Anterior, with arm fibers posterior", "Mixed with no order"], "e": "The lamination is the same as in the cord ALS: leg lateral.", "hy": false}, {"t": ["soma", "cst"], "lo": "Somatotopy 2", "q": "In the posterior limb of the internal capsule, the CST fibers for the arm lie…", "a": "Anterior to those for the leg", "d": ["Posterior to those for the leg", "Lateral to the thalamus", "In the anterior limb"], "e": "Arm is anterior and leg posterior.", "hy": false}, {"t": ["soma", "pcml"], "lo": "Somatotopy 2", "q": "In the rostral medulla, leg fibers in the medial lemniscus lie…", "a": "Anterior (ventral), next to the pyramid", "d": ["Posterior, next to the 4th ventricle", "Lateral, next to the ALS", "In the inferior olive"], "e": "The ML runs vertically in the medulla, then rotates horizontal in the pons.", "hy": false}];
+/* ---- lecture topic cards, board stars, quiz bank ---- */
+const HYN=new Set(['iaf','awcC','awcL','pdx','ahC','ahL','plicS','plicM','vpl','pyR','pyC','mlR','alsR','lcC','lcT','lcL','ccM','mlP','bpP']);
+const star=id=>HYN.has(id)?'<span class="hy" title="Commonly tested on COMLEX/USMLE">*</span> ':'';
+const HYNOTE='<div class="hyn">* = commonly tested on COMLEX/USMLE</div>';
+const TOPIC_FOR={prg:['fibers','mechano'],fc:['soma'],fg:['soma'],ph:['fibers','indirect'],awc:['clin'],als:['soma','indirect','clin'],ngM:['soma'],ncM:['soma'],iaf:['soma'],mlR:['soma','clin'],alsR:['clin'],mlP:['soma','clin'],bpP:['clin'],mlM:['soma'],vpl:['indirect','clin'],plic:['soma','clin'],s1:['s1org','soma'],m1:['motorctx','antcst'],will:['motorctx'],ccM:['soma'],py:['clin'],pdx:['antcst','signs'],lc:['soma','signs'],ah:['lmn','signs','stretch','spindle','gto','cutaneous'],vestN:['vest'],rfP:['ret'],rn:['rubro'],pn:['ret'],sn:[],io:[]};
+const PTOPICS={pcml:['fibers','mechano','soma','s1org','clin'],stt:['fibers','indirect','soma','clin'],cst:['motorctx','antcst','signs','lmn','stretch','spindle','gto','cutaneous','vest','ret','rubro','posture','clin']};
+function topicsFor(id){return TOPIC_FOR[id]||TOPIC_FOR[id.replace(/[CTLMRP]+$/,'')]||TOPIC_FOR[id.slice(0,3)]||TOPIC_FOR[id.slice(0,2)]||(/^m1/.test(id)?TOPIC_FOR.m1:/^s1/.test(id)?TOPIC_FOR.s1:/^plic/.test(id)?TOPIC_FOR.plic:/^prg/.test(id)?TOPIC_FOR.prg:[])}
+const chips=ks=>{ks=[...new Set(ks)].filter(k=>TOPIC[k]);return ks.length?`<div class="ih" style="margin-top:8px">More from the lecture</div><div class="chips">${ks.map(k=>`<button class="chip" data-topic="${k}">${TOPIC[k].hy?'* ':''}${esc(TOPIC[k].h)}</button>`).join('')}</div>`:''};
+function showInfo(html,color,force){if(!INFOON&&!force)return;icard.innerHTML=`<button class="x" aria-label="Close">×</button>${html}`;icard.style.setProperty('--c',color||'#d9ccff');icard.hidden=false;icard.style.animation='none';icard.offsetWidth;icard.style.animation='';clearTimeout(icT);icard.scrollTop=0}
+function hideInfo(){icard.hidden=true;clearTimeout(icT)}
+let icBack=null;
+function topicCard(k,back){const t=TOPIC[k];if(!t)return;icBack=back||null;showInfo(`<div class="ih">Lecture topic${t.hy?' · board favorite':''}</div><h4>${t.hy?'* ':''}${esc(t.h)}</h4><ul>${t.b.map(x=>`<li>${x}</li>`).join('')}</ul>${back?'<button class="chip back" data-back>← Back</button>':''}${t.hy?HYNOTE:''}`,'#d9ccff',true)}
+icard.addEventListener('click',e=>{if(e.target.closest('.x'))return hideInfo();const c=e.target.closest('[data-topic]');if(c)return topicCard(c.dataset.topic,{html:icard.innerHTML.replace(/^<button class="x"[^>]*>×<\/button>/,''),c:icard.style.getPropertyValue('--c')});
+  if(e.target.closest('[data-back]')&&icBack){const b=icBack;icBack=null;showInfo(b.html,b.c,true)}});
+function nodeInfo(key,auto){const f=infoFor(key);if(!f)return;const id=key.split(':')[0],a=N[id]?.art;const sys=R&&curMode==='run'?P[R.pid].sys:null;
+  showInfo(`<div class="ih">${esc(N[id]?.lv==='cx'?'Cerebral cortex':LV[N[id]?.lv]?.name||'')}</div><h4>${star(id)}${f[0]}${key.includes(':')&&!key.endsWith(':M')?`, ${BODY[key.split(':')[1]]}`:''}</h4><p>${f[1]}</p>${a?`<div class="art">🩸 ${esc(ART[a])}${INFERRED.has(id)?' <span class="mut">(inferred, not stated on the slide)</span>':''}</div>`:''}${chips(topicsFor(id))}${HYN.has(id)?HYNOTE:''}`,sys?SYS[sys].css:null,curMode!=='run');
+  if(auto)icT=setTimeout(hideInfo,9000)}
+function pathInfo(force){const s=P[R.pid].sys,p=PINFO[s];showInfo(`<div class="ih">Pathway overview · board favorite</div><h4>* ${p.h}</h4><ul>${p.b.map(x=>`<li>${x}</li>`).join('')}</ul><div class="art">🩸 ${p.a}</div>${chips(PTOPICS[s])}${HYNOTE}`,SYS[s].css,force)}
+/* quiz bank */
+const QTAGS={ph:['stt','fiber'],ncM:['pcml','soma','fiber'],ngM:['pcml','soma','fiber'],vpl:['pcml','stt','art','clin'],s1:['cortex','pcml','soma'],m1:['cortex','cst'],ah:['lmn','reflex','cst']};
+const qtagsFor=id=>QTAGS[id]||QTAGS[id.slice(0,2)]||['clin'];
+function pickQ(tags){R.usedQ??=new Set();const pool=QB.map((q,i)=>({q,i})).filter(o=>!R.usedQ.has(o.i)&&o.q.t.some(t=>tags.includes(t)));if(!pool.length)return null;const o=pool[Math.random()*pool.length|0];R.usedQ.add(o.i);return o.q}
+function askMC(q,pts,done,head){R.phase='mcq';const opts=shuffle([q.a,...q.d]);
+  const pick=i=>{if(R.phase!=='mcq'||!opts[i])return;R.phase='mcqd';keyPick=null;const ok=opts[i]===q.a;if(ok){R.score+=pts;snd('name')}else snd('tilt');R.log.push({key:'q',ok});
+    const bs=panel.querySelectorAll('.ch');bs[opts.indexOf(q.a)].classList.add('ok');if(!ok)bs[i].classList.add('bad');
+    $('#mfb').innerHTML=`<div class="fb ${ok?'ok':'bad'}">${ok?`Correct, +${pts}. `:'Not quite. '}${esc(q.e)}</div><div class="row"><button class="btn big" data-act="next" data-primary>Continue</button></div>`;panel.querySelector('.meter').outerHTML=meter()};
+  keyPick=pick;show(`${runHead()}<div class="step">${esc(head)} · Objective: ${esc(q.lo)}${q.hy?' · <b class="hy">* board favorite</b>':''}</div><h2>${esc(q.q)}</h2><p class="small mut">+${pts}</p>${choices(opts,true)}<div id="mfb"></div>${meter()}`,{pick:v=>pick(+v),next:()=>{if(R.phase==='mcqd'){R.phase='wait';done()}}})}
+function lightning(done){const s=P[R.pid].sys,tags=s==='cst'?['bst','posture','reflex','soma','stt','pcml']:['bst','posture','reflex','lmn','cst','soma'];let n=0;
+  const next=()=>{n++;const q=n<=3&&pickQ(tags);if(!q)return done();askMC(q,100,next,`Lightning round ${n} of 3`)};next()}
+/* ---- pinball lights: chasing hole rims, lane sparks, level rollover rings, streak-colored ball, flashes ---- */
+const PAL=[0x5fd8c8,0xff2d78,0xa070ff,0xfff6dc],STREAKC=[0xfff6dc,0x5fd8c8,0xff2d78,0xa070ff];
+const lightGroup=new THREE.Group();scene.add(lightGroup);let RIMS=[],SPARKS=[],RINGS={};
+const sparkGeo=new THREE.SphereGeometry(.045,8,6);
+function buildLights(){clearGroup(lightGroup);RIMS=laneGroup.children.filter(o=>o.userData.rim);SPARKS=[];RINGS={};
+  for(const [a,m] of Object.entries(R.G))for(const b of m.keys()){const c=edgeCurve(a,b),n=Math.max(1,Math.round(c.getLength()/2.2));for(let i=0;i<n;i++){const s=new THREE.Mesh(sparkGeo,new THREE.MeshBasicMaterial({color:PAL[SPARKS.length%3],transparent:true,depthWrite:false}));lightGroup.add(s);SPARKS.push({s,c,ph:i/n+Math.random()*.1,sp:.18+Math.random()*.08})}}
+  for(const [lk,L] of Object.entries(LV)){if(!L.rx)continue;const [sx,sz]=STL[lk]||[L.rx,L.rz];const r=new THREE.Mesh(new THREE.TorusGeometry(1,.022,8,72),new THREE.MeshBasicMaterial({color:0xd9ccff,transparent:true,opacity:.22,depthWrite:false}));
+    r.rotation.x=Math.PI/2;r.scale.set(sx*1.08,sz*1.08,1);r.position.y=L.y;lightGroup.add(r);RINGS[lk]={r,y:L.y,lit:false}}}
+function flash(hex,amt=.55,dur=650){const c0=new THREE.Color(BG),c1=new THREE.Color(hex).lerp(c0,1-amt);tween(dur,k=>scene.background.copy(c1).lerp(c0,k),()=>scene.background.set(BG))}
+function bumpScore(){const s=panel.querySelector('.score');if(s){s.textContent=R.score.toLocaleString();s.animate([{transform:'scale(1.35)',color:'#fff'},{transform:'scale(1)'}],{duration:280})}}
+function rollover(lk){const g=RINGS[lk];if(!g)return;const c=SYS[P[R.pid].sys].c,first=!g.lit;g.lit=true;g.r.material.color.setHex(c);
+  const ring=g.r.clone();ring.material=g.r.material.clone();lightGroup.add(ring);tween(600,k=>{ring.scale.set(g.r.scale.x*(1+k*.6),g.r.scale.y*(1+k*.6),1);ring.material.opacity=.9*(1-k)},()=>{lightGroup.remove(ring);ring.material.dispose()});
+  if(first){R.score+=25;bumpScore();pop('ROLLOVER +25',true);coinSnd(12);flash(c,.25,400)}}
+let lastBallY=null;
+function lightsTick(now,dt){if(!R||curMode!=='run'||!lightGroup.children.length){lightGroup.visible=false;return}lightGroup.visible=true;const t=now/1000;
+  RIMS.forEach((m,i)=>{const near=ball.visible&&m.position.distanceTo(ball.position)<.9;m.material.emissive.setHex(near?0xffffff:PAL[(Math.floor(t*3)+i)%4]);m.material.emissiveIntensity=near?1.4:.55+.35*Math.sin(t*6+i)});
+  for(const k of SPARKS){k.ph=(k.ph+k.sp*dt*(R.phase==='roll'?1.6:1))%1;k.s.position.copy(k.c.getPoint(k.ph));k.s.material.opacity=.35+.35*Math.sin(k.ph*Math.PI)}
+  for(const g of Object.values(RINGS))g.r.material.opacity=g.lit?.55+.35*Math.sin(t*5+g.y):.18;
+  const y=ball.position.y;if(R.phase==='roll'&&lastBallY!=null)for(const [lk,g] of Object.entries(RINGS))if((lastBallY-g.y)*(y-g.y)<0)rollover(lk);lastBallY=R.phase==='roll'?y:null;
+  const sc=STREAKC[Math.min(3,R.streak-1)];ball.material.emissive.setHex(sc);ball.children[0].color?.setHex(sc);
+  if(R.fopts)bumpGroup.children.forEach((g,j)=>{if(j===R.sel)return;for(const c of g.children)if(c.isMesh&&!c.userData.pre)c.material.opacity=.3+.35*(.5+.5*Math.sin(t*8-j*2))})}
+/* ---- recap card at the end of each neuron ---- */
+const firstSent=h=>{const i=h.indexOf('. ');return i>0?h.slice(0,i+1):h};
+function recap(){if(!INFOON||!R||R.recapped===R.at)return;R.recapped=R.at;const seg=R.steps.slice((R.segStart??0)+1,R.at+1).filter(s=>!N[s.id].peri&&infoFor(s.key));if(!seg.length)return;
+  const last=seg[seg.length-1],sys=P[R.pid].sys,anyHY=seg.some(s=>HYN.has(s.id));
+  showInfo(`<div class="ih">Neuron ${R.ballNo} recap · ${esc(PINFO[sys].h)}</div><h4>${esc(nm(seg[0].key))} → ${esc(nm(last.key))}</h4><ul>${seg.map((s,i)=>{const f=infoFor(s.key),a=N[s.id].art;return `<li>${star(s.id)}<b>${f[0]}</b>: ${i===seg.length-1?f[1]:firstSent(f[1])}${a?`<br><span class="small">🩸 ${esc(ART[a])}${INFERRED.has(s.id)?' (inferred)':''}</span>`:''}</li>`}).join('')}</ul>${chips(seg.flatMap(s=>topicsFor(s.id)))}${anyHY?HYNOTE:''}`,SYS[sys].css)}
+/* ---- slide viewer: the current level's section, full size, with holes, path and ball ---- */
+const DIAGC={},SVIMG={};
+for(const [lk,L] of Object.entries(LV))if(L.kind){const im=new Image();im.src='slices/'+lk+'.webp';SVIMG[lk]=im}
+const sv=$('#slideview'),svc=sv.querySelector('canvas'),svx=svc.getContext('2d');let svBig=false,svOff=false;
+sv.querySelector('.big').onclick=()=>{svBig=!svBig;sv.classList.toggle('lg',svBig);sv.querySelector('.big').textContent=svBig?'⤡':'⤢'};
+function setSV(on){svOff=!on;if(!on)sv.hidden=true;const b=$('#svBtn');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+sv.querySelector('.x').onclick=()=>setSV(false);$('#svBtn').onclick=()=>setSV(svOff);
+const hx=n=>'#'+n.toString(16).padStart(6,'0');
+function svKey(){const t=R.phase==='roll'&&!R.next&&R.fopts?R.fopts[R.sel??0].b:R.cur,n=N[t.split(':')[0]];return LV[n.lv]?.kind&&!n.peri?t:R.cur}
+function svLevel(){if(curMode==='run'){if(!R||!ball.visible)return null;const atFork=R.phase==='roll'&&!R.next&&R.fopts,landing=R.phase==='land';if(!atFork&&!landing)return null;const n=N[svKey().split(':')[0]];return LV[n.lv]?.kind&&!n.peri?n.lv:null}return curLv&&LV[curLv]?.kind?curLv:null}
+function svTick(now){const lk=svLevel();const show=!!lk&&!svOff;sv.hidden=!show;if(!show)return;const L=LV[lk];
+  const [ex,ez]=STAIN?STL[lk]:[L.rx,L.rz];const W=sv.clientWidth-16||340,H=Math.round(W*ez/ex),dpr=devicePixelRatio||1;
+  if(svc.width!==Math.round(W*dpr)||svc.height!==Math.round(H*dpr)){svc.width=W*dpr;svc.height=H*dpr;svc.style.height=H+'px'}
+  const g=svx;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const src=STAIN?SVIMG[lk]:(DIAGC[lk]??=paint(L.kind,L.rx,L.rz));if(src&&(src.complete!==false))g.drawImage(src,0,0,W,H);
+  const P2=p=>[(p.x+ex)/(2*ex)*W,(p.z+ez)/(2*ez)*H],t=now/1000;
+  sv.querySelector('.ttl').textContent=L.name+(curMode==='run'&&R?.fopts&&!R.next?` · lane ${(R.sel??0)+1}`:'');
+  const keys=new Set();
+  if(curMode==='run'&&R?.G){const col=hx(SYS[P[R.pid].sys].c),k=svKey(),fork=R.phase==='roll'&&!R.next&&R.fopts;
+    for(const [a,m] of Object.entries(R.G))for(const kk of [a,...m.keys()])keys.add(kk);
+    for(const kk of keys){const id=kk.split(':')[0];if(!SYN.has(id)||N[id].lv!==lk)continue;const [x,y]=P2(pos(kk));g.fillStyle='#05030c99';g.strokeStyle='#d9ccff99';g.lineWidth=2;g.beginPath();g.arc(x,y,9,0,7);g.fill();g.stroke()}
+    const opts=fork?R.fopts.map((o,i)=>({k:o.b,i})):[{k,i:-1}];g.font='700 13px Barlow, sans-serif';g.textAlign='center';g.textBaseline='middle';
+    for(const o of opts){const id=o.k.split(':')[0];if(N[id].lv!==lk||N[id].peri)continue;const [x,y]=P2(pos(o.k)),aim=o.k===k,on=Math.sin(t*Math.PI*5)>0;
+      if(aim){const pulse=(t*1.6)%1;g.strokeStyle=col;g.globalAlpha=1-pulse;g.lineWidth=3;g.beginPath();g.arc(x,y,11+pulse*22,0,7);g.stroke();g.globalAlpha=1;g.fillStyle=on?col:'#fff6dc'}else g.fillStyle='#05030ccc';
+      g.strokeStyle=aim?'#170f2e':'#ffffff';g.lineWidth=aim?2:3;g.beginPath();g.arc(x,y,aim?(on?11:9):10,0,7);g.fill();g.stroke();
+      if(o.i>=0){g.fillStyle=aim?'#170f2e':'#fff';g.fillText(String(o.i+1),x,y+.5)}}
+    g.textAlign='start';g.textBaseline='alphabetic';
+  }else if(curMode==='explore'){g.font='600 11px Barlow, sans-serif';for(const k of Object.keys(nodeMesh)){const id=k.split(':')[0];if(N[id].lv!==lk)continue;const [x,y]=P2(pos(k)),les=EX.les.has(k),sel=EX.sel===k;
+      g.fillStyle=les?'#ffc23d':'#efe6cf';g.beginPath();g.arc(x,y,sel?7:5,0,7);g.fill();if(sel){g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(x,y,11,0,7);g.stroke()}
+      if(sel||svBig){g.fillStyle='#fff';g.strokeStyle='#170f2e';g.lineWidth=3;const tx=N[id].name.replace(/ \(.*\)$/,'');g.strokeText(tx,x+8,y-6);g.fillText(tx,x+8,y-6)}}}
+}
+function hideSink(){$('#sinkbar').hidden=true;if(R?.ring){scene.remove(R.ring);R.ring.geometry.dispose();R.ring=null}if(R)R.bKey=null}
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='b'&&R?.phase==='land'&&R.bKey&&!e.target.matches('input,select,textarea')){R.bKey();e.preventDefault()}});
+function land(){
+  R.phase='land';keyPick=null;clearGroup(bumpGroup);pickables=[];const k=R.cur,right=R.on;focus(pos(k).y,9);snd('ding');
+  const fk=right?null:R.steps[R.at].key,should=right?null:R.steps[R.at+1].key;
+  show(`${runHead()}<h2>The ball has landed on a nucleus</h2><p>Is this the right synapse for this signal?${R.hint?` <span class="mut">(${esc(nm(k))})</span>`:''}</p>
+  <div class="choices"><button class="ch" data-act="yes" data-primary><b>✓</b><span>Yes, sink it here</span></button><button class="ch" data-act="no"><b>✗</b><span>No, wrong nucleus: send it back</span></button></div><div id="lfb"></div>${meter()}`,{yes:()=>conf(true),no:()=>conf(false)});
+  keyPick=i=>{if(i<2)conf(i===0)};
+  const sb=$('#sinkbar');sb.hidden=false;sb.style.animation='none';sb.offsetWidth;sb.style.animation='';$('#sbYes').onclick=()=>conf(true);$('#sbNo').onclick=()=>conf(false);R.bKey=()=>conf(false);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.3,.04,10,40),new THREE.MeshBasicMaterial({color:0x5fd8c8,transparent:true,depthWrite:false}));ring.rotation.x=Math.PI/2;ring.position.copy(pos(k));scene.add(ring);R.ring=ring;
+  (function pulse(){if(R.ring!==ring)return;tween(900,q=>{ring.scale.setScalar(1+q*.9);ring.material.opacity=1-q},pulse)})();
+  function conf(yes){if(R.phase!=='land')return;R.phase='wait';keyPick=null;hideSink();const bs=panel.querySelectorAll('.ch'),fb=(ok,t)=>{$('#lfb').innerHTML=`<div class="fb ${ok?'ok':'bad'}">${t}</div>`;panel.querySelector('.meter').outerHTML=meter()};
+    if(right){bs[0].classList.add('ok');R.log.push({key:k,ok:yes});
+      if(yes){const pts=Math.round((200+100*R.forkOk)*R.streak*(R.hint?.5:1));R.score+=pts;R.streak=Math.min(4,R.streak+1);pop('+'+pts,true);fb(true,`Correct synapse: +${pts}${R.forkOk?` (includes ${R.forkOk} clean turn${R.forkOk>1?'s':''})`:''}`)}
+      else{R.streak=1;bs[1].classList.add('bad');snd('tilt');fb(false,`This was the right one. The ball sinks with no points.`)}
+      R.forkOk=0;later(()=>sink(()=>nameIt(R.steps[R.at])),yes?700:2200)}
+    else{R.log.push({key:k,ok:!yes});
+      if(!yes){R.caught??=new Set();const fresh=!R.caught.has(k);R.caught.add(k);if(fresh)R.score+=50;bs[1].classList.add('ok');snd('name');pop(fresh?'Good catch +50':'Good catch',true);fb(true,`Good catch${fresh?'':' (already caught this one, no points)'}. That is the ${esc(nm(k))}. The wrong turn was at the ${esc(nm(fk))}: the signal should go to the ${esc(nm(should))}.`)}
+      else{R.streak=1;bs[0].classList.add('bad');bs[1].classList.add('ok');snd('tilt');pop('TILT',false);fb(false,`Tilt! That is the ${esc(nm(k))}. The wrong turn was at the ${esc(nm(fk))}: the signal should go to the ${esc(nm(should))}.`)}
+      R.forkOk=0;nodeInfo(k);later(rewind,yes?3200:2600)}}
+}
+function rewind(){const f=R.steps[R.at].key;R.trail.length=R.wrongMark;R.on=true;R.cur=f;trail();arc(pos(f),700,()=>{hiLevel(N[R.steps[R.at].id].lv);arrive()})}
+/* plunger: hold to charge (power swings), release to launch */
+function plunger(){
+  R.phase='plunger';R.hint=false;R.base=ball.position.clone();R.power=0;R.charging=false;keyPick=null;clearGroup(bumpGroup);pickables=[];
+  focus(R.base.y,10,R.base.x*.85);hiLevel(N[R.steps[R.at].id].lv);
+  const first=R.ballNo===1;
+  show(`${runHead()}<h2>${first?(P[R.pid].sys==='cst'?'Ball 1: the upper motor neuron':'Ball 1: the first-order neuron'):`Ball ${R.ballNo}: launch the next neuron`}</h2>
+  <p>${first?(P[R.pid].sys==='cst'?'Pull the plunger to fire the motor command.':'Pull the plunger to fire the receptor.'):`The signal crossed a synapse at the ${esc(synName(R.steps[R.at].id))}. Launch neuron ${R.ballNo} from that hole.`}</p>
+  <div class="pbar"><i id="pfill"></i><b></b></div>
+  <div class="row"><button class="btn big" id="plg">Hold to pull, release to launch</button></div>${meter()}`,{});
+  const b=$('#plg');b.addEventListener('pointerdown',e=>{e.preventDefault();charge()});b.addEventListener('pointerup',release);b.addEventListener('pointerleave',()=>{if(R.charging)release()});
+}
+function charge(){if(R?.phase!=='plunger'||R.charging)return;R.charging=true;R.t0=performance.now()}
+function release(){if(R?.phase!=='plunger'||!R.charging)return;R.charging=false;R.phase='launch';const p=R.power,skill=p>.72&&p<.88;
+  snd(skill?'skill':'launch');if(skill){R.score+=50;pop('Skill shot +50',true)}
+  const top=R.base.clone().add(new THREE.Vector3(0,.4+p*.8,0));tween(220,k=>ball.position.lerpVectors(R.base.clone().add(new THREE.Vector3(0,-p*.35,0)),top,k),()=>arc(R.base,320,depart))}
+addEventListener('keydown',e=>{if(e.key===' '&&R?.phase==='plunger'&&curMode==='run'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)charge()}},true);
+addEventListener('keyup',e=>{if(e.key===' '&&R?.phase==='plunger'&&curMode==='run'){e.preventDefault();release()}},true);
+function runHead(){const p=P[R.pid],lv=N[R.cur.split(':')[0]].lv;
+  return `<div class="stim"><span class="dot" style="background:${SYS[p.sys].css}"></span> ${esc(p.stim.replace('{B}',BODY[R.b]))}</div><div class="step">Ball ${R.ballNo} of ${R.balls} · ${esc(lv==='cx'?'Cerebral cortex':LV[lv].name)}</div>`}
+const meter=()=>`<div class="meter"><span class="score">${R.score.toLocaleString()}</span><span>Streak ×${R.streak}</span></div>`;
+function sink(done){R.phase='sink';snd('sink');const p0=ball.position.clone();burst(p0,[SYS[P[R.pid].sys].c,0xfff6dc],30,1.8,800);flash(SYS[P[R.pid].sys].c,.5,800);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(.24,.04,10,40),new THREE.MeshBasicMaterial({color:0xfff6dc,transparent:true}));rim.rotation.x=Math.PI/2;rim.position.copy(p0);scene.add(rim);
+  tween(550,k=>{ball.scale.setScalar(1-k*.9);ball.position.set(p0.x,p0.y-.3*k,p0.z);rim.scale.setScalar(1+k*1.5);rim.material.opacity=1-k},()=>{scene.remove(rim);rim.geometry.dispose();ball.visible=false;done()})}
+function nameIt(st){
+  const last=R.at>=R.steps.length-1,cont=()=>{if(last)finish();else if(cfg.bonus&&N[st.id].art)bonus(st);else nextBall()},after=()=>{if(cfg.level==='quiz'){const q=pickQ(qtagsFor(st.id));if(q)return askMC(q,100,cont,'Lecture question')}cont()};
+  if(!NAMEQ[st.id]){recap();return after()}
+  R.phase='name';const right=synName(st.id);R.nopts=shuffle([right,...NAMEQ[st.id]]);
+  const pick=i=>{if(R.phase!=='name'||!R.nopts[i])return;R.phase='wait';keyPick=null;const ok=R.nopts[i]===right;if(ok){R.score+=150;snd('name')}else snd('tilt');
+    const bs=panel.querySelectorAll('.ch');bs[R.nopts.indexOf(right)].classList.add('ok');if(!ok)bs[i].classList.add('bad');
+    panel.querySelector('.meter').outerHTML=meter();recap();later(after,ok?1000:1800)};
+  keyPick=pick;
+  show(`${runHead()}<h2>Name the nucleus you just sank into</h2><p class="small mut">+150 for the right name.</p>${choices(R.nopts,true)}${meter()}`,{pick:v=>pick(+v)});
+}
+function nextBall(){R.ballNo++;ball.position.copy(pos(R.steps[R.at].key));ball.scale.setScalar(.1);ball.visible=true;tween(350,k=>ball.scale.setScalar(.1+.9*k),plunger)}
+function bonus(st){
+  R.phase='bonus';const a=N[st.id].art;R.bopts=shuffle([a,...shuffle(Object.keys(ART).filter(k=>k!==a)).slice(0,3)]);
+  const pick=i=>{if(R.phase!=='bonus'||!R.bopts[i])return;R.phase='wait';keyPick=null;const ok=R.bopts[i]===a;if(ok)R.score+=50;
+    const bs=panel.querySelectorAll('.ch');bs[R.bopts.indexOf(a)].classList.add('ok');if(!ok)bs[i].classList.add('bad');
+    panel.querySelector('.meter').outerHTML=meter();later(nextBall,ok?700:1500)};
+  keyPick=pick;
+  show(`${runHead()}<h2>Bonus: which artery supplies the ${esc(N[st.id].name.toLowerCase())}?</h2>${choices(R.bopts.map(k=>ART[k]),true)}<div class="row"><button class="btn" data-act="skip">Skip</button></div>${meter()}`,
+  {pick:v=>pick(+v),skip:()=>{if(R.phase==='bonus'){R.phase='wait';keyPick=null;nextBall()}}});
+}
+function finish(){
+  if(cfg.level==='quiz'&&!R.lightDone){R.lightDone=true;return lightning(finish)}
+  recap();R.phase='done';hiLevel(null);keyPick=null;const p=P[R.pid],t=teams[active].n;award(R.score);
+  const right=R.log.filter(l=>l.ok).length;
+  const rows=R.steps.filter(s=>!N[s.id].peri).map(s=>`<tr><td>${esc(N[s.id].lv==='cx'?'Cortex':LV[N[s.id].lv].name)}</td><td>${s.syn?'<b>':''}${esc(nm(s.key))}${s.syn?' (synapse)</b>':''}</td><td>${esc(ART[N[s.id].art]||'')}</td></tr>`).join('');
+  const end=p.sys==='cst'?`the ${BODY[R.b]} ${p.reg==='UE'?'hand':'foot'} moves`:`the patient feels it on the ${BODY[R.b]}`;
+  show(`<h2>Signal delivered: ${esc(end)}</h2><div class="fb ok">${esc(t)} scores ${R.score.toLocaleString()} (${right} of ${R.log.length} shots clean)</div>
+  <h3>The route</h3><table><thead><tr><th>Level</th><th>Structure</th><th>Artery</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="row"><button class="btn big" data-act="again" data-primary>Next team, new pathway</button><button class="btn" data-act="same">Same pathway again</button></div>`,
+  {again:()=>{nextTeam();const ks=Object.keys(P);cfg.pid=ks[(ks.indexOf(cfg.pid)+1)%ks.length];runSetup()},same:()=>{nextTeam();startRun()}});
+  focus(1,34);trail();burst(pos(R.steps[R.steps.length-1].key),[0x5fd8c8,0xff2d78,0xa070ff,0xfff6dc],90,3,1600);
+}
+
+/* ---- blockages: a hidden lesion on the route stops the ball; answer lesion questions ---- */
+const MODT={pcml:'lost vibration, proprioception, fine touch',stt:'lost pain and temperature',cst:'UMN weakness: spastic, brisk reflexes, Babinski',lmn:'LMN weakness: flaccid, atrophy, fasciculations'};
+function blocked(h){
+  R.phase='blocked';const st=R.steps[h],p=P[R.pid];R.at=h;trail();snd('tilt');pop('BLOCKED',false);
+  const wall=new THREE.Mesh(new THREE.TorusKnotGeometry(.16,.06,64,8),new THREE.MeshStandardMaterial({color:0xffc23d,emissive:0x5a3d00}));wall.position.copy(pos(st.key));bumpGroup.add(wall);
+  tween(300,k=>ball.scale.setScalar(1-.5*k));
+  const part=s=>`${cap(BODY[s])} ${p.reg==='UE'?'arm':'leg'}`,o=opp(R.b);
+  const mod=p.sys==='cst'&&/^ah/.test(st.id)?'lmn':p.sys,others=['pcml','stt',p.sys==='cst'?(mod==='lmn'?'cst':'lmn'):'cst'].filter(m=>m!==mod);
+  const right=`${part(R.b)}: ${MODT[mod]}`;
+  const q1=shuffle([right,`${part(o)}: ${MODT[mod]}`,`${part(R.b)}: ${MODT[others[0]]}`,`${part(o)}: ${MODT[others[1]]}`]);
+  const rel=st.s==='M'?'Midline: crossing fibers':st.s===R.b?'Same side as the deficit (ipsilateral)':'Opposite side from the deficit (contralateral)';
+  const q2=['Same side as the deficit (ipsilateral)','Opposite side from the deficit (contralateral)','Midline: crossing fibers'];
+  const qs=[{h:`Blocked at the ${nm(st.key)}. What deficit does the patient have?`,o:q1,a:right,pts:200},{h:'Where is the lesion relative to the deficit?',o:q2,a:rel,pts:150}];
+  if(N[st.id].art){const a=ART[N[st.id].art];qs.push({h:`Which artery supplies the ${N[st.id].name.toLowerCase()} here?`,o:shuffle([a,...shuffle(Object.values(ART).filter(x=>x!==a)).slice(0,3)]),a,pts:100})}
+  focus(pos(st.key).y,10);hiLevel(N[st.id].lv);
+  let qi=0;const ask=()=>{const q=qs[qi];R.phase='lq';
+    const pick=i=>{if(R.phase!=='lq'||!q.o[i])return;R.phase='wait';keyPick=null;const ok=q.o[i]===q.a;if(ok){R.score+=q.pts;snd('name')}else snd('tilt');R.log.push({key:st.key,ok});
+      const bs=panel.querySelectorAll('.ch');bs[q.o.indexOf(q.a)].classList.add('ok');if(!ok)bs[i].classList.add('bad');panel.querySelector('.meter').outerHTML=meter();
+      later(()=>{qi++;if(qi<qs.length)ask();else lost(st)},ok?900:1800)};
+    keyPick=pick;show(`${runHead()}<div class="fb bad">Blockage! The signal stops at the ${esc(nm(st.key))}.</div><h2>${esc(q.h)}</h2><p class="small mut">+${q.pts} · question ${qi+1} of ${qs.length}</p>${choices(q.o,true)}${meter()}`,{pick:v=>pick(+v)})};
+  ask();
+}
+function lost(st){
+  if(INFOON)showInfo(`<div class="ih">After a lesion</div><h4>Review the deficit</h4><p>Work out the side, the modality, and UMN vs LMN signs for this lesion.</p>${chips(['signs','clin',...topicsFor(st.id)])}${HYNOTE}`,'#ffc23d');
+  R.phase='done';hiLevel(null);keyPick=null;award(R.score);const les=new Set([st.key]);
+  show(`<h2>Signal lost at the ${esc(nm(st.key))}</h2><div class="fb ok">${esc(teams[active].n)} scores ${R.score.toLocaleString()}</div>
+  <h3>Everything this lesion knocks out</h3>${defHTML(les)}${legend}
+  <div class="row"><button class="btn big" data-act="again" data-primary>Next team, new pathway</button><button class="btn" data-act="ex">Open this lesion in Explore</button></div>`,
+  {again:()=>{nextTeam();const ks=Object.keys(P);cfg.pid=ks[(ks.indexOf(cfg.pid)+1)%ks.length];runSetup()},ex:()=>{EX.les=les;EX.sel=st.key;setMode('explore')}});
+  focus(1,34);
+}
+/* ================= Lesion lab ================= */
+let order=shuffle(CASES.map((_,i)=>i)),ci=0,C=null;
+const siteName=o=>SITES[o.id].name+(o.side==='M'?'':`, ${BODY[o.side]}`);
+function blob(o){return{pts:o.keys.map(pos),r:.17,les:1,name:siteName(o)}}
+function startCase(){
+  epoch++;const c=CASES[order[ci%CASES.length]],s=Math.random()<.5?'R':'L';
+  const opts=shuffle(c.o.map(([id,m],k)=>{const side=m==='s'?s:m==='o'?opp(s):'M';return{id,side,keys:SITES[id].nodes(side),ok:k===0}}));
+  C={c,s,opts,phase:'ask',hint:false};clearGroup(tubeGroup);ball.visible=false;
+  bumpers(opts.map(blob),labPick);keyPick=labPick;const ys=opts.flatMap(o=>o.keys.map(k=>pos(k).y)),lo=Math.min(...ys),hi=Math.max(...ys);focus((lo+hi)/2,Math.min(40,Math.max(11,(hi-lo)*1.5+9)));renderCase();
+}
+const vig=()=>esc(C.c.v.replaceAll('{S}',BODY[C.s]).replaceAll('{O}',BODY[opp(C.s)]));
+function renderCase(){show(`<div class="step">Case ${ci%CASES.length+1} of ${CASES.length}</div><h2>${esc(C.c.t)}</h2><p class="vig">${vig()}</p><p>Where is the lesion? The amber markers in the model are the candidates.</p>${choices(C.opts.map(siteName),C.hint)}
+  <div class="row"><button class="btn" data-act="hint">${C.hint?'Names shown':'Show names (half points)'}</button><button class="btn" data-act="back">Back to pinball setup</button></div>`,
+  {back:()=>{clearGroup(bumpGroup);clearGroup(tubeGroup);pickables=[];keyPick=null;runSetup()},pick:v=>labPick(+v),hint:()=>{if(C.phase!=='ask')return;C.hint=true;showNames(true);renderCase()}})}
+function labPick(i){
+  if(C.phase!=='ask'||!C.opts[i])return;C.phase='done';keyPick=null;
+  const o=C.opts[i],ans=C.opts.find(x=>x.ok),ai=C.opts.indexOf(ans),pts=o.ok?(C.hint?100:200):0;award(pts);
+  const les=new Set(ans.keys);bumpers([{...blob(ans),letter:'ABCD'[ai]}],()=>{});pickables=[];drawTraces(()=>true,les);
+  show(`<div class="step">Case ${ci%CASES.length+1} of ${CASES.length}</div><h2>${esc(C.c.t)}</h2><p class="vig">${vig()}</p>
+  <div class="fb ${o.ok?'ok':'bad'}">${o.ok?`Correct, +${pts} for ${esc(teams[active].n)}`:`Not quite. It's ${'ABCD'[ai]}`}: ${esc(siteName(ans))}</div>
+  <p class="note">${esc(C.c.n)}</p><h3>What the model predicts</h3>${defHTML(les)}${legend}
+  <p class="small mut">Bright tube = pathway intact up to the lesion; faded tube = cut off downstream.</p>
+  <div class="row"><button class="btn big" data-act="next" data-primary>Next case, next team</button><button class="btn" data-act="back">Back to pinball setup</button></div>`,
+  {next:()=>{ci++;nextTeam();startCase()},back:()=>{clearGroup(bumpGroup);clearGroup(tubeGroup);pickables=[];runSetup()}});
+}
+
+/* ================= Explore ================= */
+const EX={sys:{pcml:1,stt:1,cst:1},reg:{UE:1,LE:1},b:{R:1,L:1},les:new Set(),sel:null};
+function exDraw(){
+  drawTraces(t=>EX.sys[P[t.pid].sys]&&EX.reg[P[t.pid].reg]&&EX.b[t.b],EX.les);
+  for(const [k,m] of Object.entries(nodeMesh)){const l=EX.les.has(k);m.material.color.set(l?0xffc23d:0xefe6cf);m.scale.setScalar(l?1.9:1)}
+}
+function exploreSetup(){
+  epoch++;nodeGroup.visible=true;pickables=nodeGroup.children;focus(1,34);
+  onPick=d=>{const k=d.key;EX.sel=k;hiLevel(N[k.split(':')[0]].lv);EX.les.has(k)?EX.les.delete(k):EX.les.add(k);selLabel.element.textContent=nm(k);selLabel.position.copy(pos(k));selLabel.visible=true;exDraw();renderEx()};
+  if(EX.sel){selLabel.element.textContent=nm(EX.sel);selLabel.position.copy(pos(EX.sel));selLabel.visible=true}exDraw();renderEx();
+}
+function renderEx(){if(EX.sel){const o=INFOON;INFOON=true;nodeInfo(EX.sel);INFOON=o}else hideInfo();
+  const tg=(grp,k,t)=>`<button class="opt${EX[grp][k]?' on':''}" data-act="tg" data-v="${grp}.${k}">${t}</button>`;
+  let info='<p class="mut">Click any dot in the model to see what it is and drop a lesion there. Click it again to remove the lesion.</p>';
+  if(EX.sel){const [id]=EX.sel.split(':'),uses=[...new Set(TRACES.filter(t=>t.keys.includes(EX.sel)).map(t=>`${P[t.pid].name} (${BODY[t.b]} body)`))];
+    info=`<div class="vig"><b>${esc(nm(EX.sel))}</b><br><span class="small">${esc(N[id].lv==='cx'?'Cerebral cortex':LV[N[id].lv].name)} · ${esc(ART[N[id].art]||'No artery listed')}</span><br><span class="small mut">Carries: ${esc(uses.join('; ')||'n/a')}</span></div>`}
+  show(`<h2>Explore &amp; learn</h2><p class="small mut">Click any structure to read the lecture summary and its blood supply, and to drop a lesion there. Drag to rotate, scroll to zoom, right-drag to pan.</p>
+  <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">${tg('sys','pcml','PCML')}${tg('sys','stt','ALS')}${tg('sys','cst','CST')}</div>
+  <div class="grid" style="margin-top:8px">${tg('reg','UE','Arm')}${tg('reg','LE','Leg')}${tg('b','R','Right body')}${tg('b','L','Left body')}</div>
+  ${legend}<h3>Selected</h3>${info}
+  <h3>Lecture topics</h3><p class="small mut">* = commonly tested on COMLEX/USMLE</p><div class="grid">${Object.entries(TOPIC).map(([k,t])=>`<button class="opt" data-act="topic" data-v="${k}">${t.hy?'* ':''}${esc(t.h)}</button>`).join('')}</div>
+  <div class="row"><button class="btn" data-act="clr">Clear lesions (${EX.les.size})</button></div>
+  <h3>Predicted deficits</h3>${defHTML(EX.les)}<p class="small mut" style="margin-top:18px">Stained sections are the drawing-workshop images, placed at L4, T10, C7, caudal and rostral medulla, caudal pons, midbrain and an axial forebrain slice. Tract positions are hand-placed on each image.</p>`,
+  {topic:v=>topicCard(v),tg:v=>{const [g,k]=v.split('.');EX[g][k]=EX[g][k]?0:1;exDraw();renderEx()},clr:()=>{EX.les.clear();EX.sel=null;selLabel.visible=false;exDraw();renderEx()}});
+}
+
+/* ================= modes ================= */
+let curMode='run';
+let curLv=null;
+function hiLevel(k){curLv=k;nucGroup.children.forEach(o=>{if(o.userData.lv)o.visible=o.userData.lv===k});for(const [lk,o] of Object.entries(lvlLab))o.element.classList.toggle('on',lk===k)}
+function applyView(){buildNuc();diagObjs.forEach(o=>o.visible=!STAIN);stainObjs.forEach(o=>o.visible=STAIN);for(const [k,m] of Object.entries(nodeMesh))m.position.copy(pos(k));document.querySelectorAll('.viewsw button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='s')===STAIN))}
+document.querySelector('.viewsw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||(b.dataset.v==='s')===STAIN)return;STAIN=b.dataset.v==='s';applyView();setMode(curTab)});
+let curTab='run';
+function setMode(m){
+  curTab=m;if(m==='quiz'){cfg.level='quiz';m='run'}else if(m==='run')cfg.level='learn';
+  epoch++;curMode=m;hiLevel(null);tweens.length=0;ball.scale.setScalar(1);if(R)R.phase='idle';anim=null;ball.visible=false;clearGroup(bumpGroup);clearGroup(tubeGroup);clearGroup(laneGroup);clearGroup(coinGroup);clearGroup(lightGroup);scene.background.set(BG);hideSink();hideInfo();nodeGroup.visible=false;selLabel.visible=false;pickables=[];keyPick=null;onPick=()=>{};
+  document.querySelectorAll('.tabs:not(.viewsw) button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===curTab));
+  if(m==='run')runSetup();else if(m==='lab')startCase();else exploreSetup();
+}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
+$('#nucLegend').innerHTML='<b style="font-weight:700">Nuclei by pathway</b>'+Object.values(NUC_T).map(t=>`<span><i style="${t.c?`background:${t.c};`:'border:2px dashed #fff;'}${t.ring?`box-shadow:0 0 0 2px ${t.ring};`:''}"></i>${esc(t.n)}</span>`).join('');
+$('#nucBtn').addEventListener('click',e=>{NUCON=!NUCON;e.currentTarget.classList.toggle('on',NUCON);e.currentTarget.setAttribute('aria-pressed',NUCON);buildNuc()});
+renderTeams();applyView();setMode('run');
+}
+</script>
+</body></html>

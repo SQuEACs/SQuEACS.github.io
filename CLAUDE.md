@@ -9,6 +9,7 @@ Whenever a live game is changed, make the same change to its teacher/classroom v
 - **Skull Detective** (unlisted for now: not in the menu, home page, sitemap, or `sw.js`, and set to noindex): the live game is `skull-detective.html`; the unlisted classroom edition is `skull-detective-classroom.html` (with `skull-detective-teachers.html`). Both load the same `skull-detective-data.js`, `-art.js`, `.js`, and `.css` (the classroom page sets `window.SD_CLASSROOM`); bump `?v=` on both pages (and in `sw.js` once listed). Lab CT renders go in `assets/skull-detective/` and are listed under each skull's `ct` in the data file.
 - **Inside the Tadpole** (unlisted for now, same as Skull Detective): the live game is `inside-the-tadpole.html`; the unlisted classroom edition is `inside-the-tadpole-classroom.html` (with `inside-the-tadpole-teachers.html`). Both load the same `inside-the-tadpole-data.js`, `-art.js`, `.js`, and `.css` (the classroom page sets `window.TP_CLASSROOM`); bump `?v=` on both pages (and in `sw.js` once listed). Real CT slice images go in `assets/inside-the-tadpole/` and are listed in `CT` in the data file.
 - **Anatomy Lab** (unlisted, same as Skull Detective): `anatomy-lab/index.html`, a grades 4-8 lab with four stations (Inside the Tadpole, Skull Detective, a fossil timeline, Build-a-Chimera). It loads `../inside-the-tadpole-data.js` and `-art.js`, so check it still works when those change. No classroom edition yet; when one is added, the same rule applies.
+- **Neuraxis Run** (unlisted, same as Skull Detective; share by link only): `neuraxis-run/index.html` plus stained-section images in `neuraxis-run/slices/`, a 3D pathway pinball game for a med-school Ascending/Descending Pathways lecture. Self-contained (three.js from jsdelivr). The slice images are course material. No classroom edition.
 - **Otter Evolution**: `otter-game.html` and `otter-game.js`. It has no teacher version yet; if one is added, the same rule applies.
 
 GitHub Pages serves `main` directly, so changes go live when merged.
@@ -19,4 +20,4 @@ GitHub Pages serves `main` directly, so changes go live when merged.
 
 ## Versions and changelog
 
-Every game release gets an entry in `CHANGELOG.md` (in the same pull request) and, after it merges, a tag on `main` named `<game>-v<number>`: `mammal-mystery`, `otter-evolution`, `tadpole-trek`, `skull-detective`, `inside-the-tadpole`, `anatomy-lab`. Push tags with `git push origin <tag>`.
+Every game release gets an entry in `CHANGELOG.md` (in the same pull request) and, after it merges, a tag on `main` named `<game>-v<number>`: `mammal-mystery`, `otter-evolution`, `tadpole-trek`, `skull-detective`, `inside-the-tadpole`, `anatomy-lab`, `neuraxis-run`. Push tags with `git push origin <tag>`.

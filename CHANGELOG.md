@@ -107,3 +107,12 @@ Grades 4-8 lab that combines Inside the Tadpole, Skull Detective, a Shared Bones
 
 ### v1 (Dec 2, 2026)
 - First draft: one example activity per station (Observe, Infer, Explain, Test), grades 4-5 and 6-8 levels, earned chimera parts, and a field notebook [#37].
+
+## Neuraxis Run (unlisted)
+
+3D pathway pinball for the medical-school Ascending/Descending Pathways lecture (`neuraxis-run/`). Not in the menu, home page, sitemap or offline cache, and set to noindex; only people with the link can find it.
+
+### v1 (Dec 8, 2026)
+- First release. Three levels: Explore & learn, Pinball with recap pop-ups, and a Quiz game with lecture questions tagged by learning objective.
+- Steer the signal ball through PCML, spinothalamic and corticospinal lanes, sink it in the right nucleus and name it; stained-section slide viewer shows the level at each fork and landing.
+- Topic cards from the lecture notes, with * marking topics commonly tested on COMLEX/USMLE.

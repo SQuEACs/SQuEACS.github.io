@@ -56,7 +56,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,410px)
 @keyframes icIn{from{transform:translateX(-20px);opacity:0}}
 #slideview{position:absolute;top:12px;right:12px;z-index:19;animation:svIn .3s cubic-bezier(.2,1.3,.4,1);width:min(380px,44%);background:#0d0820f0;border:1px solid var(--line);border-radius:14px;padding:6px 8px 8px;box-shadow:0 8px 30px #000a;transition:width .25s}
 @keyframes svIn{from{transform:translateY(-16px) scale(.94);opacity:0}}
-details.fpath{border:1px solid var(--line);border-radius:10px;margin:6px 0;padding:6px 10px}details.fpath summary{cursor:pointer;font-weight:600;display:flex;align-items:center;gap:8px}details.fpath summary i{width:10px;height:10px;border-radius:50%;flex:none}details.fpath ol{margin:8px 0 2px;padding-left:20px;font-size:14px;line-height:1.45}details.fpath li{margin:4px 0}details.fpath li.fx{color:#ffc23d}details.fpath li.fx b{color:#ffc23d}
+details.fpath{border:1px solid var(--line);border-radius:10px;margin:6px 0;padding:6px 10px}details.fpath summary{cursor:pointer;font-weight:600;display:flex;align-items:center;gap:8px}details.fpath summary i{width:10px;height:10px;border-radius:50%;flex:none}details.fpath ol{margin:8px 0 2px;padding-left:20px;font-size:14px;line-height:1.45}details.fpath li{margin:4px 0}details.fpath li.fx{color:#ffc23d}details.fpath li.fx b{color:#ffc23d}details.fpath li.fs b{color:var(--pc)}details.fpath .fsyn{margin:6px 0 0}
 #slideview.lg{width:min(760px,78%)}#slideview[hidden]{display:none}#slideview canvas{display:block;width:100%;border-radius:8px}
 #slideview .hd{display:flex;align-items:center;gap:6px;font:700 16px/1.2 'Barlow Condensed',sans-serif;padding:0 2px 5px}#slideview .ttl{flex:1}
 #slideview button,#svOpen{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;cursor:pointer;font-size:15px;line-height:1;padding:4px 8px}
@@ -980,57 +980,58 @@ function exDraw(){
 }
 function exploreSetup(){
   epoch++;nodeGroup.visible=true;pickables=nodeGroup.children;focus(1,34);
-  onPick=d=>{const k=d.key;EX.sel=k;hiLevel(N[k.split(':')[0]].lv);EX.les.has(k)?EX.les.delete(k):EX.les.add(k);selLabel.element.textContent=nm(k);selLabel.position.copy(pos(k));selLabel.visible=true;exDraw();renderEx()};
+  onPick=d=>{const k=d.key;EX.sel=k;hiLevel(N[k.split(':')[0]].lv);selLabel.element.textContent=nm(k);selLabel.position.copy(pos(k));selLabel.visible=true;exDraw();renderEx()};
   if(EX.sel){selLabel.element.textContent=nm(EX.sel);selLabel.position.copy(pos(EX.sel));selLabel.visible=true}exDraw();renderEx();
 }
+const FPOPEN=new Set();panel.addEventListener('toggle',e=>{const d=e.target;if(d.matches?.('details.fpath'))d.open?FPOPEN.add(d.dataset.i):FPOPEN.delete(d.dataset.i)},true);
 const FULLPATH=[
- {sys:'pcml',h:'PCML: touch, vibration, proprioception',steps:[
-  ['Receptor','Low-threshold mechanoreceptors and muscle spindles in the skin, joints and muscles (Aβ / group II and Ia fibers).'],
-  ['Neuron 1 cell body','Posterior root ganglion (pseudounipolar, no synapse here).'],
-  ['Enters cord','Medial division of the posterior root entry zone.'],
+ {sys:'pcml',h:'PCML: touch, vibration, proprioception',syn:'Nucleus gracilis or cuneatus → VPL nucleus of the thalamus → S1',steps:[
+  ['Receptor','Low-threshold mechanoreceptors and muscle spindles in skin, joints and muscles (large, heavily myelinated fibers).'],
+  ['Neuron 1 cell body','Posterior root ganglion. Pseudounipolar, so <b>no synapse</b> here.'],
+  ['Enters cord','Medial division of the posterior root entry zone. Collaterals synapse in the spinal gray at, above or below entry for reflexes (fasciculus proprius).'],
   ['Ascends','<b>Ipsilateral</b> posterior funiculus: fasciculus gracilis (below T6, leg) or fasciculus cuneatus (T6 and above, arm). Posterior spinal artery.'],
-  ['Synapse 1 (neuron 2)','Nucleus gracilis (leg) or nucleus cuneatus (arm), caudal medulla.'],
+  ['Synapse 1','<b>Nucleus gracilis</b> (leg) or <b>nucleus cuneatus</b> (arm), caudal medulla. Neuron 2 cell body.','s'],
   ['Crosses','Internal arcuate fibers cross the midline in the caudal medulla (sensory decussation).','x'],
   ['Ascends','<b>Contralateral</b> medial lemniscus: medulla (beside the midline, behind the pyramid), pons (turns horizontal in the basal tegmentum), midbrain (moves lateral).'],
-  ['Synapse 2 (neuron 3)','VPL nucleus of the thalamus (thalamogeniculate a.).'],
+  ['Synapse 2','<b>VPL nucleus</b> (ventral posterolateral) of the thalamus. Neuron 3 cell body. Thalamogeniculate a.','s'],
   ['Projects','Posterior limb of the internal capsule.'],
-  ['Ends','Primary somatosensory cortex S1 (BA 3, 1, 2): postcentral gyrus for the arm, posterior paracentral lobule for the leg (ACA/MCA).']]},
- {sys:'stt',h:'ALS / spinothalamic: pain, temperature, crude touch',steps:[
+  ['Synapse 3 (ends)','<b>Primary somatosensory cortex S1</b> (BA 3, 1, 2): postcentral gyrus for the arm, posterior paracentral lobule for the leg (ACA/MCA).','s']]},
+ {sys:'stt',h:'ALS / spinothalamic: pain, temperature, crude touch',syn:'Posterior horn lamina I → VPL nucleus of the thalamus → S1 (indirect: reticular formation → intralaminar nuclei)',steps:[
   ['Receptor','Free nerve endings: nociceptors and thermoreceptors (Aδ fast pain, C slow pain).'],
-  ['Neuron 1 cell body','Posterior root ganglion.'],
+  ['Neuron 1 cell body','Posterior root ganglion. <b>No synapse</b> here.'],
   ['Enters cord','Lateral division of the root entry zone, then up or down 1–2 segments in the posterolateral fasciculus (Lissauer).'],
-  ['Synapse 1 (neuron 2)','Posterior horn, mainly lamina I (tract cell).'],
+  ['Synapse 1','<b>Posterior horn, lamina I</b> (the tract cells). Neuron 2 cell body.','s'],
   ['Crosses','Anterior white commissure, rising 2–3 segments as it crosses, so a cord lesion causes contralateral loss starting a few segments below.','x'],
   ['Ascends','<b>Contralateral</b> anterolateral system (spinothalamic tract), somatotopic with the foot lateral. Lateral medulla, pons tegmentum, midbrain beside the medial lemniscus.'],
-  ['Synapse 2 (neuron 3)','VPL nucleus of the thalamus.'],
+  ['Synapse 2','<b>VPL nucleus</b> of the thalamus. Neuron 3 cell body.','s'],
   ['Projects','Posterior limb of the internal capsule.'],
-  ['Ends','S1 (BA 3, 1, 2): postcentral gyrus (arm) or posterior paracentral lobule (leg).']]},
- {sys:'cst',h:'Corticospinal: voluntary movement',steps:[
+  ['Synapse 3 (ends)','<b>S1</b> (BA 3, 1, 2): postcentral gyrus (arm) or posterior paracentral lobule (leg).','s'],
+  ['Indirect branch','Spinoreticular fibers (mostly C fibers) synapse in the <b>brainstem reticular formation</b>, then the <b>intralaminar thalamic nuclei</b>: poorly localized pain and its emotional response.','s']]},
+ {sys:'cst',h:'Corticospinal: voluntary movement',syn:'Anterior horn LMN → neuromuscular junction (no synapse in the brainstem)',steps:[
   ['UMN cell body','Layer V pyramidal (Betz) cells of M1, BA 4: precentral gyrus (arm, face) or anterior paracentral lobule (leg).'],
-  ['Descends','Corona radiata, then the posterior limb of the internal capsule.'],
+  ['Descends','Corona radiata, then the posterior limb of the internal capsule. <b>No synapse</b> until the spinal cord.'],
   ['Midbrain','Middle third of the crus cerebri.'],
-  ['Pons','Basilar pons, broken into bundles by pontine nuclei.'],
+  ['Pons','Basilar pons, broken into bundles by the pontine nuclei (the CST passes them without synapsing).'],
   ['Medulla','Medullary pyramid (anterior spinal a.).'],
   ['Crosses','Pyramidal decussation at the medulla–cord junction: about 85% cross. The rest descend as the anterior corticospinal tract.','x'],
   ['Descends','<b>Contralateral</b> lateral corticospinal tract (lateral funiculus), somatotopic with the leg fibers lateral.'],
-  ['Synapse (LMN)','Anterior horn motor neurons (lamina IX) at C5–T1 for the hand, L2–S2 for the foot. Betz cells synapse directly on hand LMNs.'],
-  ['Ends','Ventral root, peripheral nerve, neuromuscular junction, skeletal muscle on the <b>same side as the LMN</b>.']]}
+  ['Synapse 1','<b>Anterior horn motor neurons</b> (LMN, lamina IX): C5–T1 for the hand, L2–S2 for the foot. Betz cells synapse directly on hand LMNs; most others go through interneurons.','s'],
+  ['Synapse 2 (ends)','LMN axon leaves in the ventral root and peripheral nerve to the <b>neuromuscular junction</b> on skeletal muscle.','s']]}
 ];
-const FPOPEN=new Set();panel.addEventListener('toggle',e=>{const d=e.target;if(d.matches?.('details.fpath'))d.open?FPOPEN.add(d.dataset.i):FPOPEN.delete(d.dataset.i)},true);
-function fullPathHTML(){return `<h3>Full pathways, step by step</h3>${FULLPATH.map((p,i)=>`<details class="fpath" data-i="${i}"${FPOPEN.has(String(i))?' open':''}><summary><i style="background:${SYS[p.sys].css}"></i>${esc(p.h)}</summary><ol>${p.steps.map(([t,d,x])=>`<li${x?' class="fx"':''}><b>${x?'✕ ':''}${t}:</b> ${d}</li>`).join('')}</ol></details>`).join('')}`}
+function fullPathHTML(){return `<h3>Full pathways, step by step</h3><p class="small mut">● = synapse · ✕ = crosses the midline</p>${FULLPATH.map((p,i)=>`<details class="fpath" data-i="${i}"${FPOPEN.has(String(i))?' open':''}><summary><i style="background:${SYS[p.sys].css}"></i>${esc(p.h)}</summary><p class="small fsyn"><b>Synapses:</b> ${p.syn}</p><ol>${p.steps.map(([t,d,x])=>`<li class="${x==='x'?'fx':x==='s'?'fs':''}"><b>${x==='x'?'✕ ':x==='s'?'● ':''}${t}:</b> ${d}</li>`).join('')}</ol></details>`).join('')}`}
 function renderEx(){if(EX.sel){const o=INFOON;INFOON=true;nodeInfo(EX.sel);INFOON=o}else hideInfo();
   const tg=(grp,k,t)=>`<button class="opt${EX[grp][k]?' on':''}" data-act="tg" data-v="${grp}.${k}">${t}</button>`;
-  let info='<p class="mut">Click any dot in the model or in the cross section to see what it is and drop a lesion there. Click it again to remove the lesion.</p>';
+  let info='<p class="mut">Click any dot in the model or in the cross section to learn about it. The colored paths stay on; use the lesion button to block one.</p>';
   if(EX.sel){const [id]=EX.sel.split(':'),uses=[...new Set(TRACES.filter(t=>t.keys.includes(EX.sel)).map(t=>`${P[t.pid].name} (${BODY[t.b]} body)`))];
-    info=`<div class="vig"><b>${esc(nm(EX.sel))}</b><br><span class="small">${esc(N[id].lv==='cx'?'Cerebral cortex':LV[N[id].lv].name)} · ${esc(ART[N[id].art]||'No artery listed')}</span><br><span class="small mut">Carries: ${esc(uses.join('; ')||'n/a')}</span></div>`}
-  show(`<h2>Explore &amp; learn</h2><p class="small mut">Click any structure to read the lecture summary and its blood supply, and to drop a lesion there. Drag to rotate, scroll to zoom, right-drag to pan.</p>
+    info=`<div class="vig"><b>${esc(nm(EX.sel))}</b><br><span class="small">${esc(N[id].lv==='cx'?'Cerebral cortex':LV[N[id].lv].name)} · ${esc(ART[N[id].art]||'No artery listed')}</span><br><span class="small mut">Carries: ${esc(uses.join('; ')||'n/a')}</span><div class="row" style="margin-top:8px"><button class="btn" data-act="les">${EX.les.has(EX.sel)?'Remove lesion here':'Drop a lesion here'}</button></div></div>`}
+  show(`<h2>Explore &amp; learn</h2><p class="small mut">Click any structure to read the lecture summary and its blood supply. Lesions are optional: add one from the Selected card. Drag to rotate, scroll to zoom, right-drag to pan.</p>
   <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">${tg('sys','pcml','PCML')}${tg('sys','stt','ALS')}${tg('sys','cst','CST')}</div>
   <div class="grid" style="margin-top:8px">${tg('reg','UE','Arm')}${tg('reg','LE','Leg')}${tg('b','R','Right body')}${tg('b','L','Left body')}</div>
   ${legend}${fullPathHTML()}<h3>Selected</h3>${info}
   <h3>Lecture topics</h3><p class="small mut">* = commonly tested on COMLEX/USMLE</p><div class="grid">${Object.entries(TOPIC).map(([k,t])=>`<button class="opt" data-act="topic" data-v="${k}">${t.hy?'* ':''}${esc(t.h)}</button>`).join('')}</div>
   <div class="row"><button class="btn" data-act="clr">Clear lesions (${EX.les.size})</button></div>
   <h3>Predicted deficits</h3>${defHTML(EX.les)}${HAS_SLICES?`<p class="small mut" style="margin-top:18px">Stained sections are the drawing-workshop images, placed at L4, T10, C7, caudal and rostral medulla, caudal pons, midbrain and an axial forebrain slice. Tract positions are hand-placed on each image.</p>`:''}`,
-  {topic:v=>topicCard(v),tg:v=>{const [g,k]=v.split('.');EX[g][k]=EX[g][k]?0:1;exDraw();renderEx()},clr:()=>{EX.les.clear();EX.sel=null;selLabel.visible=false;exDraw();renderEx()}});
+  {topic:v=>topicCard(v),tg:v=>{const [g,k]=v.split('.');EX[g][k]=EX[g][k]?0:1;exDraw();renderEx()},les:()=>{if(!EX.sel)return;EX.les.has(EX.sel)?EX.les.delete(EX.sel):EX.les.add(EX.sel);exDraw();renderEx()},clr:()=>{EX.les.clear();EX.sel=null;selLabel.visible=false;exDraw();renderEx()}});
 }
 
 /* ================= modes ================= */

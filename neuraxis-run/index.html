@@ -567,11 +567,16 @@ const periGeo=new THREE.SphereGeometry(.16,16,12),periMat=new THREE.MeshStandard
 for(const id of['hand','foot'])for(const s of['R','L']){const m=new THREE.Mesh(periGeo,periMat);m.position.copy(pos(id+':'+s));scene.add(m)}
 
 const nodeGroup=new THREE.Group(),tubeGroup=new THREE.Group(),bumpGroup=new THREE.Group();scene.add(nodeGroup,tubeGroup,bumpGroup);
+const OUTL=new THREE.MeshBasicMaterial({color:0x0d0820,side:THREE.BackSide});
 const nodeMesh={},sGeo=new THREE.SphereGeometry(.11,16,12);
-for(const id in N){if(N[id].peri||N[id].decoy)continue;for(const s of N[id].mid?['M']:['R','L']){const k=id+':'+s;const m=new THREE.Mesh(sGeo,new THREE.MeshStandardMaterial({color:0xefe6cf,emissive:0x333333}));m.position.copy(pos(k));m.userData={key:k};nodeGroup.add(m);nodeMesh[k]=m}}
+for(const id in N){if(N[id].peri||N[id].decoy)continue;for(const s of N[id].mid?['M']:['R','L']){const k=id+':'+s;const m=new THREE.Mesh(sGeo,new THREE.MeshStandardMaterial({color:0xefe6cf,emissive:0x333333}));m.position.copy(pos(k));{const o=new THREE.Mesh(sGeo,OUTL);o.scale.setScalar(1.32);o.raycast=()=>{};m.add(o)}m.userData={key:k};nodeGroup.add(m);nodeMesh[k]=m}}
 const selLabel=label('','sel',new THREE.Vector3(),[.5,1.6]);scene.add(selLabel);selLabel.visible=false;
 const curveOf=keys=>new THREE.CatmullRomCurve3(keys.map(pos),false,'centripetal');
-function tube(keys,color,op,r=.045){if(keys.length<2)return;const m=new THREE.Mesh(new THREE.TubeGeometry(curveOf(keys),keys.length*16,r,8,false),new THREE.MeshBasicMaterial({color,transparent:true,opacity:op,depthWrite:false}));tubeGroup.add(m)}
+/* path colors get a dark casing (like map roads) so teal, pink and purple keep at least 3:1 contrast over pale gray matter as well as dark white matter */
+const CASE=0x0d0820;
+function cased(grp,mk,r,color,op){if(op>=.5){const k=new THREE.Mesh(mk(r*1.8),new THREE.MeshBasicMaterial({color:CASE,transparent:true,opacity:Math.min(.95,op),depthWrite:false}));k.renderOrder=1;k.raycast=()=>{};grp.add(k)}
+  const m=new THREE.Mesh(mk(r),new THREE.MeshBasicMaterial({color,transparent:true,opacity:op,depthWrite:false}));m.renderOrder=2;grp.add(m);return m}
+function tube(keys,color,op,r=.045){if(keys.length<2)return;const cv=curveOf(keys);cased(tubeGroup,rr=>new THREE.TubeGeometry(cv,keys.length*16,rr,8,false),r,color,op)}
 function clearGroup(g){for(const o of[...g.children]){o.traverse(c=>c.element?.remove());g.remove(o);o.geometry?.dispose();o.material?.dispose()}}
 /* ---- key nuclei, color-coded by the pathway they serve (toggle "Color nuclei") ---- */
 const NUC_T={pcml:{c:'#5fd8c8',n:'PCML relay'},stt:{c:'#ff2d78',n:'ALS / STT relay'},both:{c:'#5fd8c8',ring:'#ff2d78',n:'PCML + ALS relay'},cst:{c:'#a070ff',n:'Motor: LMN pool / M1'},bs:{c:'#ffffff',n:'Origin of a brainstem→spinal tract'},lm:{c:null,n:'Clinical landmark (dashed)'}};
@@ -596,7 +601,8 @@ function buildNuc(){
     if(typeof src==='string'){const p=pos(src+':L');x=p.x;z=p.z;[a,b]=rr}else[x,z,a,b]=STAIN?st:src;
     const y=LV[lv].y+.035;
     for(const s of[-1,1]){
-      if(T.c){const m=new THREE.Mesh(new THREE.CircleGeometry(1,40),new THREE.MeshBasicMaterial({color:T.c,transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.scale.set(a,b,1);m.position.set(s*x,y,z);nucGroup.add(m)}
+      if(T.c){const d=new THREE.Mesh(new THREE.CircleGeometry(1,40),new THREE.MeshBasicMaterial({color:CASE,transparent:true,opacity:.85,depthWrite:false,side:THREE.DoubleSide}));d.rotation.x=-Math.PI/2;d.scale.set(a*1.14,b*1.14,1);d.position.set(s*x,y-.002,z);nucGroup.add(d);
+        const m=new THREE.Mesh(new THREE.CircleGeometry(1,40),new THREE.MeshBasicMaterial({color:T.c,transparent:true,opacity:.75,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.scale.set(a,b,1);m.position.set(s*x,y,z);nucGroup.add(m)}
       nucGroup.add(ellLine(s*x,y+.005,z,a,b,T.c?new THREE.LineBasicMaterial({color:T.ring||T.c}):new THREE.LineDashedMaterial({color:0xffffff,dashSize:.05,gapSize:.035})));
       if(T.ring)nucGroup.add(ellLine(s*x,y+.006,z,a*1.08,b*1.08,new THREE.LineBasicMaterial({color:T.ring})));
     }
@@ -604,7 +610,7 @@ function buildNuc(){
   }
   for(const [z,col,nm] of [[.45,'#a070ff','M1 (precentral)'],[-.45,'#5fd8c8','S1 (postcentral)']])for(const s of[-1,1]){
     const k=Math.sqrt(1-(z/3)**2),pts=[];for(let a=-20;a<=160;a+=6){const t=a*Math.PI/180;pts.push(new THREE.Vector3(s*(1.6+1.53*k*Math.cos(t)),10.4+2.04*k*Math.sin(t),z))}
-    nucGroup.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),60,.07,8,false),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.75,depthWrite:false})));
+    {const cv=new THREE.CatmullRomCurve3(pts);cased(nucGroup,rr=>new THREE.TubeGeometry(cv,60,rr,8,false),.07,col,.75)}
     if(s>0){const o=label(nm,'nuc',pts[4].clone().add(new THREE.Vector3(.15,0,0)),[0,.5]);o.element.style.setProperty('--c',col);o.userData.lv='cx';o.visible=curLv==='cx';nucGroup.add(o)}}
   $('#nucLegend').hidden=!NUCON;
 }
@@ -730,7 +736,7 @@ function startRun(){
   clearGroup(tubeGroup);clearGroup(bumpGroup);drawLanes();buildCoins();buildLights();R.segStart=0;pathInfo();ball.visible=true;ball.scale.setScalar(1);ball.position.copy(pos(R.cur));
   plunger();
 }
-function trail(){clearGroup(tubeGroup);const c=SYS[P[R.pid].sys].c;for(const [a,b] of R.trail)tubeGroup.add(new THREE.Mesh(new THREE.TubeGeometry(edgeCurve(a,b),20,.06,8,false),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.9,depthWrite:false})))}
+function trail(){clearGroup(tubeGroup);const c=SYS[P[R.pid].sys].c;for(const [a,b] of R.trail){const cv=edgeCurve(a,b);cased(tubeGroup,rr=>new THREE.TubeGeometry(cv,20,rr,8,false),.06,c,.9)}}
 function arc(to,dur,done){const a=ball.position.clone(),b=to.clone();tween(dur,k=>{ball.position.lerpVectors(a,b,k);ball.position.y+=Math.sin(k*Math.PI)*.6},done)}
 /* physical ball: drag it (mouse/touch) or hold ↑/↓ along the lanes; launches carry momentum */
 function setEdge(b){R.next=b;R.t=0;R.curve=edgeCurve(R.cur,b);R.len=R.curve.getLength();clearGroup(bumpGroup);pickables=[];R.fopts=null}
@@ -940,12 +946,12 @@ function svTick(now){svHit=[];const lk=svLevel();const show=!!lk&&!svOff;sv.hidd
     for(const kk of keys){const id=kk.split(':')[0];if(!SYN.has(id)||N[id].lv!==lk)continue;const [x,y]=P2(pos(kk));g.fillStyle='#05030c99';g.strokeStyle='#d9ccff99';g.lineWidth=2;g.beginPath();g.arc(x,y,9,0,7);g.fill();g.stroke()}
     const opts=fork?R.fopts.map((o,i)=>({k:o.b,i})):[{k,i:-1}];g.font='700 13px Barlow, sans-serif';g.textAlign='center';g.textBaseline='middle';
     for(const o of opts){const id=o.k.split(':')[0];if(N[id].lv!==lk||N[id].peri)continue;const [x,y]=P2(pos(o.k)),aim=o.k===k,on=Math.sin(t*Math.PI*5)>0;
-      if(aim){const pulse=(t*1.6)%1;g.strokeStyle=col;g.globalAlpha=1-pulse;g.lineWidth=3;g.beginPath();g.arc(x,y,11+pulse*22,0,7);g.stroke();g.globalAlpha=1;g.fillStyle=on?col:'#fff6dc'}else g.fillStyle='#05030ccc';
+      if(aim){const pulse=(t*1.6)%1;g.globalAlpha=1-pulse;g.beginPath();g.arc(x,y,11+pulse*22,0,7);g.strokeStyle='#0d0820';g.lineWidth=6;g.stroke();g.strokeStyle=col;g.lineWidth=3;g.stroke();g.globalAlpha=1;g.fillStyle=on?col:'#fff6dc'}else g.fillStyle='#05030ccc';
       g.strokeStyle=aim?'#170f2e':'#ffffff';g.lineWidth=aim?2:3;g.beginPath();g.arc(x,y,aim?(on?11:9):10,0,7);g.fill();g.stroke();
       if(o.i>=0){g.fillStyle=aim?'#170f2e':'#fff';g.fillText(String(o.i+1),x,y+.5)}}
     g.textAlign='start';g.textBaseline='alphabetic';
   }else if(curMode==='explore'){g.font='600 11px Barlow, sans-serif';for(const k of Object.keys(nodeMesh)){const id=k.split(':')[0];if(N[id].lv!==lk)continue;const [x,y]=P2(pos(k)),les=EX.les.has(k),sel=EX.sel===k,sy=EXSYN[k];svHit.push({k,x,y});
-      if(sy&&!les){g.fillStyle=hx(SYS[sy[0]].c);g.strokeStyle=sy[1]?hx(SYS[sy[1]].c):'#170f2e';g.lineWidth=sy[1]?3.5:2;g.beginPath();g.arc(x,y,sel?10:8,0,7);g.fill();g.stroke()}
+      if(sy&&!les){g.beginPath();g.arc(x,y,sel?10:8,0,7);g.fillStyle=hx(SYS[sy[0]].c);g.fill();g.strokeStyle='#0d0820';g.lineWidth=sy[1]?7:3;g.stroke();if(sy[1]){g.strokeStyle=hx(SYS[sy[1]].c);g.lineWidth=3;g.stroke()}}
       else{g.fillStyle=les?'#ffc23d':'#efe6cf';g.beginPath();g.arc(x,y,sel?7:5,0,7);g.fill()}if(sel){g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(x,y,11,0,7);g.stroke()}
       if(sel||svBig){g.fillStyle='#fff';g.strokeStyle='#170f2e';g.lineWidth=3;const tx=N[id].name.replace(/ \(.*\)$/,'');g.strokeText(tx,x+8,y-6);g.fillText(tx,x+8,y-6)}}}
 }

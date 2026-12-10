@@ -112,6 +112,9 @@ Grades 4-8 lab that combines Inside the Tadpole, Skull Detective, a Shared Bones
 
 3D pathway pinball for the medical-school Ascending/Descending Pathways lecture (`neuraxis-run/`). Not in the menu, home page, sitemap or offline cache, and set to noindex; only people with the link can find it.
 
+### v6 (Dec 10, 2026)
+- New original illustrated cross sections at all nine levels (L4, T10, C7, caudal and rostral medulla, pons, midbrain, thalamus and internal capsule), in a colorblind-safe palette: gray matter pale lavender, white matter deep violet, compact tracts darkest, named nuclei lightest with an outline. Every path-colored element (tracts, trails, nucleus overlays, synapse dots, slide markers) now has a dark outline, so teal, pink and purple stay at 5.5:1 contrast or better over the pale gray matter. More real landmarks: substantia gelatinosa, motor neuron pools, internal arcuate fibers, the pyramidal decussation, the folded inferior olive, basilar pons fiber bundles, the genu of VII, red nucleus with CN III fibers, VPL and VPM, and the internal capsule limbs.
+
 ### v5 (Dec 8, 2026)
 - Explore: synapse nuclei (gracilis, cuneatus, lamina I, VPL, S1, anterior horn) are enlarged and filled in their tract color in the 3D model and the cross-section viewer; shared PCML/ALS stops get a second-color ring. Follows the pathway, arm/leg and side filters.
 

@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Neuraxis Run</title>
-<meta name="claude:search" content="A 3D classroom game for tracing the posterior column–medial lemniscus, spinothalamic and corticospinal pathways through stacked spinal cord, brainstem and forebrain sections. Teams route a glowing signal ball from receptor to cortex, or cortex to muscle, by picking the right structure at each level, then solve lesion-localization cases and explore lesions freely. Real myelin-stained sections (or schematic diagrams) stacked in a rotatable 3D model; plays like a pinball run crossed with an anatomy quiz.">
+<meta name="claude:search" content="A 3D classroom game for tracing the posterior column–medial lemniscus, spinothalamic and corticospinal pathways through stacked spinal cord, brainstem and forebrain sections. Teams route a glowing signal ball from receptor to cortex, or cortex to muscle, by picking the right structure at each level, then solve lesion-localization cases and explore lesions freely. Original illustrated cross sections in a colorblind-safe palette stacked in a rotatable 3D model; plays like a pinball run crossed with an anatomy quiz.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -128,7 +128,7 @@ summary{cursor:pointer;font-weight:600;color:var(--ink)}
     <button data-m="run" class="on">2 · Pinball + pop-ups</button>
     <button data-m="quiz">3 · Quiz game</button>
   </nav>
-  <nav class="tabs viewsw" aria-label="Section style"><button data-v="s" class="on">Stained slices</button><button data-v="d">Diagrams</button></nav>
+  <nav class="tabs viewsw" aria-label="Section style"><button data-v="d" class="on">Illustrated</button><button data-v="s">Stained (course only)</button></nav>
   <nav class="tabs" aria-label="Nuclei"><button id="nucBtn" aria-pressed="false">Color nuclei</button><button id="svBtn" class="on" aria-pressed="true" title="Show the slide viewer">Slides</button></nav>
   <div id="teams"></div>
 </header>
@@ -278,7 +278,7 @@ const STL={"l4":[1.1,1.07],"t10":[0.95,0.83],"c7":[1.25,0.744],"cm":[1.2,0.965],
 const STN={"fgL":[0.15,-0.679],"phL":[0.464,-0.518],"ahL":[0.562,0.311],"lcL":[0.831,-0.15],"alsL":[0.831,0.518],"awcL":[0.0,0.242],"fgT":[0.15,-0.512],"alsT":[0.687,0.371],"lcT":[0.667,-0.071],"fgC":[0.15,-0.529],"fcC":[0.245,-0.364],"phC":[0.477,-0.265],"ahC":[0.606,0.248],"lcC":[0.838,-0.066],"alsC":[0.863,0.314],"awcC":[0.0,0.215],"ngM":[0.161,-0.689],"ncM":[0.433,-0.532],"pyC":[0.186,0.768],"alsCM":[0.928,0.118],"iaf":[0.0,-0.079],"pdx":[0.0,0.551],"mlR":[0.15,0.34],"pyR":[0.212,0.739],"alsR":[0.976,-0.035],"mlP":[0.38,0.346],"bpP":[0.456,1.038],"alsP":[0.95,0.126],"mlM":[0.734,-0.167],"alsM":[0.984,-0.382],"ccM":[0.841,0.454],"vpl":[0.804,-0.635],"plicM":[1.125,0.19],"plicS":[1.393,-0.698]};
 /* Stained slices are course material (likely Haines atlas): keep false on the public site, which has no slices/ folder. */
 const HAS_SLICES=false;
-let STAIN=HAS_SLICES;
+let STAIN=false; /* original illustrated sections are the default view */
 /* decoy nuclei: real nuclei the ball can roll into but that are never a synapse for these pathways */
 const DECOY={vestN:['rm',.72,-.7,.64,-.46,'Vestibular nuclei'],io:['rm',.72,.5,.69,.41,'Inferior olivary nucleus'],xii:['rm',.13,-.66,.15,-.5,'Hypoglossal nucleus (CN XII)'],
   sp5:['rm',.98,-.22,1.03,-.25,'Spinal trigeminal nucleus'],rfP:['po',.42,-.5,.27,-.13,'Pontine reticular formation'],vi:['po',.26,-.95,.23,-.47,'Abducens nucleus (CN VI)'],
@@ -314,84 +314,195 @@ function size(){const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;re
 const sizeObs=new ResizeObserver(size);sizeObs.observe(view);
 function label(text,cls,p,center){const d=document.createElement('div');d.className=cls;d.textContent=text;const o=new CSS2DObject(d);o.position.copy(p);if(center)o.center.set(...center);return o}
 
-const NAVY='#252d66',DARK='#161b48',TAN='#d8cba6',PALE='#e8dfc3',BG='#170f2e';
-/* diagrams drawn like a myelin stain: white matter dark blue, gray matter tan. Coordinates are world units (x lateral, z + anterior). */
+const BG='#170f2e';
+/* Original illustrated sections (no atlas images). Colorblind-safe: white matter vs gray matter differ mainly in LIGHTNESS
+   (deep violet vs pale lavender), compact tracts are darkest, named nuclei are lightest with a crisp outline, so every
+   structure reads without relying on hue. Pathway colors (teal / pink / purple tubes) stay the only saturated colors.
+   Coordinates are world units: x lateral (mirrored both sides), z + anterior. */
+const ART_C={WM:'#2f2560',WM2:'#3d3178',TR:'#1d1640',GM:'#d6c4ea',GM2:'#bca6dc',NU:'#f4e1ef',LN:'#8c78c0',ED:'#efe4ff',RF:'#7d6bb2'};
 function paint(kind,rx,rz){
+  const C=ART_C;
   const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d');
   g.translate(512,512);g.scale(512/rx,512/rz);
-  let seed=11;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+  let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
   const both=f=>{f(-1);f(1)};
-  const ell=(x,z,a,b,col,rot=0)=>{g.fillStyle=col;g.beginPath();g.ellipse(x,z,a,b,rot,0,7);g.fill()};
-  const ring=(x,z,a,b,col,w,rot=0)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.ellipse(x,z,a,b,rot,0,7);g.stroke()};
-  const smooth=(pts,close=true)=>{g.beginPath();const n=pts.length,m=(i)=>[(pts[i%n][0]+pts[(i+1)%n][0])/2,(pts[i%n][1]+pts[(i+1)%n][1])/2];
-    if(close){const s0=m(n-1);g.moveTo(...s0);for(let i=0;i<n;i++)g.quadraticCurveTo(pts[i][0],pts[i][1],...m(i));g.closePath()}else{g.moveTo(...pts[0]);for(let i=1;i<n-1;i++)g.quadraticCurveTo(pts[i][0],pts[i][1],...m(i));g.lineTo(...pts[n-1])}};
-  const blob=(pts,col)=>{both(s=>{smooth(pts.map(([x,z])=>[s*x,z]));g.fillStyle=col;g.fill()})};
-  const shape=(pts,col)=>{smooth(pts);g.fillStyle=col;g.fill()};
-  const clear=pts=>{g.save();g.globalCompositeOperation='destination-out';smooth(pts);g.fill();g.restore()};
-  const speck=(n,col,a,b,cz=0)=>{g.fillStyle=col;for(let i=0;i<n;i++){const t=rnd()*7,r=Math.sqrt(rnd());const x=Math.cos(t)*r*a,z=cz+Math.sin(t)*r*b;g.fillRect(x,z,.012,.012)}};
-  const wavyC=(cx,cz,a,b,open,s,w)=>{g.strokeStyle=TAN;g.lineWidth=w;g.beginPath();for(let i=0;i<=120;i++){const t=open+(i/120)*(Math.PI*2-2*open),k=1+.13*Math.sin(t*9);const x=cx+s*Math.cos(t)*a*k,z=cz+Math.sin(t)*b*k;i?g.lineTo(x,z):g.moveTo(x,z)}g.stroke()};
-  /* outline + white matter */
-  const out={cordC:null,cordT:null,cordL:null,
-    cm:[[0,-.86],[.3,-.98],[.62,-.9],[.95,-.62],[1.15,-.15],[1.1,.35],[.85,.72],[.5,.96],[0,.9],[-.5,.96],[-.85,.72],[-1.1,.35],[-1.15,-.15],[-.95,-.62],[-.62,-.9],[-.3,-.98]],
-    rm:[[0,-.6],[.6,-1.0],[1.15,-.85],[1.38,-.3],[1.3,.25],[1.0,.7],[.6,1.0],[0,1.05],[-.6,1.0],[-1.0,.7],[-1.3,.25],[-1.38,-.3],[-1.15,-.85],[-.6,-1.0]],
-    po:[[0,-.95],[.8,-1.35],[1.5,-1.1],[1.85,-.3],[1.8,.5],[1.4,1.15],[.6,1.45],[0,1.38],[-.6,1.45],[-1.4,1.15],[-1.8,.5],[-1.85,-.3],[-1.5,-1.1],[-.8,-1.35]],
-    mb:[[0,-1.28],[.35,-1.22],[.7,-1.05],[1.0,-.75],[1.35,-.35],[1.65,.2],[1.5,.75],[1.05,1.15],[.45,1.05],[0,.72],[-.45,1.05],[-1.05,1.15],[-1.5,.75],[-1.65,.2],[-1.35,-.35],[-1.0,-.75],[-.7,-1.05],[-.35,-1.22]],
-    ic:null}[kind];
-  if(out){shape(out,NAVY)}else{g.fillStyle=NAVY;g.beginPath();g.ellipse(0,0,rx*.985,rz*.985,0,0,7);g.fill()}
-  speck(2500,'#3a4389',rx*.95,rz*.95);
+  const path=(pts,close=true)=>{g.beginPath();const n=pts.length,m=i=>[(pts[i%n][0]+pts[(i+1)%n][0])/2,(pts[i%n][1]+pts[(i+1)%n][1])/2];
+    if(close){g.moveTo(...m(n-1));for(let i=0;i<n;i++)g.quadraticCurveTo(pts[i][0],pts[i][1],...m(i));g.closePath()}
+    else{g.moveTo(...pts[0]);for(let i=1;i<n-1;i++)g.quadraticCurveTo(pts[i][0],pts[i][1],...m(i));g.lineTo(...pts[n-1])}};
+  const mir=(pts,s)=>pts.map(([x,z])=>[s*x,z]);
+  const fillP=(pts,col,line,w=.012)=>{path(pts);g.fillStyle=col;g.fill();if(line){g.strokeStyle=line;g.lineWidth=w;g.stroke()}};
+  const ell=(x,z,a,b,col,line,rot=0,w=.012)=>{g.beginPath();g.ellipse(x,z,a,b,rot,0,7);g.fillStyle=col;g.fill();if(line){g.strokeStyle=line;g.lineWidth=w;g.stroke()}};
+  const nuc=(x,z,a,b,rot=0)=>ell(x,z,a,b,C.NU,C.LN,rot,.014);
+  const cut=pts=>{g.save();g.globalCompositeOperation='destination-out';path(pts);g.fill();g.restore();
+    g.save();g.globalCompositeOperation='source-atop';path(pts);g.strokeStyle=C.ED;g.lineWidth=.03;g.stroke();g.restore()};
+  const fibers=(n,a,b,ang,len,col=C.WM2,w=.012,cx=0,cz=0)=>{g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';
+    for(let i=0;i<n;i++){const t=rnd()*7,r=Math.sqrt(rnd()),x=cx+Math.cos(t)*r*a,z=cz+Math.sin(t)*r*b,an=(typeof ang==='function'?ang(x,z):ang)+(rnd()-.5)*.35;
+      g.beginPath();g.moveTo(x,z);g.lineTo(x+Math.cos(an)*len,z+Math.sin(an)*len);g.stroke()}};
+  const dots=(n,cx,cz,a,b,col,r=.012)=>{g.fillStyle=col;for(let i=0;i<n;i++){const t=rnd()*7,q=Math.sqrt(rnd());g.beginPath();g.arc(cx+Math.cos(t)*q*a,cz+Math.sin(t)*q*b,r,0,7);g.fill()}};
+  const shade=(r0,col)=>{g.save();g.globalCompositeOperation='source-atop';const gr=g.createRadialGradient(0,0,0,0,0,Math.max(rx,rz));
+    gr.addColorStop(r0,'rgba(0,0,0,0)');gr.addColorStop(1,col);g.fillStyle=gr;g.fillRect(-rx,-rz,2*rx,2*rz);g.restore()};
+  /* wavy olive-style ribbon: open toward the medial side */
+  const olive=(cx,cz,a,b,s,w)=>{const pts=[];for(let i=0;i<=140;i++){const t=.75+(i/140)*(Math.PI*2-1.5),k=1+.14*Math.sin(t*10);pts.push([cx-s*Math.cos(t)*a*k,cz+Math.sin(t)*b*k])}
+    g.strokeStyle=C.LN;g.lineWidth=w+.024;g.lineJoin='round';g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke();
+    g.strokeStyle=C.NU;g.lineWidth=w;g.stroke()};
+  let outline=null;
+  const base=pts=>{outline=pts;fillP(pts,C.WM);g.save();path(pts);g.clip()};
+  const baseEll=(k=1)=>{outline=null;ell(0,0,rx*.975*k,rz*.975*k,C.WM)};
+  const finish=()=>{g.restore();shade(.55,'rgba(10,4,30,.35)');g.save();g.globalCompositeOperation='source-atop';
+    if(outline)path(outline);else{g.beginPath();g.ellipse(0,0,rx*.975,rz*.975,0,0,7)}g.strokeStyle=C.ED;g.lineWidth=.035;g.stroke();g.restore()};
+
   if(kind.startsWith('cord')){
-    const H={cordC:[[0,-.04],[.12,-.2],[.3,-.42],[.5,-.66],[.66,-.76],[.62,-.6],[.56,-.42],[.44,-.18],[.5,0],[.76,.16],[.84,.38],[.7,.56],[.46,.6],[.28,.5],[.16,.3],[0,.2]],
-      cordT:[[0,-.04],[.1,-.2],[.22,-.42],[.38,-.62],[.52,-.66],[.46,-.5],[.36,-.3],[.3,-.12],[.4,0],[.36,.08],[.4,.2],[.42,.38],[.3,.46],[.18,.38],[.1,.22],[0,.18]],
-      cordL:[[0,-.04],[.18,-.2],[.3,-.48],[.44,-.7],[.62,-.74],[.72,-.58],[.66,-.36],[.5,-.14],[.58,.02],[.76,.14],[.8,.36],[.68,.6],[.44,.66],[.26,.54],[.16,.32],[0,.22]]}[kind];
-    both(s=>{const pts=[...H.map(([x,z])=>[s*x,z])];smooth(pts);g.fillStyle=TAN;g.fill()});
-    shape([[-.2,-.04],[.2,-.04],[.2,.18],[-.2,.18]],TAN);
-    /* substantia gelatinosa caps */
-    const sg={cordC:[.56,-.62,.11,.07,-.6],cordT:[.43,-.56,.08,.05,-.7],cordL:[.56,-.62,.14,.08,-.5]}[kind];both(s=>ell(s*sg[0],sg[1],sg[2],sg[3],PALE,s*sg[4]));
-    ell(0,.07,.035,.035,BG);
-    clear([[-.025,.55],[.025,.55],[.02,rz*1.02],[-.02,rz*1.02]]);
-    g.strokeStyle='#121539';g.lineWidth=.012;g.beginPath();g.moveTo(0,-.05);g.lineTo(0,-rz);g.stroke();
-    /* rootlets */
-    both(s=>{g.strokeStyle='#121539';g.lineWidth=.02;for(let i=0;i<4;i++){g.beginPath();g.moveTo(s*(.5+i*.05),.62+i*.03);g.lineTo(s*(.58+i*.08),rz*.98);g.stroke()}});
+    const K={cordC:{fl:.93,H:[[0,-.06],[.18,-.12],[.44,-.38],[.6,-.6],[.68,-.74],[.78,-.68],[.76,-.54],[.66,-.36],[.52,-.16],[.54,-.02],[.78,.18],[.92,.38],[.88,.58],[.7,.68],[.5,.66],[.34,.55],[.22,.36],[.12,.2],[0,.13]],sg:[.72,-.71,.09,.055,-.75]},
+      cordT:{fl:.98,H:[[0,-.05],[.12,-.14],[.24,-.38],[.36,-.58],[.43,-.66],[.5,-.61],[.44,-.42],[.35,-.22],[.32,-.1],[.47,-.03],[.33,.06],[.36,.2],[.4,.36],[.34,.47],[.22,.45],[.12,.3],[0,.15]],sg:[.45,-.62,.06,.04,-.85]},
+      cordL:{fl:.97,H:[[0,-.06],[.15,-.15],[.26,-.38],[.36,-.6],[.46,-.72],[.62,-.75],[.73,-.62],[.66,-.4],[.54,-.18],[.6,-.02],[.78,.12],[.87,.34],[.81,.58],[.62,.71],[.42,.69],[.26,.55],[.16,.32],[0,.17]],sg:[.6,-.7,.12,.06,-.4]}}[kind];
+    /* cord outline with anterior median fissure and posterior median sulcus */
+    const o=[];for(let i=0;i<96;i++){const t=i/96*Math.PI*2,x=Math.cos(t)*rx*.97,z=Math.sin(t)*rz*.97*(Math.sin(t)>0?K.fl:1);o.push([x,z])}
+    base(o);
+    /* white matter fibres run in and out of the page: draw as tiny dots, denser and darker in the funiculi */
+    dots(2600,0,0,rx*.95,rz*.95,C.WM2,.009);
+    const sc={cordC:.9,cordT:1,cordL:.93}[kind];K.H=K.H.map(([x,z])=>[x*sc,z*sc]);K.sg=[K.sg[0]*sc,K.sg[1]*sc,...K.sg.slice(2)];
+    both(s=>{path(mir(K.H,s));g.fillStyle=C.GM;g.fill();g.strokeStyle=C.LN;g.lineWidth=.014;g.stroke()});
+    fillP([[-.24,-.07],[.24,-.07],[.24,.14],[-.24,.14]],C.GM);
+    both(s=>{const [x,z,a,b,r]=K.sg;ell(s*x,z,a,b,C.NU,C.LN,s*r,.012)});
+    /* motor neuron clusters in the anterior horn */
+    if(kind!=='cordT')both(s=>dots(26,s*(kind==='cordC'?.62:.58),.44,.15,.12,C.LN,.018));
+    else both(s=>ell(s*.42,-.03,.05,.035,C.GM2));
+    ell(0,.03,.032,.032,BG,C.LN);
+    cut([[-.03,.6],[.03,.6],[.035,rz*1.05],[-.035,rz*1.05]]);
+    g.strokeStyle=C.TR;g.lineWidth=.016;g.beginPath();g.moveTo(0,-.07);g.lineTo(0,-rz);g.stroke();
+    /* posterior root entry zone + anterior rootlets */
+    both(s=>{g.strokeStyle=C.ED;g.globalAlpha=.5;g.lineWidth=.02;for(let i=0;i<4;i++){g.beginPath();g.moveTo(s*(.42+i*.06),.58+i*.035);g.lineTo(s*(.5+i*.1),rz*1.05);g.stroke()}g.globalAlpha=1});
   }
   if(kind==='cm'){
-    ell(0,-.12,.34,.3,TAN);ell(0,-.14,.04,.04,BG);
-    both(s=>{ell(s*.2,-.68,.15,.13,TAN);ell(s*.52,-.6,.19,.15,TAN);ell(s*.86,-.36,.14,.2,TAN,s*.4);
-      g.strokeStyle=PALE;g.lineWidth=.025;for(let i=0;i<5;i++){g.beginPath();g.moveTo(s*(.25+i*.06),-.55);g.quadraticCurveTo(s*(.45+i*.05),.0,s*.02,-.02+i*.03);g.stroke()}
-      shape([[s*.08,.55],[s*.5,.52],[s*.58,.8],[s*.32,.98],[s*.08,.92]],DARK);wavyC(s*.62,.42,.18,.12,.9,s,.05)});
+    base([[0,-.84],[.3,-.97],[.62,-.9],[.95,-.62],[1.15,-.15],[1.1,.35],[.85,.72],[.5,.97],[0,.88],[-.5,.97],[-.85,.72],[-1.1,.35],[-1.15,-.15],[-.95,-.62],[-.62,-.9],[-.3,-.97]]);
+    dots(1600,0,0,rx*.95,rz*.95,C.WM2,.009);
+    /* central gray around the central canal */
+    ell(0,-.36,.26,.2,C.GM,C.LN);ell(0,-.38,.035,.035,BG,C.LN);
+    both(s=>{
+      /* dorsal column nuclei inside their fasciculi */
+      nuc(s*.2,-.68,.13,.11);nuc(s*.52,-.6,.16,.12,s*.3);
+      /* spinal trigeminal nucleus + tract (dark cap) */
+      ell(s*.9,-.36,.13,.19,C.GM,C.LN,s*.35);g.save();g.beginPath();g.ellipse(s*.98,-.4,.1,.22,s*.35,0,7);g.fillStyle=C.TR;g.globalAlpha=.75;g.fill();g.restore();
+      /* internal arcuate fibres sweep anteromedially and cross below the central gray */
+      g.strokeStyle=C.ED;g.globalAlpha=.65;g.lineWidth=.022;for(let i=0;i<6;i++){g.beginPath();g.moveTo(s*(.16+i*.07),-.56+i*.01);g.bezierCurveTo(s*(.5+i*.05),-.25,s*(.28-i*.02),-.08,-s*.12,-.06+i*.015);g.stroke()}g.globalAlpha=1;
+      /* medial lemniscus forming beside the raphe */
+      fillP(mir([[.03,-.02],[.17,-.02],[.2,.28],[.03,.3]],s),C.TR);
+      /* pyramids and the caudal tip of the inferior olive */
+      fillP(mir([[.05,.56],[.48,.54],[.6,.8],[.36,.97],[.06,.9]],s),C.TR,C.LN);
+      olive(s*.62,.36,.16,.11,s,.03);
+    });
+    /* pyramidal decussation: fibre bundles interweave across the midline */
+    g.lineCap='round';for(let i=0;i<6;i++){const z=.36+i*.035,s=i%2?1:-1;g.strokeStyle=C.LN;g.lineWidth=.04;g.beginPath();g.moveTo(s*.24,z+.2);g.bezierCurveTo(s*.08,z+.1,-s*.12,z+.02,-s*.42,z-.1);g.stroke();g.strokeStyle=C.TR;g.lineWidth=.026;g.stroke()}
+    g.strokeStyle=C.LN;g.lineWidth=.008;g.beginPath();g.moveTo(0,-.12);g.lineTo(0,.02);g.stroke();
+    /* reticular formation speckle */
+    both(s=>dots(70,s*.45,-.05,.16,.14,C.RF,.012));
   }
   if(kind==='rm'){
-    shape([[-.95,-.72],[0,-.5],[.95,-.72],[.8,-.4],[0,-.3],[-.8,-.4]],TAN);
-    both(s=>{ell(s*.13,-.66,.09,.07,PALE);ell(s*.34,-.68,.1,.07,TAN);ell(s*.72,-.7,.2,.1,TAN);ell(s*1.05,-.55,.22,.2,DARK,s*.3);ell(s*.98,-.22,.14,.17,TAN);
-      wavyC(s*.72,.5,.3,.24,.75,s,.07);shape([[s*.06,.66],[s*.5,.66],[s*.58,.95],[s*.3,1.05],[s*.06,1.02]],DARK);
-      g.fillStyle=DARK;g.fillRect(s>0?.04:-.25,-.24,.21,.92);speck(180,'#c9bd98',.05,.05);});
-    clear([[-.7,-1.2],[0,-1.1],[.7,-1.2],[.55,-.7],[0,-.52],[-.55,-.7]]);
+    base([[0,-.78],[.62,-1.02],[1.15,-.86],[1.38,-.3],[1.3,.25],[1.0,.72],[.62,1.02],[0,1.06],[-.62,1.02],[-1.0,.72],[-1.3,.25],[-1.38,-.3],[-1.15,-.86],[-.62,-1.02]]);
+    dots(1800,0,0,rx*.95,rz*.95,C.WM2,.009);
+    /* floor of the 4th ventricle: gray matter lining */
+    fillP([[-.92,-.95],[-.6,-.92],[0,-.76],[.6,-.92],[.92,-.95],[.8,-.62],[0,-.54],[-.8,-.62]],C.GM,C.LN);
+    both(s=>{
+      nuc(s*.13,-.66,.09,.07);           /* hypoglossal nucleus (CN XII) */
+      ell(s*.34,-.68,.1,.07,C.GM2,C.LN);  /* dorsal motor nucleus of X */
+      nuc(s*.72,-.7,.2,.1);              /* vestibular nuclei */
+      ell(s*1.1,-.56,.2,.24,C.TR,C.LN,s*.3); /* inferior cerebellar peduncle */
+      nuc(s*.98,-.22,.14,.17);           /* spinal trigeminal nucleus */
+      g.save();g.beginPath();g.ellipse(s*1.14,-.2,.07,.19,0,0,7);g.fillStyle=C.TR;g.globalAlpha=.75;g.fill();g.restore();
+      ell(s*.62,-.12,.05,.06,C.GM2,C.LN); /* nucleus ambiguus */
+      dots(90,s*.42,-.25,.15,.14,C.RF,.013); /* medullary reticular formation */
+      olive(s*.72,.5,.3,.24,s,.045);     /* inferior olivary nucleus */
+      /* XII rootlets run between olive and pyramid */
+      g.strokeStyle=C.ED;g.globalAlpha=.3;g.lineWidth=.012;g.beginPath();g.moveTo(s*.15,-.6);g.quadraticCurveTo(s*.36,.1,s*.52,.98);g.stroke();g.globalAlpha=1;
+      fillP(mir([[.04,-.24],[.24,-.24],[.25,.66],[.04,.68]],s),C.TR,C.LN); /* medial lemniscus */
+      fillP(mir([[.05,.7],[.5,.68],[.6,.92],[.36,1.04],[.06,1.0]],s),C.TR,C.LN); /* pyramid */
+      ell(s*.12,-.42,.07,.05,C.TR);     /* MLF */
+    });
+    g.strokeStyle=C.LN;g.lineWidth=.008;g.beginPath();g.moveTo(0,-.5);g.lineTo(0,.7);g.stroke();
+    cut([[-.75,-1.3],[0,-1.25],[.75,-1.3],[.62,-.92],[.3,-.84],[0,-.79],[-.3,-.84],[-.62,-.92]]);
   }
   if(kind==='po'){
-    shape([[-1.55,.05],[0,.02],[1.55,.05],[1.6,.6],[1.2,1.2],[.5,1.42],[0,1.35],[-.5,1.42],[-1.2,1.2],[-1.6,.6]],TAN);
-    g.strokeStyle='#2c3474';g.lineWidth=.035;for(let i=0;i<14;i++){const z=.15+i*.085;g.beginPath();g.moveTo(-1.55,z);for(let x=-1.5;x<=1.55;x+=.1)g.lineTo(x,z+.03*Math.sin(x*6+i));g.stroke()}
-    both(s=>{for(let i=0;i<9;i++)ell(s*(.32+rnd()*.42),.55+rnd()*.55,.06+rnd()*.05,.05,DARK);
-      ell(s*.55,-.06,.42,.09,DARK);ell(s*.26,-.95,.12,.09,TAN);ell(s*.75,-.42,.14,.12,TAN);ell(s*.08,-.82,.05,.07,DARK);ell(s*.45,-.5,.28,.22,'#36407f')});
-    clear([[-.85,-1.45],[0,-1.35],[.85,-1.45],[.6,-1.05],[0,-.98],[-.6,-1.05]]);
+    base([[0,-1.0],[.8,-1.35],[1.5,-1.1],[1.85,-.3],[1.8,.5],[1.4,1.15],[.6,1.45],[0,1.38],[-.6,1.45],[-1.4,1.15],[-1.8,.5],[-1.85,-.3],[-1.5,-1.1],[-.8,-1.35]]);
+    dots(1600,0,-.6,1.6,.6,C.WM2,.01);
+    /* basilar pons: pontine nuclei (gray) crossed by transverse pontocerebellar fibres */
+    fillP([[-1.5,.12],[0,.08],[1.5,.12],[1.58,.6],[1.2,1.18],[.55,1.4],[0,1.32],[-.55,1.4],[-1.2,1.18],[-1.58,.6]],C.GM2,C.LN);
+    g.lineCap='round';for(let i=0;i<15;i++){const z=.2+i*.08;g.strokeStyle=C.WM;g.lineWidth=.03;g.beginPath();g.moveTo(-1.6,z);for(let x=-1.55;x<=1.6;x+=.08)g.lineTo(x,z+.025*Math.sin(x*7+i));g.stroke()}
+    /* lateral basilar pons blends into the middle cerebellar peduncles */
+    both(s=>{fibers(220,.28,.55,s>0?-.5:Math.PI+.5,.14,C.WM2,.03,s*1.55,.35)});
+    /* corticospinal / corticobulbar bundles: dark round fascicles (bpP, kept clear of pontine nuclei at .22,.95) */
+    both(s=>{for(const [x,z,a,b] of [[.5,.8,.11,.09],[.36,.62,.08,.06],[.66,.6,.08,.07],[.42,1.02,.08,.06],[.66,.98,.07,.06],[.78,.78,.07,.06],[.3,.82,.06,.05],[.56,1.18,.06,.05]])ell(s*x,z,a,b,C.TR,C.ED,0,.008);
+      nuc(s*.22,.95,.07,.06)});
+    both(s=>{
+      ell(s*.55,-.05,.38,.1,C.TR,C.LN);   /* medial lemniscus, now flattened */
+      dots(110,s*.42,-.5,.2,.15,C.RF,.014); /* pontine reticular formation */
+      nuc(s*.26,-.95,.12,.09);           /* abducens nucleus (CN VI) */
+      g.strokeStyle=C.LN;g.lineWidth=.03;g.beginPath();g.ellipse(s*.26,-.95,.17,.13,0,Math.PI*.1,Math.PI*1.1);g.stroke(); /* genu of VII */
+      ell(s*.8,-.45,.14,.12,C.GM,C.LN);  /* facial motor nucleus */
+      ell(s*1.18,-.78,.24,.2,C.TR,C.LN,s*.4); /* superior cerebellar peduncle */
+      ell(s*.1,-.82,.06,.06,C.TR);        /* MLF */
+    });
+    g.strokeStyle=C.LN;g.lineWidth=.008;g.beginPath();g.moveTo(0,-.95);g.lineTo(0,.08);g.stroke();
+    cut([[-.9,-1.6],[0,-1.5],[.9,-1.6],[.66,-1.12],[.3,-1.1],[0,-1.06],[-.3,-1.1],[-.66,-1.12]]);
   }
   if(kind==='mb'){
-    ell(0,-.75,.34,.32,TAN);ell(0,-.75,.08,.08,BG);
-    both(s=>{ell(s*.42,-1.0,.32,.22,TAN);ell(s*.1,-.45,.08,.06,TAN);ell(s*.3,-.05,.21,.21,'#7a6f9c');ring(s*.3,-.05,.21,.21,DARK,.04);
-      g.save();g.translate(s*.62,.4);g.rotate(s*-.45);ell(0,0,.62,.13,TAN);speck(120,'#3a2a2a',.55,.1);g.restore();
-      g.save();g.translate(s*1.02,.74);g.rotate(s*-.55);ell(0,0,.52,.3,DARK);g.restore();
-      g.save();g.translate(s*.92,-.12);g.rotate(s*-.9);ell(0,0,.26,.07,DARK);g.restore()});
-    clear([[-.22,1.3],[0,.82],[.22,1.3]]);
+    base([[0,-1.28],[.35,-1.22],[.7,-1.05],[1.0,-.75],[1.35,-.35],[1.65,.2],[1.5,.75],[1.05,1.15],[.45,1.05],[0,.72],[-.45,1.05],[-1.05,1.15],[-1.5,.75],[-1.65,.2],[-1.35,-.35],[-1.0,-.75],[-.7,-1.05],[-.35,-1.22]]);
+    dots(1500,0,-.2,1.4,.9,C.WM2,.01);
+    /* tectum (superior colliculi) and periaqueductal gray */
+    both(s=>ell(s*.4,-1.0,.33,.22,C.GM,C.LN));
+    ell(0,-.75,.34,.3,C.GM,C.LN);
+    both(s=>{
+      nuc(s*.1,-.45,.08,.07);            /* oculomotor nucleus */
+      dots(80,s*.62,-.5,.2,.16,C.RF,.014);
+      ell(s*.3,-.05,.2,.2,C.NU,C.LN,0,.018); /* red nucleus */
+      g.strokeStyle=C.LN;g.lineWidth=.012;g.beginPath();g.ellipse(s*.3,-.05,.24,.24,0,0,7);g.stroke();
+      /* CN III fibres run through the red nucleus to the interpeduncular fossa */
+      g.strokeStyle=C.ED;g.globalAlpha=.55;g.lineWidth=.014;for(let i=0;i<3;i++){g.beginPath();g.moveTo(s*(.08+i*.03),-.38);g.quadraticCurveTo(s*(.3+i*.03),.2,s*(.18+i*.05),.82);g.stroke()}g.globalAlpha=1;
+      /* medial lemniscus with the ALS just behind it, dorsolateral to the red nucleus */
+      g.save();g.translate(s*.92,-.18);g.rotate(s*-.85);ell(0,0,.3,.075,C.TR,C.LN);g.restore();
+      /* substantia nigra: pars compacta dots over a pale band */
+      g.save();g.translate(s*.66,.42);g.rotate(s*-.45);ell(0,0,.42,.11,C.NU,C.LN);dots(70,0,-.02,.38,.06,C.RF,.014);g.restore();
+      /* crus cerebri: the densest bundle */
+      g.save();g.translate(s*1.04,.74);g.rotate(s*-.55);ell(0,0,.52,.3,C.TR,C.ED,0,.014);fibers(60,.44,.22,Math.PI/2,.05,'#2c2258',.02);g.restore();
+    });
+    /* decussation of the superior cerebellar peduncles */
+    ell(0,.28,.16,.1,C.TR);
+    ell(0,-.75,.075,.075,BG,C.LN);
+    cut([[-.2,1.3],[-.08,.86],[0,.78],[.08,.86],[.2,1.3]]);
   }
   if(kind==='ic'){
-    const gy=[];for(let i=0;i<72;i++){const t=i/72*Math.PI*2,k=1+.035*Math.sin(t*23);gy.push([Math.cos(t)*rx*.97*k,Math.sin(t)*rz*.97*k])}
-    shape(gy,TAN);const inner=gy.map(([x,z])=>[x*.86,z*.86]);shape(inner,NAVY);speck(1500,'#3a4389',rx*.8,rz*.8);
+    /* hemispheres: gyral cortex ribbon around the edge */
+    const gy=[];for(let i=0;i<120;i++){const t=i/120*Math.PI*2,k=1+.03*Math.sin(t*19)+.015*Math.sin(t*41);gy.push([Math.cos(t)*rx*.97*k,Math.sin(t)*rz*.97*k])}
+    outline=gy;fillP(gy,C.GM);g.save();path(gy);g.clip();
+    const inn=[];for(let i=0;i<120;i++){const t=i/120*Math.PI*2,k=.86+.06*Math.abs(Math.sin(t*17));inn.push([Math.cos(t)*rx*.97*k,Math.sin(t)*rz*.97*k])}
+    fillP(inn,C.WM);
+    dots(1200,0,0,rx*.85,rz*.85,C.WM2,.012);
+    /* sulci: thin dark clefts between gyri */
+    g.strokeStyle=BG;g.globalAlpha=.6;g.lineWidth=.02;for(let i=0;i<34;i++){const t=i/34*Math.PI*2;g.beginPath();g.moveTo(Math.cos(t)*rx,Math.sin(t)*rz);g.lineTo(Math.cos(t)*rx*.93,Math.sin(t)*rz*.93);g.stroke()}g.globalAlpha=1;
     both(s=>{
-      shape([[s*1.62,-.55],[s*2.25,-.35],[s*2.32,.4],[s*2.1,1.05],[s*1.6,.92],[s*1.42,.2]].map(([x,z])=>[x,z]),TAN);
-      shape([[s*1.42,-.25],[s*1.62,.05],[s*1.55,.6],[s*1.38,.45],[s*1.3,.1]],PALE);
-      ell(s*.55,-.62,.55,.78,TAN);ell(s*.48,1.0,.3,.36,TAN);ell(s*2.6,.2,.06,.8,TAN);
-      clear([[s*.12,.45],[s*.32,.5],[s*.34,1.3],[s*.18,1.42],[s*.08,1.0]]);
-      clear([[s*.7,-1.55],[s*1.05,-1.65],[s*1.15,-2.0],[s*.85,-2.1],[s*.6,-1.85]])});
-    clear([[-.05,-1.25],[.05,-1.25],[.05,.25],[-.05,.25]]);
+      /* insula, claustrum, external capsule */
+      fillP(mir([[2.62,-.7],[2.78,-.2],[2.8,.5],[2.62,1.0],[2.5,.3]],s),C.GM,C.LN);
+      ell(s*2.42,.2,.035,.78,C.GM2);
+      /* lentiform nucleus: putamen + globus pallidus */
+      fillP(mir([[1.75,-.45],[2.25,-.32],[2.32,.4],[2.1,1.05],[1.62,.9],[1.45,.2]],s),C.GM,C.LN);
+      fillP(mir([[1.5,-.15],[1.72,.0],[1.7,.6],[1.48,.45],[1.38,.12]],s),C.GM2,C.LN);
+      /* caudate head beside the frontal horn, tail behind */
+      ell(s*.48,1.02,.3,.38,C.GM,C.LN);ell(s*1.55,-1.05,.08,.1,C.GM2,C.LN);
+      /* thalamus with VPM (medial) and VPL (lateral) shaded */
+      ell(s*.62,-.6,.6,.8,C.GM,C.LN);
+      g.save();g.beginPath();g.ellipse(s*.62,-.6,.6,.8,0,0,7);g.clip();
+      ell(s*.72,-.5,.14,.2,C.GM2,C.LN);ell(s*1.05,-.55,.2,.3,C.NU,C.LN);g.restore();
+      g.strokeStyle=C.LN;g.lineWidth=.014;g.beginPath();g.moveTo(s*.42,-1.3);g.quadraticCurveTo(s*.6,-.6,s*.45,.1);g.stroke(); /* internal medullary lamina */
+      /* internal capsule fibres: anterior limb, genu, posterior limb */
+      fibers(90,.14,.36,s>0?-1.1:Math.PI+1.1,.08,C.WM2,.02,s*.98,.6);
+      fibers(140,.16,.6,s>0?-1.35:Math.PI+1.35,.09,C.WM2,.02,s*1.3,-.2);
+    });
+    /* septum, 3rd ventricle, frontal horns, atria */
+    both(s=>{cut([[s*.12,.5],[s*.3,.55],[s*.34,1.3],[s*.18,1.45],[s*.08,1.0]]);cut([[s*.7,-1.55],[s*1.05,-1.62],[s*1.15,-2.0],[s*.85,-2.1],[s*.6,-1.85]])});
+    cut([[-.05,-1.25],[.05,-1.25],[.05,.25],[-.05,.25]]);
+    /* corpus callosum genu and splenium */
+    ell(0,1.62,.5,.14,C.TR);ell(0,-1.82,.55,.16,C.TR);
   }
+  finish();
   return c;
 }
 /* ---- faded body: anatomical proportions, fresnel "x-ray" shading so nothing hides the tracts ---- */
@@ -456,11 +567,16 @@ const periGeo=new THREE.SphereGeometry(.16,16,12),periMat=new THREE.MeshStandard
 for(const id of['hand','foot'])for(const s of['R','L']){const m=new THREE.Mesh(periGeo,periMat);m.position.copy(pos(id+':'+s));scene.add(m)}
 
 const nodeGroup=new THREE.Group(),tubeGroup=new THREE.Group(),bumpGroup=new THREE.Group();scene.add(nodeGroup,tubeGroup,bumpGroup);
+const OUTL=new THREE.MeshBasicMaterial({color:0x0d0820,side:THREE.BackSide});
 const nodeMesh={},sGeo=new THREE.SphereGeometry(.11,16,12);
-for(const id in N){if(N[id].peri||N[id].decoy)continue;for(const s of N[id].mid?['M']:['R','L']){const k=id+':'+s;const m=new THREE.Mesh(sGeo,new THREE.MeshStandardMaterial({color:0xefe6cf,emissive:0x333333}));m.position.copy(pos(k));m.userData={key:k};nodeGroup.add(m);nodeMesh[k]=m}}
+for(const id in N){if(N[id].peri||N[id].decoy)continue;for(const s of N[id].mid?['M']:['R','L']){const k=id+':'+s;const m=new THREE.Mesh(sGeo,new THREE.MeshStandardMaterial({color:0xefe6cf,emissive:0x333333}));m.position.copy(pos(k));{const o=new THREE.Mesh(sGeo,OUTL);o.scale.setScalar(1.32);o.raycast=()=>{};m.add(o)}m.userData={key:k};nodeGroup.add(m);nodeMesh[k]=m}}
 const selLabel=label('','sel',new THREE.Vector3(),[.5,1.6]);scene.add(selLabel);selLabel.visible=false;
 const curveOf=keys=>new THREE.CatmullRomCurve3(keys.map(pos),false,'centripetal');
-function tube(keys,color,op,r=.045){if(keys.length<2)return;const m=new THREE.Mesh(new THREE.TubeGeometry(curveOf(keys),keys.length*16,r,8,false),new THREE.MeshBasicMaterial({color,transparent:true,opacity:op,depthWrite:false}));tubeGroup.add(m)}
+/* path colors get a dark casing (like map roads) so teal, pink and purple keep at least 3:1 contrast over pale gray matter as well as dark white matter */
+const CASE=0x0d0820;
+function cased(grp,mk,r,color,op){if(op>=.5){const k=new THREE.Mesh(mk(r*1.8),new THREE.MeshBasicMaterial({color:CASE,transparent:true,opacity:Math.min(.95,op),depthWrite:false}));k.renderOrder=1;k.raycast=()=>{};grp.add(k)}
+  const m=new THREE.Mesh(mk(r),new THREE.MeshBasicMaterial({color,transparent:true,opacity:op,depthWrite:false}));m.renderOrder=2;grp.add(m);return m}
+function tube(keys,color,op,r=.045){if(keys.length<2)return;const cv=curveOf(keys);cased(tubeGroup,rr=>new THREE.TubeGeometry(cv,keys.length*16,rr,8,false),r,color,op)}
 function clearGroup(g){for(const o of[...g.children]){o.traverse(c=>c.element?.remove());g.remove(o);o.geometry?.dispose();o.material?.dispose()}}
 /* ---- key nuclei, color-coded by the pathway they serve (toggle "Color nuclei") ---- */
 const NUC_T={pcml:{c:'#5fd8c8',n:'PCML relay'},stt:{c:'#ff2d78',n:'ALS / STT relay'},both:{c:'#5fd8c8',ring:'#ff2d78',n:'PCML + ALS relay'},cst:{c:'#a070ff',n:'Motor: LMN pool / M1'},bs:{c:'#ffffff',n:'Origin of a brainstem→spinal tract'},lm:{c:null,n:'Clinical landmark (dashed)'}};
@@ -485,7 +601,8 @@ function buildNuc(){
     if(typeof src==='string'){const p=pos(src+':L');x=p.x;z=p.z;[a,b]=rr}else[x,z,a,b]=STAIN?st:src;
     const y=LV[lv].y+.035;
     for(const s of[-1,1]){
-      if(T.c){const m=new THREE.Mesh(new THREE.CircleGeometry(1,40),new THREE.MeshBasicMaterial({color:T.c,transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.scale.set(a,b,1);m.position.set(s*x,y,z);nucGroup.add(m)}
+      if(T.c){const d=new THREE.Mesh(new THREE.CircleGeometry(1,40),new THREE.MeshBasicMaterial({color:CASE,transparent:true,opacity:.85,depthWrite:false,side:THREE.DoubleSide}));d.rotation.x=-Math.PI/2;d.scale.set(a*1.14,b*1.14,1);d.position.set(s*x,y-.002,z);nucGroup.add(d);
+        const m=new THREE.Mesh(new THREE.CircleGeometry(1,40),new THREE.MeshBasicMaterial({color:T.c,transparent:true,opacity:.75,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.scale.set(a,b,1);m.position.set(s*x,y,z);nucGroup.add(m)}
       nucGroup.add(ellLine(s*x,y+.005,z,a,b,T.c?new THREE.LineBasicMaterial({color:T.ring||T.c}):new THREE.LineDashedMaterial({color:0xffffff,dashSize:.05,gapSize:.035})));
       if(T.ring)nucGroup.add(ellLine(s*x,y+.006,z,a*1.08,b*1.08,new THREE.LineBasicMaterial({color:T.ring})));
     }
@@ -493,7 +610,7 @@ function buildNuc(){
   }
   for(const [z,col,nm] of [[.45,'#a070ff','M1 (precentral)'],[-.45,'#5fd8c8','S1 (postcentral)']])for(const s of[-1,1]){
     const k=Math.sqrt(1-(z/3)**2),pts=[];for(let a=-20;a<=160;a+=6){const t=a*Math.PI/180;pts.push(new THREE.Vector3(s*(1.6+1.53*k*Math.cos(t)),10.4+2.04*k*Math.sin(t),z))}
-    nucGroup.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),60,.07,8,false),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.75,depthWrite:false})));
+    {const cv=new THREE.CatmullRomCurve3(pts);cased(nucGroup,rr=>new THREE.TubeGeometry(cv,60,rr,8,false),.07,col,.75)}
     if(s>0){const o=label(nm,'nuc',pts[4].clone().add(new THREE.Vector3(.15,0,0)),[0,.5]);o.element.style.setProperty('--c',col);o.userData.lv='cx';o.visible=curLv==='cx';nucGroup.add(o)}}
   $('#nucLegend').hidden=!NUCON;
 }
@@ -619,7 +736,7 @@ function startRun(){
   clearGroup(tubeGroup);clearGroup(bumpGroup);drawLanes();buildCoins();buildLights();R.segStart=0;pathInfo();ball.visible=true;ball.scale.setScalar(1);ball.position.copy(pos(R.cur));
   plunger();
 }
-function trail(){clearGroup(tubeGroup);const c=SYS[P[R.pid].sys].c;for(const [a,b] of R.trail)tubeGroup.add(new THREE.Mesh(new THREE.TubeGeometry(edgeCurve(a,b),20,.06,8,false),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.9,depthWrite:false})))}
+function trail(){clearGroup(tubeGroup);const c=SYS[P[R.pid].sys].c;for(const [a,b] of R.trail){const cv=edgeCurve(a,b);cased(tubeGroup,rr=>new THREE.TubeGeometry(cv,20,rr,8,false),.06,c,.9)}}
 function arc(to,dur,done){const a=ball.position.clone(),b=to.clone();tween(dur,k=>{ball.position.lerpVectors(a,b,k);ball.position.y+=Math.sin(k*Math.PI)*.6},done)}
 /* physical ball: drag it (mouse/touch) or hold ↑/↓ along the lanes; launches carry momentum */
 function setEdge(b){R.next=b;R.t=0;R.curve=edgeCurve(R.cur,b);R.len=R.curve.getLength();clearGroup(bumpGroup);pickables=[];R.fopts=null}
@@ -829,12 +946,12 @@ function svTick(now){svHit=[];const lk=svLevel();const show=!!lk&&!svOff;sv.hidd
     for(const kk of keys){const id=kk.split(':')[0];if(!SYN.has(id)||N[id].lv!==lk)continue;const [x,y]=P2(pos(kk));g.fillStyle='#05030c99';g.strokeStyle='#d9ccff99';g.lineWidth=2;g.beginPath();g.arc(x,y,9,0,7);g.fill();g.stroke()}
     const opts=fork?R.fopts.map((o,i)=>({k:o.b,i})):[{k,i:-1}];g.font='700 13px Barlow, sans-serif';g.textAlign='center';g.textBaseline='middle';
     for(const o of opts){const id=o.k.split(':')[0];if(N[id].lv!==lk||N[id].peri)continue;const [x,y]=P2(pos(o.k)),aim=o.k===k,on=Math.sin(t*Math.PI*5)>0;
-      if(aim){const pulse=(t*1.6)%1;g.strokeStyle=col;g.globalAlpha=1-pulse;g.lineWidth=3;g.beginPath();g.arc(x,y,11+pulse*22,0,7);g.stroke();g.globalAlpha=1;g.fillStyle=on?col:'#fff6dc'}else g.fillStyle='#05030ccc';
+      if(aim){const pulse=(t*1.6)%1;g.globalAlpha=1-pulse;g.beginPath();g.arc(x,y,11+pulse*22,0,7);g.strokeStyle='#0d0820';g.lineWidth=6;g.stroke();g.strokeStyle=col;g.lineWidth=3;g.stroke();g.globalAlpha=1;g.fillStyle=on?col:'#fff6dc'}else g.fillStyle='#05030ccc';
       g.strokeStyle=aim?'#170f2e':'#ffffff';g.lineWidth=aim?2:3;g.beginPath();g.arc(x,y,aim?(on?11:9):10,0,7);g.fill();g.stroke();
       if(o.i>=0){g.fillStyle=aim?'#170f2e':'#fff';g.fillText(String(o.i+1),x,y+.5)}}
     g.textAlign='start';g.textBaseline='alphabetic';
   }else if(curMode==='explore'){g.font='600 11px Barlow, sans-serif';for(const k of Object.keys(nodeMesh)){const id=k.split(':')[0];if(N[id].lv!==lk)continue;const [x,y]=P2(pos(k)),les=EX.les.has(k),sel=EX.sel===k,sy=EXSYN[k];svHit.push({k,x,y});
-      if(sy&&!les){g.fillStyle=hx(SYS[sy[0]].c);g.strokeStyle=sy[1]?hx(SYS[sy[1]].c):'#170f2e';g.lineWidth=sy[1]?3.5:2;g.beginPath();g.arc(x,y,sel?10:8,0,7);g.fill();g.stroke()}
+      if(sy&&!les){g.beginPath();g.arc(x,y,sel?10:8,0,7);g.fillStyle=hx(SYS[sy[0]].c);g.fill();g.strokeStyle='#0d0820';g.lineWidth=sy[1]?7:3;g.stroke();if(sy[1]){g.strokeStyle=hx(SYS[sy[1]].c);g.lineWidth=3;g.stroke()}}
       else{g.fillStyle=les?'#ffc23d':'#efe6cf';g.beginPath();g.arc(x,y,sel?7:5,0,7);g.fill()}if(sel){g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(x,y,11,0,7);g.stroke()}
       if(sel||svBig){g.fillStyle='#fff';g.strokeStyle='#170f2e';g.lineWidth=3;const tx=N[id].name.replace(/ \(.*\)$/,'');g.strokeText(tx,x+8,y-6);g.fillText(tx,x+8,y-6)}}}
 }
@@ -1041,7 +1158,7 @@ function renderEx(){if(EX.sel){const o=INFOON;INFOON=true;nodeInfo(EX.sel);INFOO
   ${legend}<p class="small mut">Big colored dots are the nuclei where each pathway synapses. Two colors (a dot with a ring) means both PCML and ALS synapse there.</p>${fullPathHTML()}<h3>Selected</h3>${info}
   <h3>Lecture topics</h3><p class="small mut">* = commonly tested on COMLEX/USMLE</p><div class="grid">${Object.entries(TOPIC).map(([k,t])=>`<button class="opt" data-act="topic" data-v="${k}">${t.hy?'* ':''}${esc(t.h)}</button>`).join('')}</div>
   <div class="row"><button class="btn" data-act="clr">Clear lesions (${EX.les.size})</button></div>
-  <h3>Predicted deficits</h3>${defHTML(EX.les)}${HAS_SLICES?`<p class="small mut" style="margin-top:18px">Stained sections are the drawing-workshop images, placed at L4, T10, C7, caudal and rostral medulla, caudal pons, midbrain and an axial forebrain slice. Tract positions are hand-placed on each image.</p>`:''}`,
+  <h3>Predicted deficits</h3>${defHTML(EX.les)}<p class="small mut" style="margin-top:18px">Cross sections are original illustrations: gray matter is pale lavender, white matter deep violet, compact tracts darkest, and named nuclei lightest with an outline, so each structure reads by lightness, not hue.${HAS_SLICES?' The course-only stained workshop images are under the Stained toggle.':''}</p>`,
   {topic:v=>topicCard(v),tg:v=>{const [g,k]=v.split('.');EX[g][k]=EX[g][k]?0:1;exDraw();renderEx()},les:()=>{if(!EX.sel)return;EX.les.has(EX.sel)?EX.les.delete(EX.sel):EX.les.add(EX.sel);exDraw();renderEx()},clr:()=>{EX.les.clear();EX.sel=null;selLabel.visible=false;exDraw();renderEx()}});
 }
 

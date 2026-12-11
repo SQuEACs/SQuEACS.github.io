@@ -117,6 +117,14 @@ th{color:var(--mut);font-weight:600}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:10px}
 details{margin-top:18px;font-size:14px;color:var(--mut)}
 summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.dgbox{background:#170f2e;border:1px solid var(--line);border-radius:12px;padding:6px;margin-top:10px}.dgbox.sm{margin:6px 0}.dgsvg{display:block;width:100%;height:auto}
+.dgsvg text{font-family:Barlow,sans-serif}.dglv{font-size:10.5px;fill:#b9add0}.dgsd{font-size:11px;font-weight:600;fill:#d7c4ff}.dgt{font-size:11px;fill:#f6eefc}.dgt.amb{fill:#ffc23d;font-weight:600}.dgn{font-size:11px;font-weight:700;fill:#170f2e}.dgq{font-size:13px;font-weight:700;fill:#170f2e}
+.dgv{font-size:10.5px;fill:#ffd9e8;font-style:italic}.dgcap{margin:6px 0 0}.dgleg{margin:6px 0 0}.dgqz{display:grid;gap:6px;margin-top:8px}.dgrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}.dgrow b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);text-align:center;line-height:26px}
+.dgrow select{flex:1;min-width:150px;font:inherit;background:var(--pn2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px}.dgrow.ok span{color:var(--ok);font-weight:700}.dgrow.bad span{color:var(--bad);font-weight:600}
+.siderule{margin-top:8px;font-size:14px}.siderule ul{margin:4px 0 0;padding-left:18px}
+.cellno{font:700 12px Barlow,sans-serif;color:#170f2e;background:#ffc23d;border-radius:6px;padding:1px 6px;white-space:nowrap;box-shadow:0 1px 4px #000a}
+.gyr{font:600 12px Barlow,sans-serif;color:var(--ink);background:#170f2ed9;border:1px solid var(--line);border-radius:6px;padding:2px 6px;white-space:nowrap}
+.opt[disabled]{opacity:.45;cursor:not-allowed}
 @media(max-width:820px){body{overflow:auto;height:auto}main{grid-template-columns:minmax(0,1fr)}#view{height:62vh}aside{border-left:0;border-top:1px solid var(--line)}#teams{margin-left:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
@@ -188,7 +196,7 @@ const N={
   iaf:{lv:'cm',x:0,z:-.1,yo:.4,mid:1,name:'Internal arcuate fibers (sensory decussation)',art:'asa'},
   pdx:{lv:'cm',x:0,z:.4,yo:-.75,mid:1,name:'Pyramidal decussation',art:'asa'},
   pyC:{lv:'cm',x:.3,z:.75,name:'Pyramid',art:'asa'},
-  alsCM:{lv:'cm',x:.95,z:.2,name:'Anterolateral system'},
+  alsCM:{lv:'cm',x:.95,z:.2,name:'Anterolateral system',art:'pica'},
   mlR:{lv:'rm',x:.15,z:.25,name:'Medial lemniscus',art:'asa'},
   pyR:{lv:'rm',x:.32,z:.88,name:'Pyramid',art:'asa'},
   alsR:{lv:'rm',x:1.05,z:-.05,name:'Anterolateral system',art:'pica'},
@@ -826,10 +834,10 @@ function physTick(dt){const rolling=curMode==='run'&&R?.phase==='roll';
   humTick(R.v);tailTick(Math.abs(R.v)>.3);
   if(R?.phase==='roll'){goal.t.set(ball.position.x*.85,ball.position.y,0);goal.on=true}}
 /* ---- info pop-ups: facts from the Ascending/Descending Pathways I–V lecture notes ---- */
-const INFERRED=new Set(['ngM','ncM','alsP','mlM','alsM','plicS','plicM']);
+const INFERRED=new Set(['ngM','ncM','alsCM']);
 const PINFO={
- pcml:{h:'Posterior column–medial lemniscus system',b:['Carries discriminative touch, vibration and conscious proprioception.','Neuron 1: cell body in the posterior root ganglion (pseudounipolar, large, heavily myelinated, fast). It enters via the medial division of the root entry zone and ascends the <b>ipsilateral</b> fasciculus gracilis (below T6) or cuneatus (T6 and above).','Neuron 2: nucleus gracilis or cuneatus in the caudal medulla. Its axons <b>decussate in the caudal medulla</b> and ascend in the contralateral medial lemniscus.','Neuron 3: VPL, then the posterior limb of the internal capsule, then S1 (BA 3, 1, 2).'],a:'Spinal cord: posterior spinal a. · Medulla: anterior spinal a. (ML) · VPL: thalamogeniculate a. · S1: MCA superior division (UE), ACA (LE)'},
- stt:{h:'Anterolateral system: spinothalamic tract',b:['Carries pain, temperature and crude touch. The direct pathway to VPL gives well-localized pain (what, where, when).','Neuron 1: PRG cell body with small, lightly myelinated Aδ fibers (fast pain). It enters via the lateral division of the root entry zone and runs up or down a few segments in the posterolateral fasciculus (Lissauer).','Neuron 2: tract cells in lamina I. Their axons <b>decussate in the anterior white commissure</b>, rising 2–3 segments as they cross, then ascend in the contralateral ALS.','Neuron 3: VPL, then the posterior limb of the internal capsule, then S1 (border of 3b and 1).'],a:'Spinal cord: dual supply (ASA + vasocorona) · Rostral medulla: PICA · VPL: thalamogeniculate a. · S1: MCA (UE), ACA (LE)'},
+ pcml:{h:'Posterior column–medial lemniscus system',b:['Carries discriminative touch, vibration and conscious proprioception.','Neuron 1: cell body in the posterior root ganglion (pseudounipolar, large, heavily myelinated, fast). It enters via the medial division of the root entry zone and ascends the <b>ipsilateral</b> fasciculus gracilis (below T6) or cuneatus (T6 and above).','Neuron 2: nucleus gracilis or cuneatus in the caudal medulla. Its axons <b>decussate in the caudal medulla</b> and ascend in the contralateral medial lemniscus.','Neuron 3: VPL, then the posterior limb of the internal capsule, then S1 (BA 3, 1, 2).'],a:'Spinal cord: posterior spinal a. · Medulla: anterior spinal a. (decussation, ML) · Midbrain: quadrigeminal a. (shared with ALS) · VPL: thalamogeniculate a. · Internal capsule: lenticulostriate / anterior choroidal · S1: MCA superior division (UE), ACA (LE)'},
+ stt:{h:'Anterolateral system: spinothalamic tract',b:['Carries pain, temperature and crude touch. The direct pathway to VPL gives well-localized pain (what, where, when).','Neuron 1: PRG cell body with small, lightly myelinated Aδ fibers (fast pain). It enters via the lateral division of the root entry zone and runs up or down a few segments in the posterolateral fasciculus (Lissauer).','Neuron 2: tract cells in lamina I. Their axons <b>decussate in the anterior white commissure</b>, rising 2–3 segments as they cross, then ascend in the contralateral ALS.','Neuron 3: VPL, then the posterior limb of the internal capsule, then S1 (border of 3b and 1).'],a:'Spinal cord: dual supply (ASA + vasocorona) · Medulla: PICA · Pons: circumferential branches (basilar a.) · Midbrain: quadrigeminal a. (shared with PCML) · VPL: thalamogeniculate a. · Internal capsule: lenticulostriate / anterior choroidal · S1: MCA (UE), ACA (LE)'},
  cst:{h:'Corticospinal tract',b:['Fine, fractionated movements of the distal extremities.','UMN: layer V pyramidal cells of M1 (BA 4: precentral gyrus and anterior paracentral lobule). Betz cells synapse directly on LMNs for forearm and hand muscles.','Course: posterior limb of the internal capsule, then the crus cerebri (middle third), basilar pons, medullary pyramid, and the <b>pyramidal decussation (85% cross)</b> into the lateral CST.','LMN: α-motor neurons in the anterior horn. They exit in the anterior root to reach the neuromuscular junction.'],a:'Cortex: MCA (UE), ACA (LE) · Internal capsule: small penetrating vessels, lacunar risk · Midbrain: paramedian + quadrigeminal a. · Pons: paramedian pontine branches · Medulla and cord: anterior spinal a.'}};
 const INFO={
  prg:['Posterior root ganglion','Cell body of neuron 1. It is pseudounipolar, so there is no synapse here: the signal passes straight from the peripheral process into the central process.'],
@@ -871,6 +879,15 @@ const HYNOTE='<div class="hyn">* = commonly tested on COMLEX/USMLE</div>';
 const TOPIC_FOR={prg:['fibers','mechano'],fc:['soma'],fg:['soma'],ph:['fibers','indirect'],awc:['clin'],als:['soma','indirect','clin'],ngM:['soma'],ncM:['soma'],iaf:['soma'],mlR:['soma','clin'],alsR:['clin'],mlP:['soma','clin'],bpP:['clin'],mlM:['soma'],vpl:['indirect','clin'],plic:['soma','clin'],s1:['s1org','soma'],m1:['motorctx','antcst'],will:['motorctx'],ccM:['soma'],py:['clin'],pdx:['antcst','signs'],lc:['soma','signs'],ah:['lmn','signs','stretch','spindle','gto','cutaneous'],vestN:['vest'],rfP:['ret'],rn:['rubro'],pn:['ret'],sn:[],io:[]};
 const PTOPICS={pcml:['fibers','mechano','soma','s1org','clin'],stt:['fibers','indirect','soma','clin'],cst:['motorctx','antcst','signs','lmn','stretch','spindle','gto','cutaneous','vest','ret','rubro','posture','clin']};
 function topicsFor(id){return TOPIC_FOR[id]||TOPIC_FOR[id.replace(/[CTLMRP]+$/,'')]||TOPIC_FOR[id.slice(0,3)]||TOPIC_FOR[id.slice(0,2)]||(/^m1/.test(id)?TOPIC_FOR.m1:/^s1/.test(id)?TOPIC_FOR.s1:/^plic/.test(id)?TOPIC_FOR.plic:/^prg/.test(id)?TOPIC_FOR.prg:[])}
+Object.assign(TOPIC,{
+ pcmlals:{h:'PCML and ALS side by side',hy:true,b:['Both are 3-neuron systems, and in both <b>cell 2’s axon is the one that crosses</b>.','<b>Modalities</b>: PCML carries discriminative touch, vibration and proprioception. ALS carries pain, temperature and crude touch from the <b>body wall</b> (not visceral pain).','<b>Fibers</b>: PCML uses Aα and Aβ (large, heavily myelinated, fast). ALS uses Aδ (small, thinly myelinated, slower), with free nerve endings that each cover a specific patch of skin.','<b>Entry</b>: PCML enters the <b>medial</b> division of the posterior root entry zone. ALS enters the <b>lateral</b> division and runs up or down in Lissauer’s tract before it synapses.','<b>Cell 2 and the crossing</b>: PCML: nucleus gracilis or cuneatus, crossing in the <b>caudal medulla</b>. ALS: tract cell in the posterior horn, crossing in the <b>anterior white commissure</b> near the entry level.','<b>Clinical</b>: because they cross at different levels, a cord hemisection causes same-side loss of touch, vibration and proprioception and opposite-side loss of pain and temperature (Brown-Séquard pattern).','<b>Neighbors</b>: above the cord the ALS runs close to the medial lemniscus. They share vessels in the midbrain (quadrigeminal a.), thalamus (VPL), internal capsule and S1.']},
+ vasc:{h:'Vascular supply by level: PCML and ALS',hy:true,b:['<b>Spinal cord</b>: the posterior spinal a. supplies the posterior funiculus (PCML). It usually branches from PICA, though it is often listed as a vertebral branch. The anterior spinal a. supplies the rest of the cord, including the ALS.','<b>Medulla</b>: PICA is the main artery of the medulla (lateral medulla, ALS). The anterior spinal a. supplies the midline, including the PCML decussation and medial lemniscus.','<b>Pons</b>: basilar a. Its circumferential branches supply the lateral pons (ALS); AICA is a named circumferential branch at the caudal lateral pons. Paramedian branches supply the medial pons.','<b>Midbrain</b>: the quadrigeminal a. (from the PCA) wraps posteriorly and supplies <b>both</b> the ALS and the medial lemniscus.','<b>Thalamus</b>: 3 branches supply the thalamus. ALS and PCML share the VPL supply (thalamogeniculate a.).','<b>Internal capsule</b>: lenticulostriate branches (tiny, the most commonly infarcted vessels) and the anterior choroidal a. Both pathways share the posterior limb.','<b>S1</b>: MCA for the arm area (postcentral gyrus, lateral convexity), ACA for the leg area (posterior paracentral lobule). Know the MCA superior and inferior trunks and their watersheds.','Thalamocortical (cell 3) axons all synapse in cortical <b>layer 4</b>.']},
+ radic:{h:'Major radiculopathies',hy:true,b:['Cervical roots exit <b>above</b> their vertebra, so a C5–C6 disc compresses <b>C6</b>. In the lumbar spine a posterolateral L4–L5 disc usually compresses <b>L5</b>.','<b>C5</b>: lateral shoulder. Deltoid and biceps weakness. Biceps reflex ↓.','<b>C6</b>: lateral forearm, thumb and index finger. Wrist extensors and biceps. Brachioradialis reflex ↓.','<b>C7</b> (most common cervical): middle finger. Triceps, wrist flexors and finger extensors. Triceps reflex ↓.','<b>C8</b>: medial forearm, ring and little fingers. Finger flexors and hand intrinsics. No reliable reflex.','<b>L4</b>: medial leg and medial malleolus. Quadriceps and tibialis anterior. Patellar reflex ↓.','<b>L5</b>: lateral leg, dorsum of the foot and great toe. Ankle dorsiflexion and great toe extension (foot drop), hip abduction. No reliable reflex.','<b>S1</b>: lateral foot, sole and little toe. Plantarflexion. Achilles reflex ↓.','Most muscles get several roots, so one radiculopathy causes <b>paresis, not paralysis</b>, plus dermatomal pain and sensory loss.','<span class="mut">From standard references, not the lecture slides. Check against your course.</span>']},
+ vocab:{h:'Pathway vocabulary',hy:false,b:['<b>Anesthesia</b>: loss of all sensation (“esthesia” = sensation). <b>Analgesia</b>: loss of pain (“algesia” = pain).','<b>Tract cell</b>: ALS cell 2, running from the posterior horn all the way to the thalamus.','<b>Posterior root entry zone</b>: where cell 1’s central process enters the cord. Medial division = PCML, lateral division = ALS.','<b>Fasciculus proprius</b>: short ascending and descending fibers next to the gray matter. PCML branches use it for spinal reflexes.','<b>Posterolateral fasciculus (Lissauer’s tract)</b>: where ALS fibers go up or down a few segments before synapsing.','<b>Decussation</b>: crossing the midline. PCML: internal arcuate fibers (caudal medulla). ALS: anterior white commissure. CST: pyramidal decussation.','<b>Ipsilateral / contralateral</b>: same side / opposite side.','<b>Watershed</b>: border zone between two arterial territories, the first to suffer when blood pressure drops.']}
+});
+TOPIC.signs.b.push('<b>Caution</b>: in the <b>acute</b> period after a UMN injury (spinal shock), the patient can first look like an LMN lesion: flaccid and areflexic.');
+PTOPICS.pcml.push('pcmlals','vasc','vocab');PTOPICS.stt.push('pcmlals','vasc','vocab');PTOPICS.cst.push('radic','vocab');
+
 const chips=ks=>{ks=[...new Set(ks)].filter(k=>TOPIC[k]);return ks.length?`<div class="ih" style="margin-top:8px">More from the lecture</div><div class="chips">${ks.map(k=>`<button class="chip" data-topic="${k}">${TOPIC[k].hy?'* ':''}${esc(TOPIC[k].h)}</button>`).join('')}</div>`:''};
 function showInfo(html,color,force){if(!INFOON&&!force)return;icard.innerHTML=`<button class="x" aria-label="Close">×</button>${html}`;icard.style.setProperty('--c',color||'#d9ccff');icard.hidden=false;icard.style.animation='none';icard.offsetWidth;icard.style.animation='';clearTimeout(icT);icard.scrollTop=0}
 function hideInfo(){icard.hidden=true;clearTimeout(icT)}
@@ -881,7 +898,7 @@ icard.addEventListener('click',e=>{if(e.target.closest('.x'))return hideInfo();c
 function nodeInfo(key,auto){const f=infoFor(key);if(!f)return;const id=key.split(':')[0],a=N[id]?.art;const sys=R&&curMode==='run'?P[R.pid].sys:null;
   showInfo(`<div class="ih">${esc(N[id]?.lv==='cx'?'Cerebral cortex':LV[N[id]?.lv]?.name||'')}</div><h4>${star(id)}${f[0]}${key.includes(':')&&!key.endsWith(':M')?`, ${BODY[key.split(':')[1]]}`:''}</h4><p>${f[1]}</p>${a?`<div class="art">🩸 ${esc(ART[a])}${INFERRED.has(id)?' <span class="mut">(inferred, not stated on the slide)</span>':''}</div>`:''}${chips(topicsFor(id))}${HYN.has(id)?HYNOTE:''}`,sys?SYS[sys].css:null,curMode!=='run');
   if(auto)icT=setTimeout(hideInfo,9000)}
-function pathInfo(force){const s=P[R.pid].sys,p=PINFO[s];showInfo(`<div class="ih">Pathway overview · board favorite</div><h4>* ${p.h}</h4><ul>${p.b.map(x=>`<li>${x}</li>`).join('')}</ul><div class="art">🩸 ${p.a}</div>${chips(PTOPICS[s])}${HYNOTE}`,SYS[s].css,force)}
+function pathInfo(force){const s=P[R.pid].sys,p=PINFO[s];showInfo(`<div class="ih">Pathway overview · board favorite</div><h4>* ${p.h}</h4><ul>${p.b.map(x=>`<li>${x}</li>`).join('')}</ul><div class="dgbox sm">${circuitSVG(s,false,true)}</div><p class="small dgcap">${DG[s].cap}</p><div class="art">🩸 ${p.a}</div>${chips(PTOPICS[s])}${HYNOTE}`,SYS[s].css,force)}
 /* quiz bank */
 const QTAGS={ph:['stt','fiber'],ncM:['pcml','soma','fiber'],ngM:['pcml','soma','fiber'],vpl:['pcml','stt','art','clin'],s1:['cortex','pcml','soma'],m1:['cortex','cst'],ah:['lmn','reflex','cst']};
 const qtagsFor=id=>QTAGS[id]||QTAGS[id.slice(0,2)]||['clin'];
@@ -1091,7 +1108,7 @@ function labPick(i){
 }
 
 /* ================= Explore ================= */
-const EX={sys:{pcml:1,stt:1,cst:1},reg:{UE:1,LE:1},b:{R:1,L:1},les:new Set(),sel:null};
+const EX={sys:{pcml:1,stt:1,cst:1},reg:{UE:1,LE:1},b:{R:1,L:1},les:new Set(),sel:null,dg:'pcml',dgQ:false,dgV:true,dgA:{},dgO:{},dgR:false,art:null};
 /* synapse nuclei per system (where a neuron in the pathway synapses) */
 const SYNSYS={ngM:['pcml'],ncM:['pcml'],phC:['stt'],phL:['stt'],vpl:['pcml','stt'],s1U:['pcml','stt'],s1L:['pcml','stt'],ahC:['cst'],ahL:['cst']};
 let EXSYN={};
@@ -1104,8 +1121,9 @@ function exDraw(){
     m.material.color.set(l?0xffc23d:sy?SYS[sy[0]].c:0xefe6cf);m.material.emissive.set(l?0x333333:sy?SYS[sy[0]].c:0x333333);m.material.emissiveIntensity=sy&&!l?.55:1;m.scale.setScalar(l?1.9:sy?1.8:1);
     if(m.userData.ring){m.remove(m.userData.ring);m.userData.ring.geometry.dispose();m.userData.ring=null}
     if(sy&&sy[1]&&!l){const c=SYS[sy[1]].c,r=new THREE.Mesh(new THREE.TorusGeometry(.16,.035,10,32),new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.6}));r.rotation.x=Math.PI/2;r.raycast=()=>{};m.add(r);m.userData.ring=r}}
+  cellLabels();artRings();
 }
-function exResetNodes(){for(const [k,m] of Object.entries(nodeMesh)){m.material.color.set(0xefe6cf);m.material.emissive.set(0x333333);m.material.emissiveIntensity=1;m.scale.setScalar(1);if(m.userData.ring){m.remove(m.userData.ring);m.userData.ring.geometry.dispose();m.userData.ring=null}}EXSYN={}}
+function exResetNodes(){for(const [k,m] of Object.entries(nodeMesh)){m.material.color.set(0xefe6cf);m.material.emissive.set(0x333333);m.material.emissiveIntensity=1;m.scale.setScalar(1);if(m.userData.ring){m.remove(m.userData.ring);m.userData.ring.geometry.dispose();m.userData.ring=null}}EXSYN={};clearGroup(cellGroup);artRings()}
 function exploreSetup(){
   epoch++;nodeGroup.visible=true;pickables=nodeGroup.children;focus(1,34);
   onPick=d=>{const k=d.key;EX.sel=k;hiLevel(N[k.split(':')[0]].lv);selLabel.element.textContent=nm(k);selLabel.position.copy(pos(k));selLabel.visible=true;exDraw();renderEx()};
@@ -1115,23 +1133,23 @@ const FPOPEN=new Set();panel.addEventListener('toggle',e=>{const d=e.target;if(d
 const FULLPATH=[
  {sys:'pcml',h:'PCML: touch, vibration, proprioception',syn:'Nucleus gracilis or cuneatus → VPL nucleus of the thalamus → S1',steps:[
   ['Receptor','Low-threshold mechanoreceptors and muscle spindles in skin, joints and muscles (large, heavily myelinated fibers).'],
-  ['Neuron 1 cell body','Posterior root ganglion. Pseudounipolar, so <b>no synapse</b> here.'],
+  ['Cell 1 (neuron 1) body','Posterior root ganglion. Pseudounipolar, so <b>no synapse</b> here.'],
   ['Enters cord','Medial division of the posterior root entry zone. Collaterals synapse in the spinal gray at, above or below entry for reflexes (fasciculus proprius).'],
   ['Ascends','<b>Ipsilateral</b> posterior funiculus: fasciculus gracilis (below T6, leg) or fasciculus cuneatus (T6 and above, arm). Posterior spinal artery.'],
-  ['Synapse 1','<b>Nucleus gracilis</b> (leg) or <b>nucleus cuneatus</b> (arm), caudal medulla. Neuron 2 cell body.','s'],
-  ['Crosses','Internal arcuate fibers cross the midline in the caudal medulla (sensory decussation).','x'],
+  ['Synapse 1','<b>Nucleus gracilis</b> (leg) or <b>nucleus cuneatus</b> (arm), caudal medulla. <b>Cell 2</b> (neuron 2) body.','s'],
+  ['Crosses','<b>Cell 2’s axon</b> crosses as the internal arcuate fibers in the caudal medulla (sensory decussation). Lesion below this: same-side loss. Above it: opposite-side loss. Anterior spinal a.','x'],
   ['Ascends','<b>Contralateral</b> medial lemniscus: medulla (beside the midline, behind the pyramid), pons (turns horizontal in the basal tegmentum), midbrain (moves lateral).'],
-  ['Synapse 2','<b>VPL nucleus</b> (ventral posterolateral) of the thalamus. Neuron 3 cell body. Thalamogeniculate a.','s'],
+  ['Synapse 2','<b>VPL nucleus</b> (ventral posterolateral) of the thalamus. <b>Cell 3</b> (neuron 3) body. Thalamogeniculate a.','s'],
   ['Projects','Posterior limb of the internal capsule.'],
   ['Synapse 3 (ends)','<b>Primary somatosensory cortex S1</b> (BA 3, 1, 2): postcentral gyrus for the arm, posterior paracentral lobule for the leg (ACA/MCA).','s']]},
  {sys:'stt',h:'ALS / spinothalamic: pain, temperature, crude touch',syn:'Posterior horn lamina I → VPL nucleus of the thalamus → S1 (indirect: reticular formation → intralaminar nuclei)',steps:[
   ['Receptor','Free nerve endings: nociceptors and thermoreceptors (Aδ fast pain, C slow pain).'],
-  ['Neuron 1 cell body','Posterior root ganglion. <b>No synapse</b> here.'],
+  ['Cell 1 (neuron 1) body','Posterior root ganglion. <b>No synapse</b> here.'],
   ['Enters cord','Lateral division of the root entry zone, then up or down 1–2 segments in the posterolateral fasciculus (Lissauer).'],
-  ['Synapse 1','<b>Posterior horn, lamina I</b> (the tract cells). Neuron 2 cell body.','s'],
-  ['Crosses','Anterior white commissure, rising 2–3 segments as it crosses, so a cord lesion causes contralateral loss starting a few segments below.','x'],
+  ['Synapse 1','<b>Posterior horn, lamina I</b> (the tract cells). <b>Cell 2</b> (neuron 2) body.','s'],
+  ['Crosses','<b>Cell 2’s axon</b> crosses in the anterior white commissure, rising 2–3 segments as it crosses, so a cord lesion causes contralateral loss starting a few segments below.','x'],
   ['Ascends','<b>Contralateral</b> anterolateral system (spinothalamic tract), somatotopic with the foot lateral. Lateral medulla, pons tegmentum, midbrain beside the medial lemniscus.'],
-  ['Synapse 2','<b>VPL nucleus</b> of the thalamus. Neuron 3 cell body.','s'],
+  ['Synapse 2','<b>VPL nucleus</b> of the thalamus. <b>Cell 3</b> (neuron 3) body.','s'],
   ['Projects','Posterior limb of the internal capsule.'],
   ['Synapse 3 (ends)','<b>S1</b> (BA 3, 1, 2): postcentral gyrus (arm) or posterior paracentral lobule (leg).','s'],
   ['Indirect branch','Spinoreticular fibers (mostly C fibers) synapse in the <b>brainstem reticular formation</b>, then the <b>intralaminar thalamic nuclei</b>: poorly localized pain and its emotional response.','s']]},
@@ -1151,16 +1169,138 @@ function renderEx(){if(EX.sel){const o=INFOON;INFOON=true;nodeInfo(EX.sel);INFOO
   const tg=(grp,k,t)=>`<button class="opt${EX[grp][k]?' on':''}" data-act="tg" data-v="${grp}.${k}">${t}</button>`;
   let info='<p class="mut">Click any dot in the model or in the cross section to learn about it. The colored paths stay on; use the lesion button to block one.</p>';
   if(EX.sel){const [id]=EX.sel.split(':'),uses=[...new Set(TRACES.filter(t=>t.keys.includes(EX.sel)).map(t=>`${P[t.pid].name} (${BODY[t.b]} body)`))];
-    info=`<div class="vig"><b>${esc(nm(EX.sel))}</b><br><span class="small">${esc(N[id].lv==='cx'?'Cerebral cortex':LV[N[id].lv].name)} · ${esc(ART[N[id].art]||'No artery listed')}</span><br><span class="small mut">Carries: ${esc(uses.join('; ')||'n/a')}</span><div class="row" style="margin-top:8px"><button class="btn" data-act="les">${EX.les.has(EX.sel)?'Remove lesion here':'Drop a lesion here'}</button></div></div>`}
+    info=`<div class="vig"><b>${esc(nm(EX.sel))}</b><br><span class="small">${esc(N[id].lv==='cx'?'Cerebral cortex':LV[N[id].lv].name)} · ${esc(ART[N[id].art]||'No artery listed')}</span><br><span class="small mut">Carries: ${esc(uses.join('; ')||'n/a')}</span>${sideRule(EX.sel)}<div class="row" style="margin-top:8px"><button class="btn" data-act="les">${EX.les.has(EX.sel)?'Remove lesion here':'Drop a lesion here'}</button></div></div>`}
   show(`<h2>Explore &amp; learn</h2><p class="small mut">Click any structure to read the lecture summary and its blood supply. Lesions are optional: add one from the Selected card. Drag to rotate, scroll to zoom, right-drag to pan.</p>
   <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">${tg('sys','pcml','PCML')}${tg('sys','stt','ALS')}${tg('sys','cst','CST')}</div>
   <div class="grid" style="margin-top:8px">${tg('reg','UE','Arm')}${tg('reg','LE','Leg')}${tg('b','R','Right body')}${tg('b','L','Left body')}</div>
-  ${legend}<p class="small mut">Big colored dots are the nuclei where each pathway synapses. Two colors (a dot with a ring) means both PCML and ALS synapse there.</p>${fullPathHTML()}<h3>Selected</h3>${info}
+  ${legend}<p class="small mut">Big colored dots are the nuclei where each pathway synapses. Two colors (a dot with a ring) means both PCML and ALS synapse there. Cell 1, 2 and 3 tags match the drawings below.</p>${drawingHTML()}${fullPathHTML()}${arteryHTML()}<h3>Selected</h3>${info}
   <h3>Lecture topics</h3><p class="small mut">* = commonly tested on COMLEX/USMLE</p><div class="grid">${Object.entries(TOPIC).map(([k,t])=>`<button class="opt" data-act="topic" data-v="${k}">${t.hy?'* ':''}${esc(t.h)}</button>`).join('')}</div>
   <div class="row"><button class="btn" data-act="clr">Clear lesions (${EX.les.size})</button></div>
   <h3>Predicted deficits</h3>${defHTML(EX.les)}<p class="small mut" style="margin-top:18px">Cross sections are original illustrations: gray matter is pale lavender, white matter deep violet, compact tracts darkest, and named nuclei lightest with an outline, so each structure reads by lightness, not hue.${HAS_SLICES?' The course-only stained workshop images are under the Stained toggle.':''}</p>`,
-  {topic:v=>topicCard(v),tg:v=>{const [g,k]=v.split('.');EX[g][k]=EX[g][k]?0:1;exDraw();renderEx()},les:()=>{if(!EX.sel)return;EX.les.has(EX.sel)?EX.les.delete(EX.sel):EX.les.add(EX.sel);exDraw();renderEx()},clr:()=>{EX.les.clear();EX.sel=null;selLabel.visible=false;exDraw();renderEx()}});
+  {...DGACT,...ARTACT,topic:v=>topicCard(v),tg:v=>{const [g,k]=v.split('.');EX[g][k]=EX[g][k]?0:1;exDraw();renderEx()},les:()=>{if(!EX.sel)return;EX.les.has(EX.sel)?EX.les.delete(EX.sel):EX.les.add(EX.sel);exDraw();renderEx()},clr:()=>{EX.les.clear();EX.sel=null;EX.art=null;selLabel.visible=false;exDraw();renderEx()}});
 }
+
+/* ================= circle-and-line drawings: circles = cell bodies, lines = axons ================= */
+const DGC={pc:'#5fd8c8',st:'#ff2d78',cs:'#a070ff'},AMB='#ffc23d';
+const DGLV=[[34,'Cortex'],[96,'Thalamus / IC'],[150,'Midbrain'],[196,'Pons'],[246,'Medulla'],[318,'Spinal cord'],[386,'Periphery']];
+const PRGL={x:56,y:352,a:'end',t:['Posterior','root ganglion'],ans:'Posterior root ganglion',q:1};
+const DG={
+ pcml:{h:'PCML',side:['Stimulus side','Opposite side'],
+  parts:[['pc','M66,386 L66,327'],['pc','M60,396 L66,386 L72,396'],['pc','M75,318 L112,318 Q124,318 124,306 L124,255'],['pc','M124,246 L170,234 L214,222 Q222,220 222,212 L222,105'],['pc','M222,96 L240,46 M240,46 L234,38 M240,46 L246,38']],
+  cells:[[66,318,'1','pc'],[124,246,'2','pc'],[222,96,'3','pc']],x:[[170,234]],
+  lab:[PRGL,{x:100,y:336,a:'middle',t:['Medial','entry zone'],ans:'Medial division of the root entry zone',q:1},
+   {x:116,y:280,a:'end',t:['Fasciculus gracilis','or cuneatus'],ans:'Fasciculus gracilis or cuneatus',q:1},
+   {x:114,y:236,a:'end',t:['Nucleus gracilis','or cuneatus'],ans:'Nucleus gracilis or cuneatus',q:1},
+   {x:180,y:264,a:'start',t:['Crosses here:','internal arcuate fibers'],ans:'Internal arcuate fibers (caudal medulla)',q:1,amb:1},
+   {x:230,y:168,a:'start',t:'Medial lemniscus',ans:'Medial lemniscus',q:1},
+   {x:234,y:100,a:'start',t:'VPL (thalamus)',ans:'VPL nucleus of the thalamus',q:1},
+   {x:240,y:72,a:'start',t:'Posterior limb, IC',ans:'Posterior limb of the internal capsule',q:1},
+   {x:252,y:36,a:'start',t:['S1: postcentral gyrus','(layer 4)'],ans:'S1: postcentral gyrus',q:1}],
+  cap:'Cell 2’s axon is the one that crosses, in the <b>caudal medulla</b>. A lesion below the crossing (cord) causes loss on the <b>same side</b> as the lesion. Above it, the loss is on the <b>opposite side</b>.'},
+ stt:{h:'ALS',side:['Stimulus side','Opposite side'],
+  parts:[['st','M50,386 L50,339'],['st','M44,396 L50,386 L56,396'],['st','M59,330 L96,330 L96,294 Q96,288 104,291 L128,300'],['st','M145,301 L170,290 L230,276 Q238,274 238,266 L238,113'],['st','M238,104 L256,48 M256,48 L250,40 M256,48 L262,40']],
+  cells:[[50,330,'1','st'],[136,304,'2','st'],[238,104,'3','st']],x:[[170,290]],
+  lab:[{...PRGL,x:40,y:358},{x:60,y:348,a:'start',t:'Lateral entry',ans:'Lateral division of the root entry zone',q:1},
+   {x:88,y:300,a:'end',t:['Lissauer’s','tract'],ans:'Lissauer’s tract (posterolateral fasciculus)',q:1},
+   {x:148,y:328,a:'start',t:['Posterior horn','(tract cell)'],ans:'Posterior horn (tract cell)',q:1},
+   {x:200,y:298,a:'start',t:['Crosses here: anterior','white commissure'],ans:'Anterior white commissure',q:1,amb:1},
+   {x:250,y:190,a:'start',t:['Anterolateral system','(spinothalamic tract)'],ans:'Anterolateral system (spinothalamic tract)',q:1},
+   {x:250,y:110,a:'start',t:'VPL (thalamus)',ans:'VPL nucleus of the thalamus',q:1},
+   {x:258,y:80,a:'start',t:'Posterior limb, IC',ans:'Posterior limb of the internal capsule',q:1},
+   {x:268,y:40,a:'start',t:['S1: postcentral','gyrus (layer 4)'],ans:'S1: postcentral gyrus',q:1}],
+  cap:'Cell 2 (the tract cell) crosses in the <b>anterior white commissure</b>, climbing as it crosses. A cord lesion causes pain and temperature loss on the <b>opposite side</b>, starting a few dermatomes <b>below</b> the lesion.'},
+ both:{h:'PCML + ALS',side:['Stimulus side','Opposite side'],dual:1,
+  parts:[],cells:[],x:[],
+  lab:[{x:114,y:226,a:'end',t:['PCML cell 2 crosses','in the caudal medulla'],amb:1},
+   {x:200,y:298,a:'start',t:['ALS cell 2 crosses','in the cord (AWC)'],amb:1},
+   {x:248,y:166,a:'start',t:['ML (PCML) and ALS','run side by side']},
+   {x:250,y:90,a:'start',t:['Both: VPL, then','IC, then S1']}],
+  cap:'Same 3-cell plan, different crossings. A one-sided cord lesion takes touch, vibration and proprioception on the <b>same side</b> but pain and temperature on the <b>opposite side</b> (Brown-Séquard pattern). Above the medulla both run on the opposite side, close together, and share vessels: quadrigeminal a. (midbrain), thalamus, internal capsule and S1.'},
+ cst:{h:'CST',side:['Muscle side','Opposite side'],
+  parts:[['cs','M222,53 L222,236 L170,258 L126,274 Q120,276 120,284 L120,305'],['cs','M111,316 L76,330 L42,378'],['cs','M30,380 h24 v12 h-24 z']],
+  cells:[[222,44,'1','cs'],[120,314,'2','cs']],x:[[170,258]],
+  lab:[{x:234,y:40,a:'start',t:['UMN: M1, precentral gyrus','(layer 5)'],ans:'M1: precentral gyrus (UMN)',q:1},
+   {x:230,y:100,a:'start',t:'Posterior limb, IC',ans:'Posterior limb of the internal capsule',q:1},
+   {x:230,y:146,a:'start',t:['Crus cerebri','(middle third)'],ans:'Crus cerebri',q:1},
+   {x:230,y:198,a:'start',t:'Basilar pons',ans:'Basilar pons',q:1},
+   {x:230,y:236,a:'start',t:'Pyramid',ans:'Medullary pyramid',q:1},
+   {x:180,y:280,a:'start',t:['Crosses here: pyramidal','decussation (~85%)'],ans:'Pyramidal decussation',q:1,amb:1},
+   {x:112,y:290,a:'end',t:['Lateral','corticospinal tract'],ans:'Lateral corticospinal tract',q:1},
+   {x:132,y:328,a:'start',t:['LMN: anterior horn'],ans:'Anterior horn (LMN)',q:1},
+   {x:60,y:392,a:'start',t:'Muscle'}],
+  cap:'A 2-neuron system: cell 1 = UMN, cell 2 = LMN. The UMN axon crosses at the <b>pyramidal decussation</b>. A lesion above it gives UMN signs on the <b>opposite side</b>; a cord lesion gives them on the <b>same side</b>. LMN lesions are always same side.'}
+};
+DG.both.parts=[...DG.pcml.parts,...DG.stt.parts.map(([c,d])=>[c,d])];DG.both.cells=[...DG.pcml.cells,...DG.stt.cells];DG.both.x=[...DG.pcml.x,...DG.stt.x];
+/* vessels by level, from the lecture notes (y = level row in DGLV); sh = shared by PCML and ALS */
+const DGV={
+ pcml:{34:['MCA (arm) · ACA (leg)'],96:['Thalamogeniculate a.','IC: lenticulostriates','+ anterior choroidal a.'],150:['Quadrigeminal a.'],196:['Basilar a., paramedian','branches'],246:['Anterior spinal a.','(crossing + ML)'],318:['Posterior spinal a.']},
+ stt:{34:['MCA (arm) · ACA (leg)'],96:['Thalamogeniculate a.','IC: lenticulostriates','+ anterior choroidal a.'],150:['Quadrigeminal a.'],196:['Basilar a., circum-','ferential branches'],246:['PICA'],318:['Anterior spinal a.']},
+ both:{34:['Shared: MCA (arm),','ACA (leg)'],96:['Shared: thalamo-','geniculate a.; IC:','lenticulostriates'],150:['Shared: quadri-','geminal a.'],196:['ML: paramedian br.','ALS: circumferential'],246:['ML: anterior spinal a.','ALS: PICA'],318:['PCML: posterior spinal','ALS: anterior spinal']},
+ cst:{34:['MCA (arm) · ACA (leg)'],96:['IC: lenticulostriates','+ anterior choroidal a.'],150:['Paramedian br. +','quadrigeminal a.'],196:['Basilar a., paramedian','branches'],246:['Anterior spinal a.'],318:['Anterior spinal a.']}};
+function circuitSVG(k,quiz,ves){const g=DG[k],V=ves&&DGV[k];let s=`<svg class="dgsvg" viewBox="-30 0 ${V?578:450} 404" role="img" aria-label="${esc(g.h)} circle-and-line drawing">`;
+ for(const [y,t] of DGLV)s+=`<line x1="-28" x2="342" y1="${y}" y2="${y}" stroke="#45326f" stroke-dasharray="1 4"/><text x="416" y="${y+4}" text-anchor="end" class="dglv">${t}</text>`;
+ if(V){s+=`<text x="430" y="12" class="dgsd">Blood supply</text><line x1="424" x2="424" y1="20" y2="340" stroke="#45326f"/>`;for(const [y,ls] of Object.entries(V)){const y0=+y-(ls.length-1)*6+4;s+=`<text x="432" y="${y0}" class="dgv">${ls.map((t,i)=>`<tspan x="432" dy="${i?12:0}">${esc(t)}</tspan>`).join('')}</text>`}}
+ s+=`<line x1="170" x2="170" y1="18" y2="398" stroke="#b9add0" stroke-opacity=".45" stroke-dasharray="5 5"/><text x="170" y="12" text-anchor="middle" class="dglv">midline</text><text x="40" y="12" text-anchor="middle" class="dgsd">${g.side[0]}</text><text x="290" y="12" text-anchor="middle" class="dgsd">${g.side[1]}</text>`;
+ for(const [c,d] of g.parts)s+=`<path d="${d}" fill="none" stroke="${DGC[c]}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"${c==='st'?' stroke-dasharray="7 5"':''}/>`;
+ for(const [x,y] of g.x)s+=`<circle cx="${x}" cy="${y}" r="9" fill="#170f2e" stroke="${AMB}" stroke-width="2.5"/><path d="M${x-4},${y-4} L${x+4},${y+4} M${x+4},${y-4} L${x-4},${y+4}" stroke="${AMB}" stroke-width="2.5" stroke-linecap="round"/>`;
+ for(const [x,y,n,c] of g.cells)s+=`<circle cx="${x}" cy="${y}" r="9.5" fill="${DGC[c]}" stroke="#170f2e" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" class="dgn">${n}</text>`;
+ let qi=0;for(const L of g.lab){const lines=[].concat(L.t);
+  if(quiz&&L.q){const ch='ABCDEFGHIJ'[qi++],bx=L.a==='end'?L.x-10:L.a==='start'?L.x+10:L.x,by=L.y+(lines.length>1?2:-4);s+=`<circle cx="${bx}" cy="${by}" r="10" fill="#f6eefc"/><text x="${bx}" y="${by+5}" text-anchor="middle" class="dgq">${ch}</text>`;continue}
+  s+=`<text x="${L.x}" y="${L.y}" text-anchor="${L.a}" class="dgt${L.amb?' amb':''}">${lines.map((t,i)=>`<tspan x="${L.x}" dy="${i?12:0}">${esc(t)}</tspan>`).join('')}</text>`}
+ return s+'</svg>'}
+const dgLegend=k=>`<p class="small mut dgleg">Circles = cell bodies (numbered) · lines = axons · <span style="color:${AMB}">amber ✕</span> = where it crosses${DG[k].dual?' · <span style="color:#5fd8c8">solid teal = PCML</span> · <span style="color:#ff8fb5">dashed pink = ALS</span>':''}</p>`;
+function dgQuizItems(k){return DG[k].lab.filter(L=>L.q)}
+function dgOpts(k){const key='o_'+k;if(!EX.dgO[key])EX.dgO[key]=shuffle([...new Set(dgQuizItems(k).map(L=>L.ans))]);return EX.dgO[key]}
+function drawingHTML(){const k=EX.dg,quiz=EX.dgQ&&k!=='both',tb=(v,t)=>`<button class="opt${EX.dg===v?' on':''}" data-act="dg" data-v="${v}">${t}</button>`;
+ let h=`<h3>Circle-and-line drawings</h3><div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">${tb('pcml','PCML')}${tb('stt','ALS')}${tb('both','Both')}${tb('cst','CST')}</div>
+ <div class="grid" style="margin-top:8px"><button class="opt${!quiz?' on':''}" data-act="dgq" data-v="0">Show labels</button><button class="opt${quiz?' on':''}" data-act="dgq" data-v="1"${k==='both'?' disabled title="Pick PCML, ALS or CST to label"':''}>Label it yourself</button></div>
+ <label class="chk"><input type="checkbox" data-act="dgv"${EX.dgV?' checked':''}> Show blood supply by level</label>
+ <div class="dgbox">${circuitSVG(k,quiz,EX.dgV)}</div>${dgLegend(k)}`;
+ if(!quiz)return h+`<p class="small dgcap">${DG[k].cap}</p>`;
+ const opts=dgOpts(k),res=EX.dgR;let right=0;
+ h+=`<p class="small mut">Pick the name for each lettered spot, then check.</p><div class="dgqz">${dgQuizItems(k).map((L,i)=>{const ch='ABCDEFGHIJ'[i],v=EX.dgA[k+i]||'',ok=res&&v===L.ans;if(ok)right++;
+  return `<label class="dgrow${res?(ok?' ok':' bad'):''}"><b>${ch}</b><select data-dga="${k+i}"><option value="">Choose…</option>${opts.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>${res?(ok?'<span>✓</span>':`<span>✗ ${esc(L.ans)}</span>`):''}</label>`}).join('')}</div>`;
+ return h+`<div class="row"><button class="btn" data-act="dgchk">Check answers</button><button class="btn" data-act="dgnew">Clear and reshuffle</button>${res?`<span class="score" style="font-size:22px">${right} / ${dgQuizItems(k).length}</span>`:''}</div>`}
+panel.addEventListener('change',e=>{const s=e.target.closest('select[data-dga]');if(s){EX.dgA[s.dataset.dga]=s.value;EX.dgR=false}});
+const DGACT={dg:v=>{EX.dg=v;EX.dgR=false;renderEx()},dgq:v=>{EX.dgQ=v==='1';EX.dgR=false;renderEx()},dgchk:()=>{EX.dgR=true;renderEx()},dgv:()=>{EX.dgV=!EX.dgV;renderEx()},
+ dgnew:()=>{const k=EX.dg;delete EX.dgO['o_'+k];for(const key of Object.keys(EX.dgA))if(key.startsWith(k))delete EX.dgA[key];EX.dgR=false;renderEx()}};
+
+/* ================= cell 1/2/3 labels in Explore ================= */
+const CELLNO={prgC:'Cell 1',prgL:'Cell 1',ngM:'Cell 2',ncM:'Cell 2',phC:'Cell 2',phL:'Cell 2',vpl:'Cell 3',m1U:'UMN',m1L:'UMN',ahC:'LMN',ahL:'LMN'};
+const cellGroup=new THREE.Group();scene.add(cellGroup);
+function cellLabels(){clearGroup(cellGroup);if(curMode!=='explore')return;const bs=EX.b.L?'L':EX.b.R?'R':null;/* one body side only, to keep the tags readable */
+ const f=t=>EX.sys[P[t.pid].sys]&&EX.reg[P[t.pid].reg]&&t.b===bs,seen=new Set();
+ for(const t of TRACES){if(!f(t))continue;for(const k of t.keys){const id=k.split(':')[0];if(!CELLNO[id]||seen.has(k))continue;if(/^(m1|ah)/.test(id)!==(P[t.pid].sys==='cst'))continue;seen.add(k);
+  const o=label(CELLNO[id],'cellno',pos(k),[-.15,1.3]);cellGroup.add(o)}}}
+
+/* ================= clearer cortical gyri (Explore) ================= */
+const gyrGroup=new THREE.Group();scene.add(gyrGroup);
+{const ap=(s,z,t)=>{t*=Math.PI/180;return new THREE.Vector3(s*(1.6+1.57*Math.cos(t)),10.4+2.09*Math.sin(t),z)};
+ const arc=(s,z,a0,a1)=>{const p=[];for(let a=a0;a<=a1;a+=4)p.push(ap(s,z,a));return new THREE.CatmullRomCurve3(p)};
+ for(const s of[-1,1])for(const [z,c,dash] of [[.42,0xa070ff,0],[-.42,0x5fd8c8,1]]){
+  if(!dash){const m=new THREE.Mesh(new THREE.TubeGeometry(arc(s,z,-20,164),90,.075,8,false),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.8}));m.raycast=()=>{};gyrGroup.add(m)}
+  else for(let a=-20;a<164;a+=12){const m=new THREE.Mesh(new THREE.TubeGeometry(arc(s,z,a,a+8),8,.075,8,false),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.9}));m.raycast=()=>{};gyrGroup.add(m)}}
+ for(const [t,p,c] of [['Precentral gyrus: M1 (motor)',ap(1,.42,22),[0,.5]],['Postcentral gyrus: S1 (sensory)',ap(1,-.42,52),[0,.5]],['Central sulcus',ap(1,0,72),[0,.5]],['Lateral convexity: arm/hand · MCA',ap(1,0,4),[0,.5]],['Paracentral lobule (medial): leg/foot · ACA',ap(1,0,140),[0,1.2]]]){const o=label(t,'gyr',p,c);gyrGroup.add(o)}
+}
+function showGyri(on){gyrGroup.visible=on;gyrGroup.children.forEach(o=>o.visible=on)}
+showGyri(false);
+
+/* ================= side-of-deficit rule ================= */
+const SHORT={pcml:'PCML (touch, vibration, proprioception)',stt:'ALS (pain, temperature)',cst:'CST (movement)'};
+function sideRule(key){const [,s]=key.split(':'),out=[];for(const sy of ['pcml','stt','cst']){const t=TRACES.find(t=>P[t.pid].sys===sy&&t.keys.includes(key));if(!t)continue;
+  if(s==='M'){out.push(`<li><b>${SHORT[sy]}</b>: this is the crossing point, so fibers from <b>both sides</b> can be hit.</li>`);continue}
+  const same=s===t.b;out.push(`<li><b>${SHORT[sy]}</b>: deficit on the <b>${same?'same':'opposite'} side</b> as the lesion (${same?'below':'above'} the crossing).</li>`)}
+ return out.length?`<div class="siderule"><b>Which side is the deficit?</b><ul>${out.join('')}</ul></div>`:''}
+
+/* ================= stroke by artery ================= */
+const ARTUSED=Object.keys(ART).filter(a=>Object.values(N).some(n=>n.art===a));
+function artNodes(a){return Object.keys(nodeMesh).filter(k=>N[k.split(':')[0]].art===a)}
+function arteryHTML(){const a=EX.art;let h=`<h3>Stroke by artery</h3><p class="small mut">Pick a vessel to ring every structure it supplies (white rings), then occlude it on one side to see the deficits.</p><div class="grid">${ARTUSED.map(k=>`<button class="opt${a===k?' on':''}" data-act="art" data-v="${k}">${esc(ART[k])}</button>`).join('')}</div>`;
+ if(!a)return h;const ks=artNodes(a),names=[...new Set(ks.map(k=>{const id=k.split(':')[0];return `${N[id].name} (${N[id].lv==='cx'?'cortex':LV[N[id].lv].name})${INFERRED.has(id)?' *':''}`}))];
+ return h+`<div class="vig small" style="margin-top:8px"><b>${esc(ART[a])}</b> supplies: ${esc(names.join('; '))}${ks.some(k=>INFERRED.has(k.split(':')[0]))?'<br><span class="mut">* inferred, not stated on the slide</span>':''}<div class="row" style="margin-top:8px"><button class="btn" data-act="occ" data-v="R">Occlude, right side</button><button class="btn" data-act="occ" data-v="L">Occlude, left side</button></div></div>`}
+const ARTACT={art:v=>{EX.art=EX.art===v?null:v;exDraw();renderEx()},occ:v=>{for(const k of artNodes(EX.art)){const s=k.split(':')[1];if(s===v||s==='M')EX.les.add(k)}exDraw();renderEx()}};
+function artRings(){for(const [k,m] of Object.entries(nodeMesh)){if(m.userData.aring){m.remove(m.userData.aring);m.userData.aring.geometry.dispose();m.userData.aring=null}
+  if(EX.art&&curMode==='explore'&&N[k.split(':')[0]].art===EX.art){const r=new THREE.Mesh(new THREE.TorusGeometry(.24,.03,8,32),new THREE.MeshBasicMaterial({color:0xffffff}));r.rotation.x=Math.PI/2;r.raycast=()=>{};m.add(r);m.userData.aring=r}}}
 
 /* ================= modes ================= */
 let curMode='run';
@@ -1174,6 +1314,7 @@ function setMode(m){
   curTab=m;if(m==='quiz'){cfg.level='quiz';m='run'}else if(m==='run')cfg.level='learn';
   epoch++;curMode=m;hiLevel(null);tweens.length=0;ball.scale.setScalar(1);if(R)R.phase='idle';anim=null;ball.visible=false;clearGroup(bumpGroup);clearGroup(tubeGroup);clearGroup(laneGroup);clearGroup(coinGroup);clearGroup(lightGroup);scene.background.set(BG);hideSink();hideInfo();exResetNodes();nodeGroup.visible=false;selLabel.visible=false;pickables=[];keyPick=null;onPick=()=>{};
   document.querySelectorAll('.tabs:not(.viewsw) button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===curTab));
+  showGyri(m==='explore');
   if(m==='run')runSetup();else if(m==='lab')startCase();else exploreSetup();
 }
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});

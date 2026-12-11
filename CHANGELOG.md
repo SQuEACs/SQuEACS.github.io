@@ -112,6 +112,11 @@ Grades 4-8 lab that combines Inside the Tadpole, Skull Detective, a Shared Bones
 
 3D pathway pinball for the medical-school Ascending/Descending Pathways lecture (`neuraxis-run/`). Not in the menu, home page, sitemap or offline cache, and set to noindex; only people with the link can find it.
 
+### v7 (Dec 11, 2026)
+- Explore: circle-and-line drawings for PCML, ALS, both together and CST, with numbered cell bodies, the crossing marked, a blood supply column by level, and a label-it-yourself exercise [#58].
+- Cell 1/2/3 (UMN/LMN) tags in the 3D model, labeled pre- and postcentral gyri and paracentral lobule, a "which side is the deficit?" rule, and a stroke-by-artery explorer [#58].
+- New topic cards: PCML and ALS side by side, vascular supply by level, major radiculopathies, pathway vocabulary [#58].
+
 ### v6 (Dec 10, 2026)
 - New original illustrated cross sections at all nine levels (L4, T10, C7, caudal and rostral medulla, pons, midbrain, thalamus and internal capsule), in a colorblind-safe palette: gray matter pale lavender, white matter deep violet, compact tracts darkest, named nuclei lightest with an outline. Every path-colored element (tracts, trails, nucleus overlays, synapse dots, slide markers) now has a dark outline, so teal, pink and purple stay at 5.5:1 contrast or better over the pale gray matter. More real landmarks: substantia gelatinosa, motor neuron pools, internal arcuate fibers, the pyramidal decussation, the folded inferior olive, basilar pons fiber bundles, the genu of VII, red nucleus with CN III fibers, VPL and VPM, and the internal capsule limbs.
 

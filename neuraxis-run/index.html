@@ -119,7 +119,7 @@ details{margin-top:18px;font-size:14px;color:var(--mut)}
 summary{cursor:pointer;font-weight:600;color:var(--ink)}
 .dgbox{background:#170f2e;border:1px solid var(--line);border-radius:12px;padding:6px;margin-top:10px}.dgbox.sm{margin:6px 0}.dgsvg{display:block;width:100%;height:auto}
 .dgsvg text{font-family:Barlow,sans-serif}.dglv{font-size:10.5px;fill:#b9add0}.dgsd{font-size:11px;font-weight:600;fill:#d7c4ff}.dgt{font-size:11px;fill:#f6eefc}.dgt.amb{fill:#ffc23d;font-weight:600}.dgn{font-size:11px;font-weight:700;fill:#170f2e}.dgq{font-size:13px;font-weight:700;fill:#170f2e}
-.dgcap{margin:6px 0 0}.dgleg{margin:6px 0 0}.dgqz{display:grid;gap:6px;margin-top:8px}.dgrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}.dgrow b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);text-align:center;line-height:26px}
+.dgv{font-size:10.5px;fill:#ffd9e8;font-style:italic}.dgcap{margin:6px 0 0}.dgleg{margin:6px 0 0}.dgqz{display:grid;gap:6px;margin-top:8px}.dgrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}.dgrow b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);text-align:center;line-height:26px}
 .dgrow select{flex:1;min-width:150px;font:inherit;background:var(--pn2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px}.dgrow.ok span{color:var(--ok);font-weight:700}.dgrow.bad span{color:var(--bad);font-weight:600}
 .siderule{margin-top:8px;font-size:14px}.siderule ul{margin:4px 0 0;padding-left:18px}
 .cellno{font:700 12px Barlow,sans-serif;color:#170f2e;background:#ffc23d;border-radius:6px;padding:1px 6px;white-space:nowrap;box-shadow:0 1px 4px #000a}
@@ -898,7 +898,7 @@ icard.addEventListener('click',e=>{if(e.target.closest('.x'))return hideInfo();c
 function nodeInfo(key,auto){const f=infoFor(key);if(!f)return;const id=key.split(':')[0],a=N[id]?.art;const sys=R&&curMode==='run'?P[R.pid].sys:null;
   showInfo(`<div class="ih">${esc(N[id]?.lv==='cx'?'Cerebral cortex':LV[N[id]?.lv]?.name||'')}</div><h4>${star(id)}${f[0]}${key.includes(':')&&!key.endsWith(':M')?`, ${BODY[key.split(':')[1]]}`:''}</h4><p>${f[1]}</p>${a?`<div class="art">🩸 ${esc(ART[a])}${INFERRED.has(id)?' <span class="mut">(inferred, not stated on the slide)</span>':''}</div>`:''}${chips(topicsFor(id))}${HYN.has(id)?HYNOTE:''}`,sys?SYS[sys].css:null,curMode!=='run');
   if(auto)icT=setTimeout(hideInfo,9000)}
-function pathInfo(force){const s=P[R.pid].sys,p=PINFO[s];showInfo(`<div class="ih">Pathway overview · board favorite</div><h4>* ${p.h}</h4><ul>${p.b.map(x=>`<li>${x}</li>`).join('')}</ul><div class="dgbox sm">${circuitSVG(s,false)}</div><p class="small dgcap">${DG[s].cap}</p><div class="art">🩸 ${p.a}</div>${chips(PTOPICS[s])}${HYNOTE}`,SYS[s].css,force)}
+function pathInfo(force){const s=P[R.pid].sys,p=PINFO[s];showInfo(`<div class="ih">Pathway overview · board favorite</div><h4>* ${p.h}</h4><ul>${p.b.map(x=>`<li>${x}</li>`).join('')}</ul><div class="dgbox sm">${circuitSVG(s,false,true)}</div><p class="small dgcap">${DG[s].cap}</p><div class="art">🩸 ${p.a}</div>${chips(PTOPICS[s])}${HYNOTE}`,SYS[s].css,force)}
 /* quiz bank */
 const QTAGS={ph:['stt','fiber'],ncM:['pcml','soma','fiber'],ngM:['pcml','soma','fiber'],vpl:['pcml','stt','art','clin'],s1:['cortex','pcml','soma'],m1:['cortex','cst'],ah:['lmn','reflex','cst']};
 const qtagsFor=id=>QTAGS[id]||QTAGS[id.slice(0,2)]||['clin'];
@@ -1108,7 +1108,7 @@ function labPick(i){
 }
 
 /* ================= Explore ================= */
-const EX={sys:{pcml:1,stt:1,cst:1},reg:{UE:1,LE:1},b:{R:1,L:1},les:new Set(),sel:null,dg:'pcml',dgQ:false,dgA:{},dgO:{},dgR:false,art:null};
+const EX={sys:{pcml:1,stt:1,cst:1},reg:{UE:1,LE:1},b:{R:1,L:1},les:new Set(),sel:null,dg:'pcml',dgQ:false,dgV:true,dgA:{},dgO:{},dgR:false,art:null};
 /* synapse nuclei per system (where a neuron in the pathway synapses) */
 const SYNSYS={ngM:['pcml'],ncM:['pcml'],phC:['stt'],phL:['stt'],vpl:['pcml','stt'],s1U:['pcml','stt'],s1L:['pcml','stt'],ahC:['cst'],ahL:['cst']};
 let EXSYN={};
@@ -1231,8 +1231,15 @@ const DG={
   cap:'A 2-neuron system: cell 1 = UMN, cell 2 = LMN. The UMN axon crosses at the <b>pyramidal decussation</b>. A lesion above it gives UMN signs on the <b>opposite side</b>; a cord lesion gives them on the <b>same side</b>. LMN lesions are always same side.'}
 };
 DG.both.parts=[...DG.pcml.parts,...DG.stt.parts.map(([c,d])=>[c,d])];DG.both.cells=[...DG.pcml.cells,...DG.stt.cells];DG.both.x=[...DG.pcml.x,...DG.stt.x];
-function circuitSVG(k,quiz){const g=DG[k];let s=`<svg class="dgsvg" viewBox="-30 0 450 404" role="img" aria-label="${esc(g.h)} circle-and-line drawing">`;
+/* vessels by level, from the lecture notes (y = level row in DGLV); sh = shared by PCML and ALS */
+const DGV={
+ pcml:{34:['MCA (arm) · ACA (leg)'],96:['Thalamogeniculate a.','IC: lenticulostriates','+ anterior choroidal a.'],150:['Quadrigeminal a.'],196:['Basilar a., paramedian','branches'],246:['Anterior spinal a.','(crossing + ML)'],318:['Posterior spinal a.']},
+ stt:{34:['MCA (arm) · ACA (leg)'],96:['Thalamogeniculate a.','IC: lenticulostriates','+ anterior choroidal a.'],150:['Quadrigeminal a.'],196:['Basilar a., circum-','ferential branches'],246:['PICA'],318:['Anterior spinal a.']},
+ both:{34:['Shared: MCA (arm),','ACA (leg)'],96:['Shared: thalamo-','geniculate a.; IC:','lenticulostriates'],150:['Shared: quadri-','geminal a.'],196:['ML: paramedian br.','ALS: circumferential'],246:['ML: anterior spinal a.','ALS: PICA'],318:['PCML: posterior spinal','ALS: anterior spinal']},
+ cst:{34:['MCA (arm) · ACA (leg)'],96:['IC: lenticulostriates','+ anterior choroidal a.'],150:['Paramedian br. +','quadrigeminal a.'],196:['Basilar a., paramedian','branches'],246:['Anterior spinal a.'],318:['Anterior spinal a.']}};
+function circuitSVG(k,quiz,ves){const g=DG[k],V=ves&&DGV[k];let s=`<svg class="dgsvg" viewBox="-30 0 ${V?578:450} 404" role="img" aria-label="${esc(g.h)} circle-and-line drawing">`;
  for(const [y,t] of DGLV)s+=`<line x1="-28" x2="342" y1="${y}" y2="${y}" stroke="#45326f" stroke-dasharray="1 4"/><text x="416" y="${y+4}" text-anchor="end" class="dglv">${t}</text>`;
+ if(V){s+=`<text x="430" y="12" class="dgsd">Blood supply</text><line x1="424" x2="424" y1="20" y2="340" stroke="#45326f"/>`;for(const [y,ls] of Object.entries(V)){const y0=+y-(ls.length-1)*6+4;s+=`<text x="432" y="${y0}" class="dgv">${ls.map((t,i)=>`<tspan x="432" dy="${i?12:0}">${esc(t)}</tspan>`).join('')}</text>`}}
  s+=`<line x1="170" x2="170" y1="18" y2="398" stroke="#b9add0" stroke-opacity=".45" stroke-dasharray="5 5"/><text x="170" y="12" text-anchor="middle" class="dglv">midline</text><text x="40" y="12" text-anchor="middle" class="dgsd">${g.side[0]}</text><text x="290" y="12" text-anchor="middle" class="dgsd">${g.side[1]}</text>`;
  for(const [c,d] of g.parts)s+=`<path d="${d}" fill="none" stroke="${DGC[c]}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"${c==='st'?' stroke-dasharray="7 5"':''}/>`;
  for(const [x,y] of g.x)s+=`<circle cx="${x}" cy="${y}" r="9" fill="#170f2e" stroke="${AMB}" stroke-width="2.5"/><path d="M${x-4},${y-4} L${x+4},${y+4} M${x+4},${y-4} L${x-4},${y+4}" stroke="${AMB}" stroke-width="2.5" stroke-linecap="round"/>`;
@@ -1247,14 +1254,15 @@ function dgOpts(k){const key='o_'+k;if(!EX.dgO[key])EX.dgO[key]=shuffle([...new 
 function drawingHTML(){const k=EX.dg,quiz=EX.dgQ&&k!=='both',tb=(v,t)=>`<button class="opt${EX.dg===v?' on':''}" data-act="dg" data-v="${v}">${t}</button>`;
  let h=`<h3>Circle-and-line drawings</h3><div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">${tb('pcml','PCML')}${tb('stt','ALS')}${tb('both','Both')}${tb('cst','CST')}</div>
  <div class="grid" style="margin-top:8px"><button class="opt${!quiz?' on':''}" data-act="dgq" data-v="0">Show labels</button><button class="opt${quiz?' on':''}" data-act="dgq" data-v="1"${k==='both'?' disabled title="Pick PCML, ALS or CST to label"':''}>Label it yourself</button></div>
- <div class="dgbox">${circuitSVG(k,quiz)}</div>${dgLegend(k)}`;
+ <label class="chk"><input type="checkbox" data-act="dgv"${EX.dgV?' checked':''}> Show blood supply by level</label>
+ <div class="dgbox">${circuitSVG(k,quiz,EX.dgV)}</div>${dgLegend(k)}`;
  if(!quiz)return h+`<p class="small dgcap">${DG[k].cap}</p>`;
  const opts=dgOpts(k),res=EX.dgR;let right=0;
  h+=`<p class="small mut">Pick the name for each lettered spot, then check.</p><div class="dgqz">${dgQuizItems(k).map((L,i)=>{const ch='ABCDEFGHIJ'[i],v=EX.dgA[k+i]||'',ok=res&&v===L.ans;if(ok)right++;
   return `<label class="dgrow${res?(ok?' ok':' bad'):''}"><b>${ch}</b><select data-dga="${k+i}"><option value="">Choose…</option>${opts.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>${res?(ok?'<span>✓</span>':`<span>✗ ${esc(L.ans)}</span>`):''}</label>`}).join('')}</div>`;
  return h+`<div class="row"><button class="btn" data-act="dgchk">Check answers</button><button class="btn" data-act="dgnew">Clear and reshuffle</button>${res?`<span class="score" style="font-size:22px">${right} / ${dgQuizItems(k).length}</span>`:''}</div>`}
 panel.addEventListener('change',e=>{const s=e.target.closest('select[data-dga]');if(s){EX.dgA[s.dataset.dga]=s.value;EX.dgR=false}});
-const DGACT={dg:v=>{EX.dg=v;EX.dgR=false;renderEx()},dgq:v=>{EX.dgQ=v==='1';EX.dgR=false;renderEx()},dgchk:()=>{EX.dgR=true;renderEx()},
+const DGACT={dg:v=>{EX.dg=v;EX.dgR=false;renderEx()},dgq:v=>{EX.dgQ=v==='1';EX.dgR=false;renderEx()},dgchk:()=>{EX.dgR=true;renderEx()},dgv:()=>{EX.dgV=!EX.dgV;renderEx()},
  dgnew:()=>{const k=EX.dg;delete EX.dgO['o_'+k];for(const key of Object.keys(EX.dgA))if(key.startsWith(k))delete EX.dgA[key];EX.dgR=false;renderEx()}};
 
 /* ================= cell 1/2/3 labels in Explore ================= */

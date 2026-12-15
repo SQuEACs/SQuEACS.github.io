@@ -1667,7 +1667,7 @@ const VS={
   b:['Thalamus artery 3 of 3. From the PCA, running to the choroid plexus of the third and lateral ventricles.','Supply the <b>posterior thalamus</b>: pulvinar, LGN and posterior dorsal thalamus.']}
 };
 const VSET={cow:{n:'Circle of Willis',deep:1,view:'base',ring:{aca:[0],pca:[0]},ids:['ica','acom','aca','mca','pcom','pca','basilar']},thal:{n:'Thalamus: 3 arteries',ids:['tper','tgen','pch']},pons:{n:'Pons: basilar branches',ids:['basilar','ppara','psc','plc','aica','sca']},
- mbset:{n:'Midbrain',ids:['mbp','quad','pca']},med:{n:'Medulla',ids:['vert','pica','asa','psa']},cord:{n:'Spinal cord',ids:['asa','psa','vaso','seg']},ic:{n:'Internal capsule',ids:['lsa','ach']}};
+ mbset:{n:'Midbrain',deep:1,ids:['mbp','quad','pca']},med:{n:'Medulla',ids:['vert','pica','asa','psa']},cord:{n:'Spinal cord',ids:['asa','psa','vaso','seg']},ic:{n:'Internal capsule',ids:['lsa','ach']}};
 const VGRP=[['ant','Carotid (anterior) circulation','#ff8fb5'],['post','Vertebrobasilar (posterior) circulation','#6fb7ff'],['sp','Spinal cord','#ffd166']];
 const VCASE={'During aortic surgery':['seg','asa'],'Tongue deviation':['asa'],'Hoarse and dizzy':['pica','vert'],'Eye that will not abduct':['ppara'],'Down and out':['mbp'],'Pure motor stroke':['lsa'],'Weak and numb, all at once':['lsa'],'Half the view missing':['ach'],'Burning months later':['tgen'],'Weak leg, normal arm':['aca'],'Weak, numb arm':['mcas']};
 const CXC={aca:'#ffd166',mcas:'#ffa8cb',mcai:'#f0609e',pca:'#6fb7ff'},CBC={pica:'#ff8fb5',aica:'#ffb3cf',sca:'#9be8ff'};
@@ -1712,7 +1712,7 @@ function vsBuild(){if(V)return V;const stage=$('#vsscr .stage');
   /* vessels */
   const capG=new THREE.SphereGeometry(1,12,8);
   for(const [id,v] of Object.entries(VS)){const mat=new THREE.MeshStandardMaterial({color:VGC[v.g],emissive:0x000000,roughness:.45,transparent:true,opacity:1});const grp=new THREE.Group();grp.userData.vid=id;
-    v.p.forEach((P_,pi)=>{const sides=P_.m==='M'||P_.m==='L'?[1]:[1,-1];for(const s of sides){const pts=P_.pts.map(([x,y,z])=>new THREE.Vector3(s*x,y,z)),r=P_.r||v.r;
+    v.p.forEach((P_,pi)=>{/* pull lateral-surface branches in to sit on the specimen's cortex */if(v.cx)P_={...P_,pts:P_.pts.map(([x,y,z])=>[Math.abs(x)>3.3?x*.86+.3*Math.sign(x):x,y,z])};const sides=P_.m==='M'||P_.m==='L'?[1]:[1,-1];for(const s of sides){const pts=P_.pts.map(([x,y,z])=>new THREE.Vector3(s*x,y,z)),r=P_.r||v.r;
       const tm=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),Math.max(16,pts.length*14),r,10,false),mat);tm.userData.vid=id;grp.add(tm);const sf=v.cx&&pts.some(q=>Math.abs(q.x)>3.6||(Math.abs(q.x)>1&&q.y>5.5));tm.userData.sf=sf;tm.userData.pi=pi;
       for(const q of[pts[0],pts[pts.length-1]]){const c=new THREE.Mesh(capG,mat);c.position.copy(q);c.scale.setScalar(r);c.userData.vid=id;c.userData.sf=sf;c.userData.pi=pi;grp.add(c)}}});
     sc.add(grp);ctx.vm[id]={grp,mat};
@@ -1743,7 +1743,7 @@ function vsFocus(){if(!V)return;const act=vsActive();if(!act.size||(VST.set&&VSE
 function vsPaint(){if(!V)return;const act=vsActive(),any=act.size>0,quiz=VQ.on==='name';
   for(const [id,{grp,mat}] of Object.entries(V.vm)){const on=act.has(id),v=VS[id];
     mat.color.set(on&&!quiz?v.c:on?'#ffffff':VGC[v.g]);mat.emissive.set(on?(quiz?'#bba8ff':v.c):'#000000');mat.emissiveIntensity=on?.45:0;mat.opacity=!any||on?1:.13;mat.depthWrite=!any||on;
-    grp.renderOrder=on?3:1;const hideSf=!quiz&&VST.brain==='spec'&&V.spec.children.length>0;const ring=on&&VST.set&&VSET[VST.set].ring?.[id];grp.children.forEach(m=>m.visible=!(hideSf&&m.userData.sf)&&!(ring&&!ring.includes(m.userData.pi)));const L=V.lab[id];L.visible=!quiz&&((on&&(act.size===1||VST.labels||(VST.set&&VSET[VST.set].deep)))||(!any&&VST.labels));L.element.classList.toggle('sel',on);}
+    grp.renderOrder=on?3:1;const hideSf=!quiz&&VST.brain==='spec'&&V.spec.children.length>0;const ring=on&&VST.set&&VSET[VST.set].ring?.[id];grp.children.forEach(m=>m.visible=!(hideSf&&!on&&m.userData.sf)&&!(ring&&!ring.includes(m.userData.pi)));const L=V.lab[id];L.visible=!quiz&&((on&&(act.size===1||VST.labels||(VST.set&&VSET[VST.set].deep)))||(!any&&VST.labels));L.element.classList.toggle('sel',on);}
   const cxs=new Set(),cbs=new Set(),setDeep=!!(VST.set&&VSET[VST.set].deep);for(const id of act){if(setDeep)continue;(VS[id].cx||[]).forEach(t=>cxs.add(t));(VS[id].cb||[]).forEach(t=>cbs.add(t))}
   const tint=(m,fn,set,cols)=>{const p=m.geometry.attributes.position,c=m.geometry.attributes.color,col=new THREE.Color();
     for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),t=fn(x,y,z);let r=.88,g=.82,b=1,a=.1;
@@ -1764,7 +1764,7 @@ function specPaint(act,cxs,quiz,setDeep){const deep=quiz||setDeep||(act.size>0&&
       if(!quiz&&T){let t=SPT[T.getX(i)];if(t==='mca')t=cortT(p.getX(i),p.getY(i),p.getZ(i))==='mcai'?'mcai':'mcas';
         if(VST.all&&t){if(W.getX(i)){r=gg=b=1}else{col.set(CXC[t]);r=r*.35+col.r*.65;gg=gg*.35+col.g*.65;b=b*.35+col.b*.65}}
         else if(cxs.size){if(t&&cxs.has(t)){col.set(CXC[t]);r=Math.min(1,r*.55+col.r*.6);gg=Math.min(1,gg*.55+col.g*.6);b=Math.min(1,b*.55+col.b*.6)}else{const l=(r+gg+b)/3*.55;r=gg=b=l}}}
-      c.setXYZ(i,r,gg,b)}c.needsUpdate=true;o.material.opacity=deep?.22:1;o.material.depthWrite=!deep;o.renderOrder=deep?2:0}}
+      c.setXYZ(i,r,gg,b)}c.needsUpdate=true;const see=act.size>0;o.material.opacity=deep?.2:see?.5:1;o.material.depthWrite=!see;o.renderOrder=see?2:0}}
 async function specLoad(files){const {PLYLoader}=await import('three/addons/loaders/PLYLoader.js');const ld=new PLYLoader();ld.setCustomPropertyNameMapping({dye:['dye'],terr:['terr'],ws:['ws']});
   const add=(geo,name)=>{if(geo.index&&!geo.attributes.normal)geo.computeVertexNormals();const vc=!!geo.attributes.color;if(vc)geo.userData.c0=geo.attributes.color.array.slice();
     const mat=new THREE.MeshStandardMaterial({color:vc?0xffffff:0xf2d7e6,vertexColors:vc,roughness:.75,transparent:true,side:THREE.DoubleSide});

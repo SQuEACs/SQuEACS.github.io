@@ -112,6 +112,11 @@ Grades 4-8 lab that combines Inside the Tadpole, Skull Detective, a Shared Bones
 
 3D pathway pinball for the medical-school Ascending/Descending Pathways lecture (`neuraxis-run/`). Not in the menu, home page, sitemap or offline cache, and set to noindex; only people with the link can find it.
 
+### v9 (Dec 15, 2026)
+- Screens: a switcher in the header splits the app into "Ascending & descending pathways" and a new "Spinal reflexes" screen (reflex drawings, label-it, practice questions, topics). More pathway screens can be added later [#60].
+- Decussation: amber crossing tags on the 3D model, a PCML vs ALS vs CST "where it crosses / which side" table, and a separate root entry zone drawing [#60].
+- Blood supply: artery territories shaded and named on every cross section (Arteries button on the slide viewer), plus a cortex diagram with ACA, MCA superior and inferior trunks, PCA and watershed zones [#60].
+
 ### v8 (Dec 15, 2026)
 - Explore: four spinal reflex drawings with label-it-yourself (muscle spindle and Golgi tendon organ, stretch reflex with reciprocal inhibition, GTO autogenic inhibition, withdrawal with crossed extension) [#59].
 - Motor cortex map: SMA, premotor, M1, parietal areas 5 and 7, and cingulate motor area marked on the 3D brain with Ready, Set, Go labels, plus "layer 4 in, layer 5 out" [#59].

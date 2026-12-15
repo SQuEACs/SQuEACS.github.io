@@ -33,7 +33,7 @@ button:focus-visible{outline:2px solid var(--pc);outline-offset:2px}
 main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,410px);min-height:0}
 #view{position:relative;min-height:0;overflow:hidden}
 #view>canvas{display:block}
-#labels{position:absolute;inset:0;pointer-events:none}
+#labels{position:absolute;inset:0;pointer-events:none;z-index:1}
 #loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:18px;text-align:center;padding:20px}
 .lvl{font:500 12.5px Barlow,sans-serif;color:var(--mut);white-space:nowrap;opacity:.85;transition:color .2s}
 .lvl::after{content:'';display:inline-block;width:18px;height:1px;background:currentColor;opacity:.5;margin-left:6px;vertical-align:middle}
@@ -59,6 +59,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,410px)
 details.fpath{border:1px solid var(--line);border-radius:10px;margin:6px 0;padding:6px 10px}details.fpath summary{cursor:pointer;font-weight:600;display:flex;align-items:center;gap:8px}details.fpath summary i{width:10px;height:10px;border-radius:50%;flex:none}details.fpath ol{margin:8px 0 2px;padding-left:20px;font-size:14px;line-height:1.45}details.fpath li{margin:4px 0}details.fpath li.fx{color:#ffc23d}details.fpath li.fx b{color:#ffc23d}details.fpath li.fs b{color:var(--pc)}details.fpath .fsyn{margin:6px 0 0}
 #slideview.lg{width:min(760px,78%)}#slideview[hidden]{display:none}#slideview canvas{display:block;width:100%;border-radius:8px}
 #slideview .hd{display:flex;align-items:center;gap:6px;font:700 16px/1.2 'Barlow Condensed',sans-serif;padding:0 2px 5px}#slideview .ttl{flex:1}
+#slideview button.art.on{background:var(--ink);color:var(--bg)}
 #slideview button,#svOpen{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;cursor:pointer;font-size:15px;line-height:1;padding:4px 8px}
 #svOpen{position:absolute;top:12px;right:12px;z-index:19;background:#170f2ee6;font:600 13px Barlow,sans-serif;padding:7px 10px}#svOpen[hidden]{display:none}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.chip{font:600 12px/1.2 Barlow,sans-serif;border:1px solid var(--c,#d9ccff);background:#ffffff0d;color:var(--ink);border-radius:999px;padding:5px 10px;cursor:pointer}.chip:hover{background:#ffffff22}.chip.back{margin-top:6px}
@@ -122,29 +123,43 @@ summary{cursor:pointer;font-weight:600;color:var(--ink)}
 .dgv{font-size:10.5px;fill:#ffd9e8;font-style:italic}.dgcap{margin:6px 0 0}.dgleg{margin:6px 0 0}.dgqz{display:grid;gap:6px;margin-top:8px}.dgrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}.dgrow b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);text-align:center;line-height:26px}
 .dgrow select{flex:1;min-width:150px;font:inherit;background:var(--pn2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px}.dgrow.ok span{color:var(--ok);font-weight:700}.dgrow.bad span{color:var(--bad);font-weight:600}
 .siderule{margin-top:8px;font-size:14px}.siderule ul{margin:4px 0 0;padding-left:18px}
+.xtag{font:700 12px Barlow,sans-serif;color:#170f2e;background:#ffc23d;border:2px solid #170f2e;border-radius:6px;padding:2px 7px;white-space:nowrap;box-shadow:0 1px 6px #000c}.xtag i{font-style:normal;font-weight:800}
+.cmp{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.cmp th,.cmp td{border-top:1px solid var(--line);padding:5px 6px;vertical-align:top;text-align:left}.cmp th{color:var(--mut);font-weight:600}.cmp thead th{color:var(--ink)}
+.lvpick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.lvpick button{min-height:34px;padding:4px 10px;font-size:13px}
 .cellno{font:700 12px Barlow,sans-serif;color:#170f2e;background:#ffc23d;border-radius:6px;padding:1px 6px;white-space:nowrap;box-shadow:0 1px 4px #000a}
 .mma{font:600 12px Barlow,sans-serif;color:#170f2e;background:#d7c4ff;border-radius:6px;padding:2px 7px;white-space:nowrap;box-shadow:0 1px 4px #000a}.mma b{color:#5a2fb8}
 .mmtab{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.mmtab td{border-top:1px solid var(--line);padding:4px 6px;vertical-align:top}.mmtab td:first-child{font-weight:700;color:#ffc23d;white-space:nowrap}
 .gyr{font:600 12px Barlow,sans-serif;color:var(--ink);background:#170f2ed9;border:1px solid var(--line);border-radius:6px;padding:2px 6px;white-space:nowrap}
 .opt[disabled]{opacity:.45;cursor:not-allowed}
+.scr button{font-size:15px}
+body.scr-rf .pw-only,body.scr-rf #view,body.scr-rf #panel{display:none!important}body.scr-rf main{grid-template-columns:minmax(0,1fr)}
+#rfscr{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(330px,1fr);gap:0;min-height:0;overflow:hidden}#rfscr[hidden]{display:none}
+#rfscr .stage{padding:16px 22px;overflow-y:auto;min-height:0}#rfscr .side{background:var(--pn);border-left:1px solid var(--line);overflow-y:auto;padding:18px 20px 28px;min-height:0}
+#rfscr .stage .dgbox{max-width:820px;margin:8px auto 0}#rfscr .stage h2{margin:0 0 4px}
+.rftabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.rfq .ch{width:100%}.rfq .exp{margin-top:8px;font-size:15px}
+#rfscr details{margin-top:8px}#rfscr details ul{margin:6px 0 0;padding-left:18px;color:var(--ink)}
+@media(max-width:820px){#rfscr{grid-template-columns:minmax(0,1fr);overflow:visible}#rfscr .side{border-left:0;border-top:1px solid var(--line)}}
 @media(max-width:820px){body{overflow:auto;height:auto}main{grid-template-columns:minmax(0,1fr)}#view{height:62vh}aside{border-left:0;border-top:1px solid var(--line)}#teams{margin-left:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
 <body>
 <header>
   <h1>Neuraxis <span>Run</span></h1>
-  <nav class="tabs" aria-label="Mode">
+  <nav class="tabs scr" id="scrNav" aria-label="Screen"></nav>
+  <nav class="tabs pw-only" id="modeNav" aria-label="Mode">
     <button data-m="explore">1 · Explore &amp; learn</button>
     <button data-m="run" class="on">2 · Pinball + pop-ups</button>
     <button data-m="quiz">3 · Quiz game</button>
   </nav>
-  <nav class="tabs viewsw" aria-label="Section style"><button data-v="d" class="on">Illustrated</button><button data-v="s">Stained (course only)</button></nav>
-  <nav class="tabs" aria-label="Nuclei"><button id="nucBtn" aria-pressed="false">Color nuclei</button><button id="svBtn" class="on" aria-pressed="true" title="Show the slide viewer">Slides</button></nav>
-  <div id="teams"></div>
+  <nav class="tabs viewsw pw-only" aria-label="Section style"><button data-v="d" class="on">Illustrated</button><button data-v="s">Stained (course only)</button></nav>
+  <nav class="tabs pw-only" aria-label="Nuclei"><button id="nucBtn" aria-pressed="false">Color nuclei</button><button id="svBtn" class="on" aria-pressed="true" title="Show the slide viewer">Slides</button></nav>
+  <div id="teams" class="pw-only"></div>
 </header>
 <main>
-  <section id="view" aria-label="3D model of the neuraxis"><div id="loading">Building the neuraxis…</div><div id="nucLegend" hidden></div><div id="slideview" hidden><div class="hd"><span class="ttl"></span><button class="big" title="Enlarge slide" aria-label="Enlarge slide">⤢</button><button class="x" title="Hide slide viewer" aria-label="Hide slide viewer">×</button></div><canvas></canvas></div><div id="infocard" hidden role="status" aria-live="polite"></div><div id="sinkbar" hidden role="group" aria-label="Synapse decision"><div class="q">Ball on a nucleus. Synapse here?</div><div class="bs"><button class="sink" id="sbYes">⤓ Sink it <kbd>Space</kbd></button><button class="out" id="sbNo">↩ Bounce it out <kbd>B</kbd></button></div></div></section>
+  <section id="view" aria-label="3D model of the neuraxis"><div id="loading">Building the neuraxis…</div><div id="nucLegend" hidden></div><div id="slideview" hidden><div class="hd"><span class="ttl"></span><button class="art" title="Show artery territories" aria-label="Show artery territories" aria-pressed="false">Arteries</button><button class="big" title="Enlarge slide" aria-label="Enlarge slide">⤢</button><button class="x" title="Hide slide viewer" aria-label="Hide slide viewer">×</button></div><canvas></canvas></div><div id="infocard" hidden role="status" aria-live="polite"></div><div id="sinkbar" hidden role="group" aria-label="Synapse decision"><div class="q">Ball on a nucleus. Synapse here?</div><div class="bs"><button class="sink" id="sbYes">⤓ Sink it <kbd>Space</kbd></button><button class="out" id="sbNo">↩ Bounce it out <kbd>B</kbd></button></div></div></section>
   <aside id="panel" aria-live="polite"></aside>
+  <section id="rfscr" hidden aria-label="Spinal reflexes"></section>
 </main>
 <script>setTimeout(()=>{const l=document.getElementById('loading');if(l)l.textContent='The 3D library did not load. Check the connection and reload the page.'},12000)</script>
 <script type="module">
@@ -685,7 +700,7 @@ const nextTeam=()=>{active=(active+1)%teams.length;renderTeams()};
 const panel=$('#panel');let ACT={},keyPick=null,epoch=0;
 const show=(html,acts)=>{panel.innerHTML=html;ACT=acts||{}};
 panel.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&ACT[b.dataset.act])ACT[b.dataset.act](b.dataset.v,b)});
-addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;const k=e.key.toLowerCase(),i=Math.max('abcd'.indexOf(k),'1234'.indexOf(k));
+addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea')||SCR!=='paths')return;const k=e.key.toLowerCase(),i=Math.max('abcd'.indexOf(k),'1234'.indexOf(k));
   if(i>=0&&keyPick){keyPick(i);e.preventDefault()}else if(k===' '||k==='enter'){const p=panel.querySelector('[data-primary]');if(p){p.click();e.preventDefault()}}});
 const later=(f,ms)=>{const tok=epoch;setTimeout(()=>{if(tok===epoch)f()},ms)};
 const choices=(opts,named)=>`<div class="choices">${opts.map((o,i)=>`<button class="ch" data-act="pick" data-v="${i}"><b>${'ABCD'[i]}</b><span>${named?esc(o):'Pick '+'ABCD'[i]+' in the model'}</span></button>`).join('')}</div>`;
@@ -959,6 +974,30 @@ const sv=$('#slideview'),svc=sv.querySelector('canvas'),svx=svc.getContext('2d')
 sv.querySelector('.big').onclick=()=>{svBig=!svBig;sv.classList.toggle('lg',svBig);sv.querySelector('.big').textContent=svBig?'⤡':'⤢'};
 function setSV(on){svOff=!on;if(!on)sv.hidden=true;const b=$('#svBtn');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
 sv.querySelector('.x').onclick=()=>setSV(false);
+function setTerr(on){EX.terr=on;const b=sv.querySelector('.art');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+sv.querySelector('.art').onclick=()=>{setTerr(!EX.terr);if(curMode==='explore'&&SCR==='paths')renderEx()};
+/* ---- artery territories per level (schematic; u = lateral, v = + anterior, both -1..1) ---- */
+const TC={asa:'#ffd166',psa:'#6fb7ff',vaso:'#b8f28a',pica:'#ff8fb5',vert:'#c9a0ff',ppara:'#ffd166',psc:'#ff9a5c',plc:'#ff8fb5',mbp:'#ffd166',quad:'#6fb7ff',tper:'#ffd166',tgen:'#ff8fb5',pch:'#6fb7ff',ach:'#b8f28a',lsa:'#ff9a5c'};
+const TN={asa:'Anterior spinal a.',psa:'Posterior spinal a.',vaso:'Vasocorona (rim)',pica:'PICA',vert:'Vertebral a. branches',ppara:'Paramedian br. (basilar)',psc:'Short circumferential br.',plc:'Long circumferential br.',mbp:'PCA paramedian br.',quad:'Quadrigeminal a. (wraps posteriorly)',tper:'Thalamoperforating a. (PCA)',tgen:'Thalamogeniculate a. (PCA)',pch:'Posterior choroidal a. (PCA)',ach:'Anterior choroidal a. (inferior IC)',lsa:'Lenticulostriate aa. (MCA)'};
+function terrAt(kind,u,v){const a=Math.abs(u),r=Math.hypot(u,v),el=(cx,cy,rx,ry)=>((a-cx)/rx)**2+((v-cy)/ry)**2<1;
+  if(kind.startsWith('cord'))return v<-.3?'psa':r>.8?'vaso':'asa';
+  if(kind==='cm')return el(0,.35,.3,.8)?'asa':el(0,-.85,.75,.5)?'psa':'pica';
+  if(kind==='rm')return el(0,.25,.3,.95)?'asa':el(.45,.55,.25,.45)?'vert':'pica';
+  if(kind==='po')return el(0,.6,.32,.8)?'ppara':v>-.1+.15*a?'psc':'plc';
+  if(kind==='mb')return el(0,.55,.45,.85)?'mbp':'quad';
+  if(kind==='ic'){if(el(.18,-.16,.19,.32))return v<-.36?'pch':a<.17?'tper':'tgen';if(a>=.37&&a<.47&&v>-.36&&v<.16)return 'ach';if(el(.6,.1,.23,.5))return 'lsa';return null}
+  return null}
+const TERRC={},LSIDE={tper:-1,pch:-1},TOFF={ach:[.02,.5],pch:[0,-.2],tgen:[.06,0],tper:[-.08,0],lsa:[.08,.1]};
+function terrCanvas(lk){if(TERRC[lk])return TERRC[lk];const L=LV[lk],n=256,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),img=g.createImageData(n,n),cen={};
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const u=(i+.5)/n*2-1,v=(j+.5)/n*2-1,t=terrAt(L.kind,u,v);if(!t)continue;const h=parseInt(TC[t].slice(1),16),o=(j*n+i)*4;
+    const edge=[[1,0],[0,1],[-1,0],[0,-1]].some(([di,dj])=>terrAt(L.kind,(i+di+.5)/n*2-1,(j+dj+.5)/n*2-1)!==t);
+    img.data[o]=edge?255:h>>16;img.data[o+1]=edge?255:h>>8&255;img.data[o+2]=edge?255:h&255;img.data[o+3]=edge?200:80;if((LSIDE[t]||1)*u>0){const q=cen[t]??={x:0,y:0,n:0};q.x+=u;q.y+=v;q.n++}}
+  g.putImageData(img,0,0);const m=document.createElement('canvas');m.width=m.height=1024;const mg=m.getContext('2d');mg.imageSmoothingEnabled=true;mg.drawImage(c,0,0,1024,1024);
+  mg.globalCompositeOperation='destination-in';mg.drawImage(DIAGC[lk]??=paint(L.kind,L.rx,L.rz),0,0);
+  return TERRC[lk]={c:m,cen:Object.entries(cen).filter(([,q])=>q.n>40).map(([t,q])=>({t,u:q.x/q.n,v:q.y/q.n}))}}
+function drawTerr(g,lk,W,H){const T=terrCanvas(lk);g.drawImage(T.c,0,0,W,H);g.font=`700 ${svBig?13:10}px Barlow, sans-serif`;g.textAlign='center';g.lineJoin='round';
+  for(const {t,u,v} of T.cen){const [du,dv]=TOFF[t]||[0,0],x=(u+du+1)/2*W,y=(v+dv+1)/2*H;const lines=TN[t].replace(/ \(/,'\n(').replace(/^(Thalamo)/,'$1-\n').split('\n');lines.forEach((ln,i)=>{const yy=y+(i-(lines.length-1)/2)*(svBig?15:12);g.strokeStyle='#0d0820';g.lineWidth=4;g.strokeText(ln,x,yy);g.fillStyle=TC[t];g.fillText(ln,x,yy)})}
+  g.textAlign='start'}
 function svFind(e){if(curMode!=='explore')return null;const r=svc.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;let best=null,bd=16;for(const h of svHit){const d=Math.hypot(h.x-mx,h.y-my);if(d<bd){bd=d;best=h}}return best}
 svc.addEventListener('click',e=>{const h=svFind(e);if(h)onPick({key:h.k})});
 svc.addEventListener('pointermove',e=>{const h=svFind(e);svc.style.cursor=h?'pointer':'';svc.title=h?nm(h.k):''});$('#svBtn').onclick=()=>setSV(svOff);
@@ -971,6 +1010,7 @@ function svTick(now){svHit=[];const lk=svLevel();const show=!!lk&&!svOff;sv.hidd
   if(svc.width!==Math.round(W*dpr)||svc.height!==Math.round(H*dpr)){svc.width=W*dpr;svc.height=H*dpr;svc.style.height=H+'px'}
   const g=svx;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
   const src=STAIN?SVIMG[lk]:(DIAGC[lk]??=paint(L.kind,L.rx,L.rz));if(src&&(src.complete!==false))g.drawImage(src,0,0,W,H);
+  if(EX.terr&&!STAIN)drawTerr(g,lk,W,H);
   const P2=p=>[(p.x+ex)/(2*ex)*W,(p.z+ez)/(2*ez)*H],t=now/1000;
   sv.querySelector('.ttl').textContent=L.name+(curMode==='run'&&R?.fopts&&!R.next?` · lane ${(R.sel??0)+1}`:'');
   const keys=new Set();
@@ -1124,7 +1164,7 @@ function labPick(i){
 }
 
 /* ================= Explore ================= */
-const EX={sys:{pcml:1,stt:1,cst:1},reg:{UE:1,LE:1},b:{R:1,L:1},les:new Set(),sel:null,dg:'pcml',dgQ:false,dgV:true,dgA:{},dgO:{},dgR:false,art:null,mm:true};
+const EX={sys:{pcml:1,stt:1,cst:1},reg:{UE:1,LE:1},b:{R:1,L:1},les:new Set(),sel:null,dg:'pcml',dgQ:false,dgV:true,dgA:{},dgO:{},dgR:false,art:null,mm:true,terr:false,xt:true};
 /* synapse nuclei per system (where a neuron in the pathway synapses) */
 const SYNSYS={ngM:['pcml'],ncM:['pcml'],phC:['stt'],phL:['stt'],vpl:['pcml','stt'],s1U:['pcml','stt'],s1L:['pcml','stt'],ahC:['cst'],ahL:['cst']};
 let EXSYN={};
@@ -1189,11 +1229,11 @@ function renderEx(){if(EX.sel){const o=INFOON;INFOON=true;nodeInfo(EX.sel);INFOO
   show(`<h2>Explore &amp; learn</h2><p class="small mut">Click any structure to read the lecture summary and its blood supply. Lesions are optional: add one from the Selected card. Drag to rotate, scroll to zoom, right-drag to pan.</p>
   <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">${tg('sys','pcml','PCML')}${tg('sys','stt','ALS')}${tg('sys','cst','CST')}</div>
   <div class="grid" style="margin-top:8px">${tg('reg','UE','Arm')}${tg('reg','LE','Leg')}${tg('b','R','Right body')}${tg('b','L','Left body')}</div>
-  ${legend}<p class="small mut">Big colored dots are the nuclei where each pathway synapses. Two colors (a dot with a ring) means both PCML and ALS synapse there. Cell 1, 2 and 3 tags match the drawings below.</p>${drawingHTML()}${motorMapHTML()}${fullPathHTML()}${arteryHTML()}<h3>Selected</h3>${info}
+  ${legend}<p class="small mut">Big colored dots are the nuclei where each pathway synapses. Two colors (a dot with a ring) means both PCML and ALS synapse there. Cell 1, 2 and 3 tags match the drawings below.</p>${crossHTML()}${drawingHTML()}${motorMapHTML()}${fullPathHTML()}${bloodHTML()}${arteryHTML()}<h3>Selected</h3>${info}
   <h3>Lecture topics</h3><p class="small mut">* = commonly tested on COMLEX/USMLE</p><div class="grid">${Object.entries(TOPIC).map(([k,t])=>`<button class="opt" data-act="topic" data-v="${k}">${t.hy?'* ':''}${esc(t.h)}</button>`).join('')}</div>
   <div class="row"><button class="btn" data-act="clr">Clear lesions (${EX.les.size})</button></div>
   <h3>Predicted deficits</h3>${defHTML(EX.les)}<p class="small mut" style="margin-top:18px">Cross sections are original illustrations: gray matter is pale lavender, white matter deep violet, compact tracts darkest, and named nuclei lightest with an outline, so each structure reads by lightness, not hue.${HAS_SLICES?' The course-only stained workshop images are under the Stained toggle.':''}</p>`,
-  {...DGACT,...ARTACT,...MMACT,topic:v=>topicCard(v),tg:v=>{const [g,k]=v.split('.');EX[g][k]=EX[g][k]?0:1;exDraw();renderEx()},les:()=>{if(!EX.sel)return;EX.les.has(EX.sel)?EX.les.delete(EX.sel):EX.les.add(EX.sel);exDraw();renderEx()},clr:()=>{EX.les.clear();EX.sel=null;EX.art=null;selLabel.visible=false;exDraw();renderEx()}});
+  {...DGACT,...ARTACT,...MMACT,...XACT,topic:v=>topicCard(v),tg:v=>{const [g,k]=v.split('.');EX[g][k]=EX[g][k]?0:1;exDraw();renderEx()},les:()=>{if(!EX.sel)return;EX.les.has(EX.sel)?EX.les.delete(EX.sel):EX.les.add(EX.sel);exDraw();renderEx()},clr:()=>{EX.les.clear();EX.sel=null;EX.art=null;selLabel.visible=false;exDraw();renderEx()}});
 }
 
 /* ================= circle-and-line drawings: circles = cell bodies, lines = axons ================= */
@@ -1266,12 +1306,13 @@ function dgLabels(g,quiz){let s='',qi=0;for(const L of g.lab){const lines=[].con
   if(quiz&&L.q){const ch='ABCDEFGHIJ'[qi++],bx=L.a==='end'?L.x-10:L.a==='start'?L.x+10:L.x,by=L.y+(lines.length>1?2:-4);s+=`<circle cx="${bx}" cy="${by}" r="10" fill="#f6eefc"/><text x="${bx}" y="${by+5}" text-anchor="middle" class="dgq">${ch}</text>`;continue}
   s+=`<text x="${L.x}" y="${L.y}" text-anchor="${L.a}" class="dgt${L.amb?' amb':''}">${lines.map((t,i)=>`<tspan x="${L.x}" dy="${i?12:0}">${esc(t)}</tspan>`).join('')}</text>`}
  return s}
-const dgLegend=k=>DG[k].rf?RFLEG:`<p class="small mut dgleg">Circles = cell bodies (numbered) · lines = axons · <span style="color:${AMB}">amber ✕</span> = where it crosses${DG[k].dual?' · <span style="color:#5fd8c8">solid teal = PCML</span> · <span style="color:#ff8fb5">dashed pink = ALS</span>':''}</p>`;
+const dgLegend=k=>DG[k].leg||(DG[k].rf?RFLEG:`<p class="small mut dgleg">Circles = cell bodies (numbered) · lines = axons · <span style="color:${AMB}">amber ✕</span> = where it crosses${DG[k].dual?' · <span style="color:#5fd8c8">solid teal = PCML</span> · <span style="color:#ff8fb5">dashed pink = ALS</span>':''}</p>`);
 function dgQuizItems(k){return DG[k].lab.filter(L=>L.q)}
 function dgOpts(k){const key='o_'+k;if(!EX.dgO[key])EX.dgO[key]=shuffle([...new Set(dgQuizItems(k).map(L=>L.ans))]);return EX.dgO[key]}
 function drawingHTML(){const k=EX.dg,quiz=EX.dgQ&&k!=='both',rf=!!DG[k].rf,tb=(v,t)=>`<button class="opt${EX.dg===v?' on':''}" data-act="dg" data-v="${v}">${t}</button>`;
  let h=`<h3>Circle-and-line drawings</h3><div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">${tb('pcml','PCML')}${tb('stt','ALS')}${tb('both','Both')}${tb('cst','CST')}</div>
- <p class="small mut" style="margin:8px 0 4px">Spinal reflexes</p><div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">${tb('spgto','Spindle + GTO')}${tb('stretchrf','Stretch')}${tb('gtorf','GTO')}${tb('withdraw','Withdrawal')}</div>
+ <div class="grid" style="margin-top:6px">${tb('rez','Root entry zone')}</div>
+ <p class="small mut" style="margin:6px 0 0">Reflex circuits have their own screen: <button class="chip" data-act="goscr" data-v="reflex">Spinal reflexes →</button></p>
  <div class="grid" style="margin-top:8px"><button class="opt${!quiz?' on':''}" data-act="dgq" data-v="0">Show labels</button><button class="opt${quiz?' on':''}" data-act="dgq" data-v="1"${k==='both'?' disabled title="Pick PCML, ALS or CST to label"':''}>Label it yourself</button></div>
  ${rf?'':`<label class="chk"><input type="checkbox" data-act="dgv"${EX.dgV?' checked':''}> Show blood supply by level</label>`}
  <div class="dgbox">${circuitSVG(k,quiz,EX.dgV)}</div>${dgLegend(k)}`;
@@ -1281,7 +1322,7 @@ function drawingHTML(){const k=EX.dg,quiz=EX.dgQ&&k!=='both',rf=!!DG[k].rf,tb=(v
   return `<label class="dgrow${res?(ok?' ok':' bad'):''}"><b>${ch}</b><select data-dga="${k+i}"><option value="">Choose…</option>${opts.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>${res?(ok?'<span>✓</span>':`<span>✗ ${esc(L.ans)}</span>`):''}</label>`}).join('')}</div>`;
  return h+`<div class="row"><button class="btn" data-act="dgchk">Check answers</button><button class="btn" data-act="dgnew">Clear and reshuffle</button>${res?`<span class="score" style="font-size:22px">${right} / ${dgQuizItems(k).length}</span>`:''}</div>`}
 panel.addEventListener('change',e=>{const s=e.target.closest('select[data-dga]');if(s){EX.dgA[s.dataset.dga]=s.value;EX.dgR=false}});
-const DGACT={dg:v=>{EX.dg=v;EX.dgR=false;renderEx()},dgq:v=>{EX.dgQ=v==='1';EX.dgR=false;renderEx()},dgchk:()=>{EX.dgR=true;renderEx()},dgv:()=>{EX.dgV=!EX.dgV;renderEx()},
+const DGACT={goscr:v=>setScreen(v),dg:v=>{EX.dg=v;EX.dgR=false;renderEx()},dgq:v=>{EX.dgQ=v==='1';EX.dgR=false;renderEx()},dgchk:()=>{EX.dgR=true;renderEx()},dgv:()=>{EX.dgV=!EX.dgV;renderEx()},
  dgnew:()=>{const k=EX.dg;delete EX.dgO['o_'+k];for(const key of Object.keys(EX.dgA))if(key.startsWith(k))delete EX.dgA[key];EX.dgR=false;renderEx()}};
 
 /* ================= spinal reflex drawings (Explore): same label-it quiz as the pathway drawings ================= */
@@ -1340,8 +1381,30 @@ const RFDRAW={
   s+=rfCell(82,56,'1',RFC.pain)+rfCell(146,82,'+',RFC.exc)+rfCell(132,120,'+',RFC.exc)+rfCell(168,104,'−',RFC.inh)+rfCell(214,98,'+',RFC.exc)+rfCell(246,102,'−',RFC.inh)+rfCell(130,146,'α',RFC.mn)+rfCell(164,146,'α',RFC.mn)+rfCell(226,146,'α',RFC.mn)+rfCell(250,130,'α',RFC.mn);
   return s}
 };
+/* root entry zone: its own small drawing so the pathway drawings stay simple. Cord coords scaled 1.6 about (215,200). */
+RFDRAW.rez=()=>{const X=x=>250+1.5*x,Y=y=>215+1.5*y,pt=(x,y)=>`${X(x)},${Y(y)}`,up=(x,y,c)=>`<circle cx="${X(x)}" cy="${Y(y)}" r="7" fill="#170f2e" stroke="${c}" stroke-width="2.2"/><circle cx="${X(x)}" cy="${Y(y)}" r="2.4" fill="${c}"/>`;
+  let s=`<g transform="translate(250,215) scale(1.5)">${rfCord(0,0)}</g>`;
+  s+=`<ellipse cx="${X(-11)}" cy="${Y(-40)}" rx="12" ry="22" fill="#5fd8c8" fill-opacity=".18" stroke="#5fd8c8" stroke-dasharray="3 3"/>`;
+  s+=rfPath(`M${pt(-130,-90)} Q${pt(-80,-86)} ${pt(-32,-62)}`,'#d7c4ff');
+  s+=rfPath(`M${pt(-32,-62)} Q${pt(-18,-58)} ${pt(-11,-46)}`,RFC.aff);
+  s+=rfPath(`M${pt(-13,-40)} Q${pt(-18,-18)} ${pt(-30,-2)}`,RFC.aff,1);
+  s+=rfPath(`M${pt(-32,-62)} Q${pt(-38,-60)} ${pt(-34,-56)}`,RFC.pain,1)+`<circle cx="${X(-34)}" cy="${Y(-57)}" r="7" fill="${RFC.pain}" fill-opacity=".35" stroke="${RFC.pain}"/>`;
+  s+=rfPath(`M${pt(-34,-56)} Q${pt(-30,-52)} ${pt(-27,-46)}`,RFC.pain,1);
+  s+=rfPath(`M${pt(-27,-46)} Q${pt(-14,-10)} ${pt(0,14)} Q${pt(30,28)} ${pt(68,24)}`,RFC.pain,1);
+  s+=up(-11,-46,RFC.aff)+up(68,24,RFC.pain)+rfCell(X(-130),Y(-90),'1','#d7c4ff')+rfCell(X(-27),Y(-46),'2',RFC.pain)+rfX(X(0),Y(14));
+  return s};
 function reflexSVG(k,quiz){const g=DG[k];return `<svg class="dgsvg" viewBox="-30 0 450 404" role="img" aria-label="${esc(g.h)} drawing">${RFDRAW[k]()}${dgLabels(g,quiz)}</svg>`}
 Object.assign(DG,{
+ rez:{h:'Posterior root entry zone',rf:1,lab:[
+  {x:55,y:62,a:'middle',t:'Cell 1 (PRG)',ans:'Posterior root ganglion (cell 1, no synapse)',q:1},
+  {x:262,y:58,a:'start',t:['Medial division (PCML):','ascends in the same-side','gracilis or cuneatus'],ans:'Medial division: up the same-side gracilis or cuneatus',q:1},
+  {x:176,y:150,a:'end',t:['Lateral division (Aδ/C):','Lissauer’s tract'],ans:'Lateral division into Lissauer’s tract (ALS)',q:1},
+  {x:196,y:188,a:'end',t:['Lamina I:','cell 2'],ans:'Posterior horn lamina I (cell 2)',q:1},
+  {x:108,y:236,a:'end',t:['Collaterals for reflexes','(fasciculus proprius)'],ans:'Collaterals in the fasciculus proprius (reflexes)',q:1},
+  {x:250,y:350,a:'middle',t:'Crosses: anterior white commissure',ans:'Anterior white commissure',q:1,amb:1},
+  {x:418,y:376,a:'end',t:'ALS on the opposite side (rose 2–3 segments while crossing)',ans:'Contralateral anterolateral system',q:1}],
+  leg:`<p class="small mut dgleg"><span style="color:#5fd8c8">teal = PCML fibers (medial division)</span> · <span style="color:#ff8fb5">dashed pink = ALS fibers (lateral division)</span> · ✕ = crosses · ⊙ = runs up toward the brain · posterior is up</p>`,
+  cap:'Both pathways enter through the <b>posterior root</b>, but they split at the entry zone. Big, fast PCML fibers take the <b>medial division</b>, give collaterals for reflexes (fasciculus proprius) and climb the <b>same-side</b> posterior funiculus. Small Aδ and C pain fibers take the <b>lateral division</b>, run a segment or two in <b>Lissauer’s tract</b> and synapse in <b>lamina I</b>. Cell 2 then crosses in the anterior white commissure, so ALS loss is on the <b>opposite</b> side, starting a few segments <b>below</b> a lesion.'},
  spgto:{h:'Muscle spindle and Golgi tendon organ',rf:1,lab:[
   {x:150,y:14,a:'middle',t:'Ia afferent (center)',ans:'Ia afferent: wraps the center of every intrafusal fiber',q:1},
   {x:204,y:40,a:'start',t:['II afferent','(static fibers)'],ans:'Type II afferent: static bag and chain fibers',q:1},
@@ -1403,11 +1466,55 @@ const MMACT={mm:()=>{EX.mm=!EX.mm;showMotorMap(curMode==='explore'&&EX.mm);rende
 /* ================= cell 1/2/3 labels in Explore ================= */
 const CELLNO={prgC:'Cell 1',prgL:'Cell 1',ngM:'Cell 2',ncM:'Cell 2',phC:'Cell 2',phL:'Cell 2',vpl:'Cell 3',m1U:'UMN',m1L:'UMN',ahC:'LMN',ahL:'LMN'};
 const cellGroup=new THREE.Group();scene.add(cellGroup);
-function cellLabels(){clearGroup(cellGroup);if(curMode!=='explore')return;const bs=EX.b.L?'L':EX.b.R?'R':null;/* one body side only, to keep the tags readable */
+function cellLabels(){clearGroup(cellGroup);xTags();if(curMode!=='explore')return;const bs=EX.b.L?'L':EX.b.R?'R':null;/* one body side only, to keep the tags readable */
  const f=t=>EX.sys[P[t.pid].sys]&&EX.reg[P[t.pid].reg]&&t.b===bs,seen=new Set();
  for(const t of TRACES){if(!f(t))continue;for(const k of t.keys){const id=k.split(':')[0];if(!CELLNO[id]||seen.has(k))continue;if(/^(m1|ah)/.test(id)!==(P[t.pid].sys==='cst'))continue;seen.add(k);
   const o=label(CELLNO[id],'cellno',pos(k),[-.15,1.3]);cellGroup.add(o)}}}
 
+/* ================= where each pathway crosses (Explore) ================= */
+const xGroup=new THREE.Group();scene.add(xGroup);
+const XTAG=[['pcml','iaf:M','PCML crosses: internal arcuate fibers (caudal medulla)',[1.08,.5]],['cst','pdx:M','CST crosses: pyramidal decussation (~85%)',[-.08,.5]],
+ ['stt','awcC:M','ALS crosses: anterior white commissure, rising 2–3 segments',[-.04,-.5]],['stt','awcL:M','ALS crosses: anterior white commissure',[-.04,-.5]]];
+function xTags(){clearGroup(xGroup);if(curMode!=='explore'||!EX.xt)return;for(const [sy,k,t,c] of XTAG){if(!EX.sys[sy]||!nodeMesh[k])continue;const d=document.createElement('div');d.className='xtag';d.innerHTML=`<i>✕</i> ${esc(t)}`;const o=new CSS2DObject(d);o.position.copy(pos(k));o.center.set(...c);xGroup.add(o)}}
+const XCMP=[['Job','Touch, vibration, proprioception','Pain, temperature, crude touch','Voluntary movement'],
+ ['Neurons','3 (sensory)','3 (sensory)','2: UMN + LMN'],
+ ['Which cell crosses','Cell 2','Cell 2 (tract cell)','UMN'],
+ ['Where it crosses','Caudal medulla (internal arcuate fibers)','Cord, at about the level of entry (anterior white commissure), rising 2–3 segments','Medulla–cord junction (pyramidal decussation, ~85%)'],
+ ['Cord lesion: deficit side','Same side, at and below','Opposite side, starting a few segments below','Same side (UMN signs below; LMN at the level)'],
+ ['Brainstem or higher lesion','Opposite side','Opposite side','Opposite side'],
+ ['Vessels shared with the PCML','n/a','Midbrain (quadrigeminal a.), thalamus (thalamogeniculate a.), IC, S1 (MCA/ACA)','Medulla (ASA), pons (paramedian br.), IC, cortex']];
+function crossHTML(){return `<h3>Where each pathway crosses</h3><label class="chk"><input type="checkbox" data-act="xt"${EX.xt?' checked':''}> Show crossing tags on the 3D model (amber ✕)</label>
+ <table class="cmp"><thead><tr><th></th><th><span class="dot" style="background:#5fd8c8"></span> PCML</th><th><span class="dot" style="background:#ff2d78"></span> ALS</th><th><span class="dot" style="background:#a070ff"></span> CST</th></tr></thead><tbody>${XCMP.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table>
+ <p class="small" style="margin-top:6px">Rule of thumb: find the crossing, then ask whether the lesion sits <b>below</b> it (same side) or <b>above</b> it (opposite side). In the cord the ALS runs just anterior to the lateral CST and close to the PCML, so one-sided cord damage splits them (Brown-Séquard).</p>`}
+const XACT={xt:()=>{EX.xt=!EX.xt;xTags();renderEx()},terr:()=>{setTerr(!EX.terr);renderEx()},lvl:v=>{hiLevel(v);if(svOff)setSV(true);if(!EX.terr)setTerr(true);renderEx()}};
+/* ---- blood supply: per-level territories on the slide viewer + cortex territories and watersheds ---- */
+const CORTEX_SVG=`<svg class="dgsvg" viewBox="0 0 420 270" role="img" aria-label="Lateral view of the cerebral hemisphere with artery territories and watershed zones">
+ <defs><clipPath id="brc"><path id="brp" d="M40,150 C28,92 90,32 190,28 C292,24 382,60 394,122 C402,162 384,192 352,202 C330,234 270,240 232,224 C200,242 140,238 120,214 C80,214 48,190 40,150Z"/></clipPath>
+ <pattern id="wsh" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#170f2e" fill-opacity=".35"/><line x1="0" y1="0" x2="0" y2="8" stroke="#fff" stroke-width="3"/></pattern></defs>
+ <g clip-path="url(#brc)">
+  <rect x="0" y="0" width="420" height="270" fill="#ffd166"/>
+  <path d="M100,170 C150,150 215,146 270,128 C300,128 330,150 340,190 L340,270 L60,270 Z" fill="#ff8fb5"/>
+  <path d="M336,40 C352,100 354,160 336,215 L420,270 L420,0Z" fill="#6fb7ff"/><path d="M180,232 C240,222 300,214 340,200 L340,270 L170,270Z" fill="#6fb7ff"/>
+  <path d="M38,142 C56,84 120,52 200,48 C268,44 316,58 346,84 L346,0 L0,0 L0,142Z" fill="#b8f28a"/>
+  <path d="M46,150 C66,96 126,66 200,62 C266,58 312,72 340,96" fill="none" stroke="url(#wsh)" stroke-width="16"/>
+  <path d="M330,92 C342,130 342,170 326,208" fill="none" stroke="url(#wsh)" stroke-width="14"/>
+  <path d="M120,150 C170,140 220,138 272,124" fill="none" stroke="#170f2e" stroke-width="3"/><path d="M214,30 C206,70 200,100 188,140" fill="none" stroke="#170f2e" stroke-width="2.5" stroke-dasharray="5 4"/>
+ </g><use href="#brp" fill="none" stroke="#efe4ff" stroke-width="2"/>
+ <g font-family="Barlow,sans-serif" font-size="11.5" font-weight="700" fill="#170f2e" text-anchor="middle">
+  <text x="275" y="56">ACA: leg area</text>
+  <text x="150" y="104">MCA superior trunk:</text><text x="150" y="118" font-weight="500">face/arm motor + sensory, Broca</text>
+  <text x="205" y="182">MCA inferior trunk:</text><text x="205" y="196" font-weight="500">Wernicke, optic radiation</text>
+  <text x="372" y="118">PCA:</text><text x="372" y="132" font-weight="500">vision</text>
+ </g>
+ <g font-family="Barlow,sans-serif" font-size="11" font-weight="700" fill="#fff" stroke="#170f2e" stroke-width="3" paint-order="stroke">
+  <text x="226" y="20" text-anchor="middle">central sulcus ↓</text><text x="250" y="84">ACA–MCA watershed</text><text x="270" y="242" text-anchor="end">MCA–PCA watershed ↗</text><text x="16" y="262">front</text><text x="404" y="262" text-anchor="end">back</text></g></svg>`;
+const BLVL=['l4','t10','c7','cm','rm','po','mb','ic'];
+function bloodHTML(){return `<h3>Blood supply by level</h3><p class="small mut">Pick a level to open its cross section with the artery territories shaded and named. The <b>Arteries</b> button on the slide turns the shading on or off.</p>
+ <div class="lvpick">${BLVL.map(k=>`<button class="opt${curLv===k?' on':''}" data-act="lvl" data-v="${k}">${esc(LV[k].name.replace(/ \(.*\)/,''))}</button>`).join('')}</div>
+ <label class="chk"><input type="checkbox" data-act="terr"${EX.terr?' checked':''}> Shade artery territories on the cross section</label>
+ <p class="small mut" style="margin-top:4px">Territories are schematic: they show which vessel owns which part of each level, not exact borders.</p>
+ <h3>Cortex: MCA trunks and watersheds</h3><div class="dgbox">${CORTEX_SVG}</div>
+ <p class="small dgcap">The <b>MCA superior trunk</b> supplies the lateral frontal and anterior parietal lobes (face and arm in M1 and S1). The <b>inferior trunk</b> supplies the temporal lobe and lower parietal lobe. The <b>ACA</b> owns the medial surface and a strip over the top (the leg). <b>Watershed zones</b> (white stripes) sit at the far ends of two territories, so they fail first when blood pressure drops: an ACA–MCA watershed stroke weakens the proximal arm and thigh ("man in a barrel").</p>`}
 /* ================= clearer cortical gyri (Explore) ================= */
 const gyrGroup=new THREE.Group();scene.add(gyrGroup);
 {const ap=(s,z,t)=>{t*=Math.PI/180;return new THREE.Vector3(s*(1.6+1.57*Math.cos(t)),10.4+2.09*Math.sin(t),z)};
@@ -1437,6 +1544,46 @@ const ARTACT={art:v=>{EX.art=EX.art===v?null:v;exDraw();renderEx()},occ:v=>{for(
 function artRings(){for(const [k,m] of Object.entries(nodeMesh)){if(m.userData.aring){m.remove(m.userData.aring);m.userData.aring.geometry.dispose();m.userData.aring=null}
   if(EX.art&&curMode==='explore'&&N[k.split(':')[0]].art===EX.art){const r=new THREE.Mesh(new THREE.TorusGeometry(.24,.03,8,32),new THREE.MeshBasicMaterial({color:0xffffff}));r.rotation.x=Math.PI/2;r.raycast=()=>{};m.add(r);m.userData.aring=r}}}
 
+/* ================= screens: one per pathway group. Add a new entry to SCREENS (plus its render function) to add a screen. ================= */
+const SCREENS=[{id:'paths',t:'Ascending & descending pathways'},{id:'reflex',t:'Spinal reflexes'}];
+let SCR='paths';
+$('#scrNav').innerHTML=SCREENS.map(x=>`<button data-s="${x.id}"${x.id===SCR?' class="on"':''}>${esc(x.t)}</button>`).join('');
+$('#scrNav').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(b)setScreen(b.dataset.s)});
+function setScreen(id,noHash){if(!SCREENS.some(x=>x.id===id))id='paths';const was=SCR;SCR=id;
+  document.querySelectorAll('#scrNav button').forEach(b=>b.classList.toggle('on',b.dataset.s===id));
+  document.body.classList.toggle('scr-rf',id==='reflex');$('#rfscr').hidden=id!=='reflex';
+  if(!noHash)history.replaceState(null,'',id==='paths'?location.pathname+location.search:'#'+id);
+  if(id==='reflex'){if(was!=='reflex'&&curMode==='run')setMode('explore');renderRF()}
+  else if(was!=='paths'){dispatchEvent(new Event('resize'));setMode(curTab)}}
+/* ---- Spinal reflexes screen ---- */
+const RFK=[['stretchrf','Stretch reflex'],['gtorf','GTO reflex'],['withdraw','Withdrawal + crossed extension'],['spgto','Spindle + GTO']];
+const RFT=['stretch','spindle','gto','cutaneous','fibers','signs'];
+const RF={k:'stretchrf',quiz:false,A:{},R:false,qs:null,qi:0,pick:null,right:0};
+function rfQuizItems(k){return DG[k].lab.filter(L=>L.q)}
+function renderRF(){const k=RF.k,g=DG[k],quiz=RF.quiz,items=rfQuizItems(k);
+  if(!EX.dgO['o_'+k])EX.dgO['o_'+k]=shuffle([...new Set(items.map(L=>L.ans))]);const opts=EX.dgO['o_'+k];
+  let right=0;const rows=items.map((L,i)=>{const ch='ABCDEFGHIJ'[i],v=RF.A[k+i]||'',ok=RF.R&&v===L.ans;if(ok)right++;
+   return `<label class="dgrow${RF.R?(ok?' ok':' bad'):''}"><b>${ch}</b><select data-rfa="${k+i}"><option value="">Choose…</option>${opts.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>${RF.R?(ok?'<span>✓</span>':`<span>✗ ${esc(L.ans)}</span>`):''}</label>`}).join('');
+  if(!RF.qs){RF.qs=shuffle(QB.filter(q=>q.t.includes('reflex')).map(q=>({...q,o:shuffle([q.a,...q.d])})));RF.qi=0;RF.pick=null;RF.right=0}
+  const q=RF.qs[RF.qi];
+  $('#rfscr').innerHTML=`<div class="stage"><h2>Spinal reflexes</h2><p class="small mut">Reflexes are local cord circuits: no cortex, so they get their own screen instead of crowding the pathway drawings.</p>
+   <div class="rftabs" role="tablist">${RFK.map(([v,t])=>`<button class="opt${k===v?' on':''}" role="tab" aria-selected="${k===v}" data-rf="pick" data-v="${v}">${t}</button>`).join('')}</div>
+   <div class="dgbox">${reflexSVG(k,quiz)}</div>${RFLEG}<p class="dgcap">${g.cap}</p></div>
+  <div class="side"><h3 style="margin-top:0">${esc(g.h)}</h3>
+   <div class="grid"><button class="opt${!quiz?' on':''}" data-rf="quiz" data-v="0">Show labels</button><button class="opt${quiz?' on':''}" data-rf="quiz" data-v="1">Label it yourself</button></div>
+   ${quiz?`<p class="small mut">Pick the name for each lettered spot, then check.</p><div class="dgqz">${rows}</div><div class="row"><button class="btn" data-rf="chk">Check answers</button><button class="btn" data-rf="new">Clear and reshuffle</button>${RF.R?`<span class="score" style="font-size:22px">${right} / ${items.length}</span>`:''}</div>`:''}
+   <h3>Practice questions</h3><div class="rfq"><p class="small mut">Question ${RF.qi+1} of ${RF.qs.length} · ${RF.right} right${q.hy?' · * board favorite':''}</p><p><b>${esc(q.q)}</b></p>
+   <div class="choices">${q.o.map((o,i)=>{const sel=RF.pick===i,ok=o===q.a,done=RF.pick!=null;return `<button class="ch" data-rf="ans" data-v="${i}"${done?' disabled':''}><b>${done?(ok?'✓':sel?'✗':'ABCD'[i]):'ABCD'[i]}</b><span>${esc(o)}</span></button>`}).join('')}</div>
+   ${RF.pick!=null?`<div class="fb ${q.o[RF.pick]===q.a?'ok':'bad'}">${q.o[RF.pick]===q.a?'✓ Right.':'✗ Not quite. Answer: '+esc(q.a)}</div><p class="exp small">${esc(q.e)}</p><div class="row"><button class="btn" data-rf="next">${RF.qi+1<RF.qs.length?'Next question':'Start over'}</button></div>`:''}</div>
+   <h3>Lecture topics</h3><p class="small mut">* = commonly tested on COMLEX/USMLE</p>${RFT.filter(t=>TOPIC[t]).map(t=>`<details><summary>${TOPIC[t].hy?'* ':''}${esc(TOPIC[t].h)}</summary><ul>${TOPIC[t].b.map(x=>`<li>${x}</li>`).join('')}</ul></details>`).join('')}
+  </div>`}
+$('#rfscr').addEventListener('change',e=>{const s=e.target.closest('select[data-rfa]');if(s){RF.A[s.dataset.rfa]=s.value;RF.R=false}});
+$('#rfscr').addEventListener('click',e=>{const b=e.target.closest('[data-rf]');if(!b)return;const v=b.dataset.v,k=RF.k;
+  switch(b.dataset.rf){case'pick':RF.k=v;RF.R=false;break;case'quiz':RF.quiz=v==='1';RF.R=false;break;case'chk':RF.R=true;break;
+   case'new':delete EX.dgO['o_'+k];for(const key of Object.keys(RF.A))if(key.startsWith(k))delete RF.A[key];RF.R=false;break;
+   case'ans':if(RF.pick==null){RF.pick=+v;if(RF.qs[RF.qi].o[RF.pick]===RF.qs[RF.qi].a)RF.right++}break;
+   case'next':RF.pick=null;if(++RF.qi>=RF.qs.length)RF.qs=null;break}
+  const y=$('#rfscr .side').scrollTop;renderRF();$('#rfscr .side').scrollTop=y});
 /* ================= modes ================= */
 let curMode='run';
 let curLv=null;
@@ -1449,13 +1596,13 @@ function setMode(m){
   curTab=m;if(m==='quiz'){cfg.level='quiz';m='run'}else if(m==='run')cfg.level='learn';
   epoch++;curMode=m;hiLevel(null);tweens.length=0;ball.scale.setScalar(1);if(R)R.phase='idle';anim=null;ball.visible=false;clearGroup(bumpGroup);clearGroup(tubeGroup);clearGroup(laneGroup);clearGroup(coinGroup);clearGroup(lightGroup);scene.background.set(BG);hideSink();hideInfo();exResetNodes();nodeGroup.visible=false;selLabel.visible=false;pickables=[];keyPick=null;onPick=()=>{};
   document.querySelectorAll('.tabs:not(.viewsw) button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===curTab));
-  showGyri(m==='explore');showMotorMap(m==='explore'&&EX.mm);
+  showGyri(m==='explore');showMotorMap(m==='explore'&&EX.mm);curMode=m;xTags();
   if(m==='run')runSetup();else if(m==='lab')startCase();else exploreSetup();
 }
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
+$('#modeNav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
 $('#nucLegend').innerHTML='<b style="font-weight:700">Nuclei by pathway</b>'+Object.values(NUC_T).map(t=>`<span><i style="${t.c?`background:${t.c};`:'border:2px dashed #fff;'}${t.ring?`box-shadow:0 0 0 2px ${t.ring};`:''}"></i>${esc(t.n)}</span>`).join('');
 $('#nucBtn').addEventListener('click',e=>{NUCON=!NUCON;e.currentTarget.classList.toggle('on',NUCON);e.currentTarget.setAttribute('aria-pressed',NUCON);buildNuc()});
-renderTeams();applyView();setMode('run');
+renderTeams();applyView();setMode('run');if(location.hash==='#reflex')setScreen('reflex',true);
 }
 </script>
 </body></html>

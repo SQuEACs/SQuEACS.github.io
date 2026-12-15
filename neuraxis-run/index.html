@@ -361,7 +361,7 @@ const TRACES=[];for(const pid in P)for(const b of['R','L'])TRACES.push({pid,b,ke
 const view=$('#view');
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-view.appendChild(renderer.domElement);
+view.appendChild(renderer.domElement);renderer.domElement.addEventListener('webglcontextlost',e=>e.preventDefault());
 const lab=new CSS2DRenderer();lab.domElement.id='labels';view.appendChild(lab.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color('#170f2e');
 const cam=new THREE.PerspectiveCamera(38,1,.1,200);cam.position.set(11,14,28);
@@ -704,7 +704,7 @@ function focus(y,d,x=0){goal.t.set(x,y,0);goal.d=d;goal.on=true}
 let anim=null;
 let lastNow=0;
 function loop(now){
-  requestAnimationFrame(loop);if(SCR==='vessels')return;const dt=Math.min(.05,(now-(lastNow||now))/1000);lastNow=now;
+  requestAnimationFrame(loop);if(SCR!=='paths')return;const dt=Math.min(.05,(now-(lastNow||now))/1000);lastNow=now;
   if(anim){const k=Math.min(1,(now-anim.start)/anim.dur),e=anim.lin?k:k<.5?2*k*k:1-((-2*k+2)**2)/2;ball.position.copy(anim.curve.getPoint(anim.t0+(anim.t1-anim.t0)*e));goal.t.set(0,ball.position.y,0);goal.on=true;if(k>=1){const f=anim.done;anim=null;f()}}
   if(goal.on){const dv=goal.t.clone().sub(ctl.target).multiplyScalar(.07);ctl.target.add(dv);cam.position.add(dv);
     if(goal.d){const off=cam.position.clone().sub(ctl.target),len=off.length(),nl=len+(goal.d-len)*.07;off.setLength(nl);cam.position.copy(ctl.target).add(off);if(Math.abs(nl-goal.d)<.05)goal.d=null}
@@ -1687,13 +1687,15 @@ const SPEC={url:'specimens/mwu-24-023.ply',n:'Injected brain (MWU 24-023)'};
 const VST={pan:false,sel:null,set:null,all:false,brain:HAS_SPEC?'spec':'drawn',labels:false,built:false,open:{},caseOpen:{},spec:[]};
 let V=null;
 function vsBuild(){if(V)return V;const stage=$('#vsscr .stage');
-  const rd=new THREE.WebGLRenderer({antialias:true});rd.setPixelRatio(Math.min(devicePixelRatio,2));stage.appendChild(rd.domElement);
+  const rd=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});rd.setPixelRatio(Math.min(devicePixelRatio,1.5));stage.appendChild(rd.domElement);
+  /* keep the GPU context if the browser drops it, instead of leaving a blank canvas */
+  rd.domElement.addEventListener('webglcontextlost',e=>e.preventDefault());rd.domElement.addEventListener('webglcontextrestored',()=>{if(V)V.dirty=true});
   const lr=new CSS2DRenderer();lr.domElement.id='vslab';stage.appendChild(lr.domElement);
   const sc=new THREE.Scene();sc.background=new THREE.Color(BG);
   const cm=new THREE.PerspectiveCamera(36,1,.1,300);cm.position.set(19,3,19);
   const oc=new OrbitControls(cm,rd.domElement);oc.target.set(0,1,-.8);oc.enableDamping=true;oc.minDistance=3;oc.maxDistance=90;
   sc.add(new THREE.AmbientLight(0xffffff,.9));const d1=new THREE.DirectionalLight(0xffffff,1.4);d1.position.set(6,10,9);sc.add(d1);const d2=new THREE.DirectionalLight(0xffffff,.5);d2.position.set(-6,-8,-6);sc.add(d2);
-  const ctx=V={rd,lr,sc,cm,oc,stage,specLoaded:false,vm:{},lab:{},brain:[],cereb:null,lvl:new THREE.Group(),spec:new THREE.Group(),ghost:new THREE.Group(),run:false};
+  const ctx=V={rd,lr,sc,cm,oc,stage,specLoaded:false,dirty:true,vm:{},lab:{},brain:[],cereb:null,lvl:new THREE.Group(),spec:new THREE.Group(),ghost:new THREE.Group(),run:false};
   sc.add(ctx.lvl,ctx.spec,ctx.ghost);
   /* brain: D-shaped hemispheres + temporal lobes (vertex colors carry the cortical territories) */
   const brainMat=new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide});
@@ -1729,18 +1731,19 @@ function vsBuild(){if(V)return V;const stage=$('#vsscr .stage');
   rd.domElement.addEventListener('pointerleave',()=>{tip.style.display='none'});
   new ResizeObserver(()=>vsSize()).observe(stage);vsSize();vsPaint();return V}
 const VGC={ant:'#ff8fb5',post:'#6fb7ff',sp:'#ffd166'};
-function vsSize(){if(!V)return;const w=V.stage.clientWidth,h=V.stage.clientHeight;if(!w||!h)return;V.rd.setSize(w,h);V.lr.setSize(w,h);V.cm.aspect=w/h;V.cm.updateProjectionMatrix()}
+function vsSize(){if(!V)return;V.dirty=true;const w=V.stage.clientWidth,h=V.stage.clientHeight;if(!w||!h)return;V.rd.setSize(w,h);V.lr.setSize(w,h);V.cm.aspect=w/h;V.cm.updateProjectionMatrix()}
 function vsActive(){if(VQ.on==='name'&&VQ.item)return new Set([VQ.item.id]);if(VST.set)return new Set(VSET[VST.set].ids);return new Set(VST.sel?[VST.sel]:[])}
 function vsLoop(){if(!V||SCR!=='vessels'){if(V)V.run=false;return}requestAnimationFrame(vsLoop);
   if(V.goal){const g=V.goal,dv=g.t.clone().sub(V.oc.target).multiplyScalar(.08);V.oc.target.add(dv);const want=g.t.clone().add(g.o),dp=want.sub(V.cm.position).multiplyScalar(.08);V.cm.position.add(dp);if(dv.length()+dp.length()<.003||++g.n>120){V.oc.target.copy(g.t);V.cm.position.copy(g.t).add(g.o);V.goal=null}}
-  V.oc.update();V.rd.render(V.sc,V.cm);V.lr.render(V.sc,V.cm)}
+  /* draw only when something changed: keeps tablets cool and the page responsive */
+  const moved=V.oc.update();if(moved||V.dirty||V.goal){V.dirty=false;V.rd.render(V.sc,V.cm);V.lr.render(V.sc,V.cm)}}
 function vsView(k){const T={side:[[0,1,-.8],[17,5,14]],base:[[0,-.8,0],[0,-13,1.2]],back:[[0,-2,-1.5],[-8,3,-18]],stem:[[0,-3,-1.2],[9,1.5,10]],cord:[[0,-14,-1.2],[24,2,26]],top:[[0,3,-.5],[0,24,2]]}[k];if(!T)return;
   V.goal={t:new THREE.Vector3(...T[0]),o:new THREE.Vector3(...T[1]),n:0}}
 /* swing the view to whatever is selected, keeping the current viewing direction */
 function vsFocus(){if(!V)return;const act=vsActive();if(!act.size||(VST.set&&VSET[VST.set].view))return;const box=new THREE.Box3();for(const id of act)box.expandByObject(V.vm[id].grp);if(box.isEmpty())return;
   const c=box.getCenter(new THREE.Vector3()),sz=box.getSize(new THREE.Vector3()).length(),dir=V.cm.position.clone().sub(V.oc.target).normalize();V.goal={t:c,o:dir.multiplyScalar(Math.max(7,Math.min(40,sz*1.7))),n:0}}
 /* paint vessels, cortex and cerebellum to match the selection */
-function vsPaint(){if(!V)return;const act=vsActive(),any=act.size>0,quiz=VQ.on==='name';
+function vsPaint(){if(!V)return;V.dirty=true;const act=vsActive(),any=act.size>0,quiz=VQ.on==='name';
   for(const [id,{grp,mat}] of Object.entries(V.vm)){const on=act.has(id),v=VS[id];
     mat.color.set(on&&!quiz?v.c:on?'#ffffff':VGC[v.g]);mat.emissive.set(on?(quiz?'#bba8ff':v.c):'#000000');mat.emissiveIntensity=on?.45:0;mat.opacity=!any||on?1:.13;mat.depthWrite=!any||on;
     grp.renderOrder=on?3:1;const hideSf=!quiz&&VST.brain==='spec'&&V.spec.children.length>0;const ring=on&&VST.set&&VSET[VST.set].ring?.[id];grp.children.forEach(m=>m.visible=!(hideSf&&!on&&m.userData.sf)&&!(ring&&!ring.includes(m.userData.pi)));const L=V.lab[id];L.visible=!quiz&&((on&&(act.size===1||VST.labels||(VST.set&&VSET[VST.set].deep)))||(!any&&VST.labels));L.element.classList.toggle('sel',on);}

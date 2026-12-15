@@ -168,6 +168,19 @@ body.scr-rf .pw-only,body.scr-rf #view,body.scr-rf #panel{display:none!important
 .vnote{font-size:12px;font-weight:700;color:#170f2e;background:#ffc23d;border-radius:5px;padding:0 5px;margin-right:4px}
 @media(max-width:820px){#vsscr{grid-template-columns:minmax(0,1fr);overflow:visible}#vsscr .stage{height:62vh}#vsscr .side{border-left:0;border-top:1px solid var(--line)}}
 body.scr-vs .pw-only,body.scr-vs #view,body.scr-vs #panel{display:none!important}body.scr-vs main{grid-template-columns:minmax(0,1fr)}
+/* ---- Peripheral pathways screen ---- */
+body.scr-pn .pw-only,body.scr-pn #view,body.scr-pn #panel{display:none!important}body.scr-pn main{grid-template-columns:minmax(0,1fr)}
+#pnscr{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(340px,1fr);min-height:0;overflow:hidden}#pnscr[hidden]{display:none}
+#pnscr .stage{padding:16px 22px;overflow-y:auto;min-height:0}#pnscr .side{background:var(--pn);border-left:1px solid var(--line);overflow-y:auto;padding:18px 20px 28px;min-height:0}
+#pnscr .stage h2{margin:0 0 4px}#pnscr .pnbox{max-width:900px;margin:8px auto 0}
+#pnscr details{margin-top:8px}#pnscr details ul{margin:6px 0 0;padding-left:18px;color:var(--ink)}
+#pnscr .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pnpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.pnpick .opt{min-height:44px;font-size:14px;padding:6px 10px}.pnpick .opt i{flex:none;width:10px;height:10px;border-radius:50%}
+#pnscr .vcard ol{margin:8px 0 0;padding-left:20px;font-size:15px}#pnscr .vcard li{margin:4px 0}
+#pnscr .chk{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:15px}#pnscr .chk.ok{color:var(--ok)}#pnscr .chk.bad{color:var(--bad)}
+.pnsvg .pnhit{cursor:pointer}.pnsvg path.pnhit{fill:none;stroke:#fff;stroke-opacity:0;stroke-width:18;stroke-linecap:round;pointer-events:stroke}.pnsvg circle.pnhit{fill:#fff;fill-opacity:0;pointer-events:all}
+.pnsvg .pnhit:hover{stroke-opacity:.12;fill-opacity:.12}
+@media(max-width:820px){#pnscr{grid-template-columns:minmax(0,1fr);overflow:visible}#pnscr .side{border-left:0;border-top:1px solid var(--line)}.pnpick{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
 <body>
@@ -188,6 +201,7 @@ body.scr-vs .pw-only,body.scr-vs #view,body.scr-vs #panel{display:none!important
   <aside id="panel" aria-live="polite"></aside>
   <section id="rfscr" hidden aria-label="Spinal reflexes"></section>
   <section id="vsscr" hidden aria-label="Blood supply in 3D"></section>
+  <section id="pnscr" hidden aria-label="Peripheral pathways"></section>
 </main>
 <script>setTimeout(()=>{const l=document.getElementById('loading');if(l)l.textContent='The 3D library did not load. Check the connection and reload the page.'},12000)</script>
 <script type="module">
@@ -1341,7 +1355,7 @@ function dgOpts(k){const key='o_'+k;if(!EX.dgO[key])EX.dgO[key]=shuffle([...new 
 function drawingHTML(){const k=EX.dg,quiz=EX.dgQ&&k!=='both',rf=!!DG[k].rf,tb=(v,t)=>`<button class="opt${EX.dg===v?' on':''}" data-act="dg" data-v="${v}">${t}</button>`;
  let h=`<h3>Circle-and-line drawings</h3><div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">${tb('pcml','PCML')}${tb('stt','ALS')}${tb('both','Both')}${tb('cst','CST')}</div>
  <div class="grid" style="margin-top:6px">${tb('rez','Root entry zone')}</div>
- <p class="small mut" style="margin:6px 0 0">Reflex circuits have their own screen: <button class="chip" data-act="goscr" data-v="reflex">Spinal reflexes →</button></p>
+ <p class="small mut" style="margin:6px 0 0">Reflex circuits have their own screen: <button class="chip" data-act="goscr" data-v="reflex">Spinal reflexes →</button> Spinal nerves, LMN and autonomics: <button class="chip" data-act="goscr" data-v="periph">Peripheral pathways →</button></p>
  <div class="grid" style="margin-top:8px"><button class="opt${!quiz?' on':''}" data-act="dgq" data-v="0">Show labels</button><button class="opt${quiz?' on':''}" data-act="dgq" data-v="1"${k==='both'?' disabled title="Pick PCML, ALS or CST to label"':''}>Label it yourself</button></div>
  ${rf?'':`<label class="chk"><input type="checkbox" data-act="dgv"${EX.dgV?' checked':''}> Show blood supply by level</label>`}
  <div class="dgbox">${circuitSVG(k,quiz,EX.dgV)}</div>${dgLegend(k)}`;
@@ -1844,7 +1858,7 @@ function renderVS(){const s=$('#vsscr');if(!s.dataset.built){s.dataset.built=1;s
   vsBuild();if(HAS_SPEC&&!V.specLoaded){V.specLoaded=true;specLoad().catch(e=>{console.error(e);VST.brain='drawn';VST.specErr=1;vsPaint();vsPanel()})}vsPanel();vsSize();if(!V.run){V.run=true;requestAnimationFrame(vsLoop)}}
 
 /* ================= screens: one per pathway group. Add a new entry to SCREENS (plus its render function) to add a screen. ================= */
-const SCREENS=[{id:'paths',t:'Ascending & descending pathways'},{id:'reflex',t:'Spinal reflexes'},{id:'vessels',t:'Blood supply 3D'}];
+const SCREENS=[{id:'paths',t:'Ascending & descending pathways'},{id:'reflex',t:'Spinal reflexes'},{id:'vessels',t:'Blood supply 3D'},{id:'periph',t:'Peripheral pathways'}];
 let SCR='paths';
 $('#scrNav').innerHTML=SCREENS.map(x=>`<button data-s="${x.id}"${x.id===SCR?' class="on"':''}>${esc(x.t)}</button>`).join('');
 $('#scrNav').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(b)setScreen(b.dataset.s)});
@@ -1852,9 +1866,11 @@ function setScreen(id,noHash){if(!SCREENS.some(x=>x.id===id))id='paths';const wa
   document.querySelectorAll('#scrNav button').forEach(b=>b.classList.toggle('on',b.dataset.s===id));
   document.body.classList.toggle('scr-rf',id==='reflex');$('#rfscr').hidden=id!=='reflex';
   document.body.classList.toggle('scr-vs',id==='vessels');$('#vsscr').hidden=id!=='vessels';
+  document.body.classList.toggle('scr-pn',id==='periph');$('#pnscr').hidden=id!=='periph';
   if(!noHash)history.replaceState(null,'',id==='paths'?location.pathname+location.search:'#'+id);
   if(id==='reflex'){if(was!=='reflex'&&curMode==='run')setMode('explore');renderRF()}
   else if(id==='vessels'){if(was==='paths'&&curMode==='run')setMode('explore');renderVS()}
+  else if(id==='periph'){if(was==='paths'&&curMode==='run')setMode('explore');renderPN()}
   else if(was!=='paths'){dispatchEvent(new Event('resize'));setMode(curTab)}}
 /* ---- Spinal reflexes screen ---- */
 const RFK=[['stretchrf','Stretch reflex'],['gtorf','GTO reflex'],['withdraw','Withdrawal + crossed extension'],['spgto','Spindle + GTO']];
@@ -1885,6 +1901,295 @@ $('#rfscr').addEventListener('click',e=>{const b=e.target.closest('[data-rf]');i
    case'ans':if(RF.pick==null){RF.pick=+v;if(RF.qs[RF.qi].o[RF.pick]===RF.qs[RF.qi].a)RF.right++}break;
    case'next':RF.pick=null;if(++RF.qi>=RF.qs.length)RF.qs=null;break}
   const y=$('#rfscr .side').scrollTop;renderRF();$('#rfscr .side').scrollTop=y});
+/* ================= Peripheral pathways screen: the spinal nerve map (LMN, somatic, autonomic, visceral afferents) =================
+   Drawn in code (no slide images). Letters A–O follow the lecture's spinal nerve labeling exercise.
+   PG = nerve geometry (quadratic chains: even points are on the path, odd points are controls).
+   PW = pathways: each neuron lists the pieces it runs through, so the lesion lab can work out what a cut removes. */
+const PNC={SE:'#a070ff',SA:'#5fd8c8',SY:'#ff2d78',PA:'#6fb3ff',VAP:'#ffb347',VAN:'#b6f09c'};
+const PCOMP={SE:'Somatic efferent (LMN to skeletal muscle)',SA:'Somatic afferent (skin, muscle, joint sensation)',SYpre:'Sympathetic preganglionic',SYpost:'Sympathetic postganglionic',PApre:'Parasympathetic preganglionic',VAP:'Visceral afferent: pain',VAN:'Visceral afferent: non-pain'};
+const PCC={SE:PNC.SE,SA:PNC.SA,SYpre:PNC.SY,SYpost:PNC.SY,PApre:PNC.PA,PApost:PNC.PA,VAP:PNC.VAP,VAN:PNC.VAN};
+const PG={
+ cA:[[442,62],[468,56],[492,64]], cB:[[464,108],[452,138],[436,158]], cC:[[470,150],[452,156],[436,158]],
+ pr:[[442,62],[402,56],[368,68]], pr2:[[316,76],[282,92],[252,130]],
+ E:[[436,158],[330,178],[252,134]], sn:[[252,132],[234,143],[214,158]],
+ F:[[214,158],[172,124],[134,88]], Fm:[[134,88],[112,78],[92,72]],
+ Gp:[[214,158],[195,175],[176,192]],
+ G:[[176,192],[158,213],[139,235],[129,248],[120,260],[110,272],[100,284]],
+ Gs:[[100,284],[86,298],[70,312]], Gm:[[100,284],[104,318],[104,352]],
+ I:[[176,192],[206,222],[242,244]], H:[[237,256],[182,252],[139,235]],
+ K:[[250,283],[250,342],[250,400]], Kd:[[250,198],[250,220],[250,241]],
+ H2:[[238,414],[204,414],[170,421]], G2:[[206,384],[188,402],[170,421],[146,442],[122,462]], G2s:[[122,462],[104,468],[86,472]],
+ L:[[265,256],[340,244],[404,280]], N:[[262,282],[300,362],[366,401]], Mg:[[394,410],[430,420],[468,430]],
+ Ls:[[262,278],[312,334],[366,399]], Np:[[120,260],[196,336],[366,410]],
+ O:[[705,62],[705,150],[705,240]], Oh:[[705,240],[600,262],[484,290]], Og:[[705,240],[702,404],[566,432]]};
+/* lesion sites: id -> name, letter, where to draw the letter and the lesion mark, which drawing (tl = T1–L2, sac = S2–S4) */
+const PS={
+ A:{n:'Posterior horn',l:'A',x:494,y:64,lx:512,ly:52},B:{n:'Lateral horn',l:'B',x:464,y:108,lx:446,ly:96},C:{n:'Anterior horn',l:'C',x:470,y:150,lx:492,ly:166},
+ D:{n:'Posterior root ganglion',l:'D',x:342,y:72,lx:342,ly:46},pr:{n:'Posterior root',x:404,y:60,t:'posterior root',tx:404,ty:46},
+ E:{n:'Anterior root',l:'E',x:330,y:168,lx:336,ly:188},sn:{n:'Mixed spinal nerve',x:234,y:144,t:'spinal nerve',tx:262,ty:158},
+ F:{n:'Posterior ramus',l:'F',x:172,y:122,lx:160,ly:136},Gp:{n:'Anterior ramus, before the rami communicantes',x:195,y:175},
+ G:{n:'Anterior ramus',l:'G',x:130,y:248,lx:112,ly:240},H:{n:'Gray ramus communicans',l:'H',x:184,y:249,lx:178,ly:268},
+ I:{n:'White ramus communicans',l:'I',x:207,y:220,lx:230,ly:212,lv:'tl'},J:{n:'Sympathetic chain ganglion',l:'J',x:250,y:262,lx:226,ly:288},
+ K:{n:'Sympathetic chain',l:'K',x:250,y:340,lx:266,ly:340},
+ L:{n:'Cardiopulmonary splanchnic n.',l:'L',x:336,y:250,lx:340,ly:232,lv:'tl'},
+ M:{n:'Prevertebral ganglion',l:'M',x:380,y:405,lx:380,ly:438,lv:'tl'},N:{n:'Abdominopelvic splanchnic n.',l:'N',x:306,y:352,lx:324,ly:344,lv:'tl'},
+ O:{n:'Vagus n. (CN X)',l:'O',x:705,y:150,lx:724,ly:150,lv:'tl'},
+ Ls:{n:'Sacral splanchnic n.',l:'L',x:312,y:332,lx:332,ly:322,lv:'sac'},Ms:{n:'Inferior hypogastric plexus (ganglion)',l:'M',x:380,y:405,lx:380,ly:438,lv:'sac'},
+ Np:{n:'Pelvic splanchnic n.',l:'N',x:218,y:340,lx:206,ly:358,lv:'sac'}};
+const PSLV=lv=>Object.keys(PS).filter(k=>!PS[k].lv||PS[k].lv===lv);
+/* what each named piece counts as for the lesion lab (pieces not listed here are targets or the far side of a synapse) */
+const PSOF={cA:'A',cB:'B',cC:'C',pr2:'pr',Gs:'G',Gm:'G',Fm:'F',Oh:'O',Og:'O',Kd:'K'};
+const PCELL={A:[494,64],B:[464,108],C:[470,150],D:[342,66],J:[250,262],J2:[250,414],M:[380,405],bs:[705,38],vg:[705,98],wH:[482,292],wG:[468,430]};
+/* pathways. n = neurons: c = component, s = pieces in order ('-x' = run it backwards, {s,a,b} = part of a piece, '@X' = passes through X), cell = cell body, pu = pseudounipolar */
+const PW={
+ se:{g:'Somatic',h:'Somatic efferent (LMN)',lv:'both',ic:'SE',t:'Skeletal muscle of the body wall and limbs',n:[{c:'SE',s:['cC','E','sn','Gp','G','Gm'],cell:'C',end:'nmj'}],
+  bk:[{c:'SE',s:['cC','E','sn','F','Fm'],cell:'C',end:'nmj'}],
+  st:['Cell body: <b>anterior horn (C)</b>. This is the lower motor neuron (LMN): one multipolar neuron from CNS to muscle, no ganglion.','Axon leaves in the <b>anterior root (E)</b> and joins the <b>mixed spinal nerve</b>.','Rides the <b>anterior ramus (G)</b> to the body wall and limbs, or the <b>posterior ramus (F)</b> to the deep (intrinsic) back muscles.','Ends at the neuromuscular junction on skeletal (striated, voluntary) muscle.'],
+  fx:'Voluntary contraction. Cut it: flaccid paralysis, lost reflexes, atrophy, fasciculations (LMN signs).'},
+ sa:{g:'Somatic',h:'Somatic afferent',lv:'both',ic:'SA',t:'Skin, skeletal muscle, joints',n:[{c:'SA',s:['-Gs','-G','-Gp','-sn','-pr2','@D','-pr','cA'],cell:'D',pu:1,end:'syn'}],
+  bk:[{c:'SA',s:['-Fm','-F','-sn','-pr2','@D','-pr','cA'],cell:'D',pu:1,end:'syn'}],
+  st:['Receptor in skin, muscle or joint: touch, pain, pressure, vibration, temperature, proprioception.','Travels in the <b>anterior ramus (G)</b> (or <b>posterior ramus (F)</b> from the back) to the mixed spinal nerve.','Cell body: <b>posterior root ganglion (D)</b>. One pseudounipolar neuron, no synapse in the ganglion.','Enters through the <b>posterior root</b> and synapses in the <b>posterior horn (A)</b>, or ascends (PCML, ALS on the pathways screen).'],
+  fx:'Cut it: numbness in that dermatome (or that nerve’s skin territory).'},
+ s1a:{g:'Sympathetic',h:'1a · Body wall, same level',lv:'tl',ic:'SY',t:'Sweat glands, arrector pili, vessels of the skin (here at T2)',
+  n:[{c:'SYpre',s:['cB','E','sn','Gp','I'],cell:'B',end:'syn'},{c:'SYpost',s:['H','{G2}','Gs'],cell:'J',end:'end'}],
+  bk:[{c:'SYpre',s:['cB','E','sn','Gp','I'],cell:'B',end:'syn'},{c:'SYpost',s:['H',[[139,235],[158,213],[176,192]],'-Gp','F','Fm'],cell:'J',end:'end'}],
+  st:['Preganglionic cell body: <b>lateral horn (B)</b>, only T1–L2.','Axon: <b>anterior root (E)</b> → spinal nerve → <b>white ramus communicans (I)</b> (white = myelinated, only T1–L2).','Synapses in the <b>sympathetic chain ganglion (J)</b> at the <b>same level</b>.','Postganglionic axon leaves by the <b>gray ramus communicans (H)</b> (gray = unmyelinated, at every level) and rides the <b>anterior ramus (G)</b> (or the posterior ramus to the back) to the skin.'],
+  fx:'Sweating, goosebumps (arrector pili), vasoconstriction in the skin.'},
+ s1b:{g:'Sympathetic',h:'1b · Body wall, another level',lv:'tl',ic:'SY',t:'Skin at a level with no lateral horn (here L2 targeting L3)',
+  n:[{c:'SYpre',s:['cB','E','sn','Gp','I','@J','K'],cell:'B',end:'syn'},{c:'SYpost',s:['H2',{s:'G2',a:2},'G2s'],cell:'J2',end:'end'}],
+  st:['Preganglionic cell body: <b>lateral horn (B)</b> at L2.','<b>Anterior root (E)</b> → spinal nerve → <b>white ramus (I)</b> into the chain.','Does <b>not</b> synapse at its own level: travels down (or up) the <b>sympathetic chain (K)</b>.','Synapses in the chain ganglion at L3, leaves by <b>that level’s gray ramus</b>, and rides the L3 anterior ramus to the skin.'],
+  fx:'This is how levels above T1 and below L2 (no lateral horn, no white ramus) still get sympathetics to their skin.'},
+ s2a:{g:'Sympathetic',h:'2a · Thoracic viscera',lv:'tl',ic:'SY',t:'Heart, lungs, esophagus (T1–T4)',
+  n:[{c:'SYpre',s:['cB','E','sn','Gp','I'],cell:'B',end:'syn'},{c:'SYpost',s:['L'],cell:'J',end:'end'}],
+  st:['Preganglionic cell body: <b>lateral horn (B)</b>, T1–T4.','<b>Anterior root (E)</b> → spinal nerve → <b>white ramus (I)</b>.','Synapses <b>in the chain ganglion (J)</b>.','Postganglionic axon leaves in a <b>cardiopulmonary splanchnic nerve (L)</b> to the heart and lungs.'],
+  fx:'Heart rate and force up; in the lung, vasoconstriction (pulmonary plexus).'},
+ s2b:{g:'Sympathetic',h:'2b · Abdominal viscera',lv:'tl',ic:'SY',t:'Gut tube and abdominal organs (T5–L2)',
+  n:[{c:'SYpre',s:['cB','E','sn','Gp','I','@J','N'],cell:'B',end:'syn'},{c:'SYpost',s:['Mg'],cell:'M',end:'end'}],
+  st:['Preganglionic cell body: <b>lateral horn (B)</b>, T5–L2.','<b>Anterior root (E)</b> → spinal nerve → <b>white ramus (I)</b>.','Passes <b>through the chain ganglion without synapsing</b> and leaves in an <b>abdominopelvic splanchnic nerve (N)</b>.','Synapses in a <b>prevertebral ganglion (M)</b>; the postganglionic fibers follow the arteries to the organ.','Greater splanchnic (T5–T9) → celiac ganglion (foregut) · lesser (T10–T11) → superior mesenteric ganglion (midgut) · least (T12) → renal plexus · lumbar (L1–L2) → inferior mesenteric ganglion (hindgut).'],
+  fx:'Slows peristalsis and digestion; constricts the pyloric and ileocecal sphincters.'},
+ pcx:{g:'Parasympathetic',h:'Cranial (CN X)',lv:'tl',ic:'PA',t:'Thorax, foregut and midgut',
+  n:[{c:'PApre',s:['O','Oh'],cell:'bs',end:'syn'},{c:'PApost',s:[[[482,292],[468,296],[456,300]]],cell:'wH',end:'end',sh:1},{c:'PApre',s:['O','Og'],cell:'bs',end:'syn',nc:1},{c:'PApost',s:[[[468,430],[490,436],[506,440]]],cell:'wG',end:'end',sh:1}],
+  st:['Preganglionic cell body in the <b>brainstem</b> (the parasympathetic outflow is CN III, VII, IX, X and S2–S4).','Long preganglionic axon in the <b>vagus nerve (O)</b>. It never enters the spinal nerve, roots or chain.','Follows the arteries through the plexuses (cardiac, pulmonary, esophageal, celiac, superior mesenteric).','Synapses <b>in or on the wall of the organ</b>; a very short postganglionic neuron finishes the job.'],
+  fx:'Rest and digest: slows the heart, bronchoconstriction and vasodilation in the lung, more peristalsis and secretion, relaxes the sphincters.'},
+ psac:{g:'Parasympathetic',h:'Sacral (S2–S4)',lv:'sac',ic:'PA',t:'Hindgut and pelvic organs',
+  n:[{c:'PApre',s:['cB','E','sn','Gp',{s:'G',b:4},'Np','@Ms','Mg'],cell:'B',end:'syn'},{c:'PApost',s:[[[468,430],[490,436],[506,440]]],cell:'wG',end:'end',sh:1}],
+  st:['Preganglionic cell body: the very small <b>lateral horn (B)</b> of S2–S4.','<b>Anterior root (E)</b> → spinal nerve → <b>anterior ramus (G)</b>.','Leaves in a <b>pelvic splanchnic nerve (N)</b> and passes through the <b>inferior hypogastric plexus (M)</b>.','Synapses in or near the wall of the hindgut (distal transverse colon onward) or pelvic organ.'],
+  fx:'Peristalsis of the hindgut, emptying of the bladder and rectum.'},
+ ssac:{g:'Sympathetic',h:'Pelvic organs and sacral skin',lv:'sac',ic:'SY',t:'Pelvic organs; skin at sacral levels',
+  n:[{c:'SYpre',s:['Kd'],cell:null,end:'syn'},{c:'SYpost',s:['Ls','@Ms','Mg'],cell:'J',end:'end'},{c:'SYpost',s:['H','{G2}','Gs'],cell:'J',end:'end',nc:1}],
+  st:['No lateral horn sympathetics and no white ramus at S2–S4. The preganglionic axons come from the lateral horn higher up and <b>descend in the chain (K)</b>.','Synapse in the sacral <b>chain ganglion (J)</b>.','Postganglionic fibers leave in <b>sacral splanchnic nerves (L)</b> to the <b>inferior hypogastric plexus (M)</b> and pelvic organs, or by the <b>gray ramus (H)</b> to the skin.','The hindgut itself gets its sympathetics from the <b>lumbar splanchnics (L1–L2) → inferior mesenteric ganglion</b> (on the T1–L2 drawing, route 2b).'],
+  fx:'Same rule as 1b: every level has a gray ramus, only T1–L2 has a white ramus.'},
+ vap:{g:'Visceral afferent',h:'Pain (thorax, foregut, midgut)',lv:'tl',ic:'VAP',t:'From damaged viscera back to the cord',
+  n:[{c:'VAP',s:['-Mg','@M','-N','@J','-I','-Gp','-sn','-pr2','@D','-pr','cA'],cell:'D',pu:1,end:'syn'},{c:'VAP',s:['-L','@J','-I','-Gp','-sn','-pr2','@D','-pr','cA'],cell:'D',pu:1,end:'syn',nc:1}],
+  st:['Pain means <b>damage</b> (stretch, ischemia, chemical irritation).','Runs <b>backwards along the sympathetic route</b>: splanchnic nerve (N or L) → through the chain ganglion (J) → <b>white ramus (I)</b> → spinal nerve.','Cell body in the <b>posterior root ganglion (D)</b>; one pseudounipolar neuron, no synapse on the way.','Enters the <b>posterior horn (A)</b> at the same levels as the sympathetic outflow (stomach T5–T9, appendix T10–T11), where somatic afferents from those dermatomes also arrive: <b>referred pain</b>.'],
+  fx:'Exception: hindgut and pelvic pain follows the parasympathetics instead (S2–S4 drawing).'},
+ van:{g:'Visceral afferent',h:'Non-pain (via CN X)',lv:'tl',ic:'VAN',t:'Stretch and chemical reflex input from the viscera',
+  n:[{c:'VAN',s:['-Oh','-O'],cell:'vg',pu:1,end:'syn'},{c:'VAN',s:['-Og','-O'],cell:'vg',pu:1,end:'syn',nc:1}],
+  st:['Non-pain means <b>no damage</b>: stretch, chemistry, the input for unconscious reflexes that regulate the viscera.','Runs <b>backwards along the parasympathetic route</b>: in the <b>vagus (O)</b> back to the brainstem.','Cell body in the vagus’s sensory ganglion; one pseudounipolar neuron.','The lungs only have this kind: their visceral sensation is non-pain only, via CN X.'],
+  fx:'Because it never reaches the spinal cord, it does not cause referred pain.'},
+ vas:{g:'Visceral afferent',h:'Hindgut + pelvis (pain and non-pain)',lv:'sac',ic:'VAP',ic2:'VAN',t:'Hindgut and pelvic organs back to S2–S4',
+  n:[{c:'VAP',s:['-Mg','@Ms','-Np',{s:'G',b:4,r:1},'-Gp','-sn','-pr2','@D','-pr','cA'],cell:'D',pu:1,end:'syn'},{c:'VAN',s:['-Mg','@Ms','-Np',{s:'G',b:4,r:1},'-Gp','-sn','-pr2','@D','-pr','cA'],cell:'D',pu:1,end:'syn',nc:1,sh:1}],
+  st:['The hindgut is the <b>exception</b>: pain follows the <b>parasympathetics</b>, not the sympathetics.','Back along the <b>pelvic splanchnic nerve (N)</b> to the S2–S4 anterior rami and spinal nerves.','Cell bodies in the <b>S2–S4 posterior root ganglia (D)</b>, into the <b>posterior horn (A)</b>.','Non-pain from the hindgut and pelvis takes the same route (sensory ganglia of S2–S4).'],
+  fx:'Referred to the S2–S4 dermatomes: the perineum.'}};
+const PWG=['Somatic','Sympathetic','Parasympathetic','Visceral afferent'];
+const PN={mode:'trace',pw:'se',back:false,lv:'tl',les:null,A:{},R:false,lq:null,lqA:{},lqR:false,org:'stomach',oa:{},qs:null,qi:0,pick:null,right:0};
+/* geometry helpers */
+const pnRev=p=>p.slice().reverse();
+function pnPiece(x){if(Array.isArray(x))return x;
+ if(typeof x==='string'){if(x[0]==='@')return null;if(x==='{G2}')return PG.G.slice(2);const r=x[0]==='-',p=PG[r?x.slice(1):x];return r?pnRev(p):p}
+ let p=PG[x.s];p=p.slice(x.a||0,x.b!=null?x.b+1:p.length);return x.r?pnRev(p):p}
+function pnD(s){let d='',last=null;for(const x of s){const p=pnPiece(x);if(!p)continue;
+  if(!last)d+=`M${p[0]}`;else if(Math.hypot(last[0]-p[0][0],last[1]-p[0][1])>.5)d+=` L${p[0]}`;
+  for(let i=1;i+1<p.length;i+=2)d+=` Q${p[i]} ${p[i+1]}`;if(p.length===2)d+=` L${p[1]}`;last=p[p.length-1]}return d}
+/* which lesion sites a neuron runs through */
+function pnSites(n){const out=new Set();for(const x of n.s){if(Array.isArray(x))continue;let k=typeof x==='string'?x.replace(/^[-@]/,''):x.s;if(k==='{G2}')k='G';k=PSOF[k]||k;out.add(k)}
+ if(n.cell&&PS[n.cell])out.add(n.cell);if(n.cell==='M')out.add('M');return out}
+function pnLvSite(k,lv){/* same letter, different structure at the sacral level */if(lv==='sac'){if(k==='L')return'Ls';if(k==='N')return'Np';if(k==='M')return'Ms'}return k}
+function pnLoss(site,lv){const lost=new Map();
+ for(const [k,p] of Object.entries(PW)){if(p.lv!=='both'&&p.lv!==lv)continue;
+  for(const set of [p.n,p.bk].filter(Boolean))for(const n of set){if(n.c==='PApost')continue;const ss=[...pnSites(n)].map(x=>pnLvSite(x,lv));
+   if(n.c==='SYpost'&&site==='J'&&n.cell==='J')ss.push('J');
+   if(ss.includes(site)){if(!lost.has(n.c))lost.set(n.c,new Set());lost.get(n.c).add(set===p.bk?p.h.replace(/ \(.+/,'')+' (to the back)':p.h)}}}
+ return lost}
+/* drawing */
+function pnBase(lv){let s=`<g transform="translate(530,112) scale(1.25)">${rfCord(0,0)}</g>`;
+ const nerve=(k,w=7)=>`<path d="${pnD([k])}" fill="none" stroke="#5a4890" stroke-width="${w}" stroke-linecap="round"/>`;
+ for(const k of ['pr','pr2','E','sn','F','Fm','Gp','G','Gs','Gm','H'])s+=nerve(k);
+ s+=`<path d="M250,${lv==='sac'?300:196} L250,${lv==='sac'?198:470}" stroke="#5a4890" stroke-width="5" stroke-linecap="round"/>`;
+ if(lv==='tl'){s+=nerve('I')+nerve('L')+nerve('N')+nerve('Mg',5)+nerve('O',6)+nerve('Oh',5)+nerve('Og',5)+nerve('H2')+nerve('G2')+nerve('G2s');
+  s+=`<ellipse cx="250" cy="414" rx="12" ry="17" fill="#3c2f6c" stroke="#bca6dc" stroke-width="1.4"/><text x="86" y="490" class="dglv">anterior ramus + skin, one level below</text>`;
+  s+=`<path d="M688,8 Q705,2 722,8 L718,58 Q705,66 692,58 Z" fill="#3c2f6c" stroke="#bca6dc" stroke-width="1.4"/><text x="684" y="34" text-anchor="end" class="dglv">brainstem</text>`;
+  s+=`<ellipse cx="705" cy="98" rx="8" ry="13" fill="#3c2f6c" stroke="#bca6dc" stroke-width="1.2"/>`;
+  s+=`<path d="M250,196 l-5,8 M250,196 l5,8 M250,470 l-5,-8 M250,470 l5,-8" stroke="#bca6dc" stroke-width="1.5"/>`}
+ else{s+=nerve('Ls')+nerve('Np')+nerve('Mg',5);
+  s+=`<path d="M250,198 l-5,8 M250,198 l5,8" stroke="#bca6dc" stroke-width="1.5"/><text x="258" y="206" class="dglv">from L1–L2</text>`}
+ s+=`<ellipse cx="342" cy="72" rx="26" ry="15" fill="#3c2f6c" stroke="#bca6dc" stroke-width="1.4"/><ellipse cx="250" cy="262" rx="15" ry="21" fill="#3c2f6c" stroke="#bca6dc" stroke-width="1.4"/><circle cx="380" cy="405" r="15" fill="#3c2f6c" stroke="#bca6dc" stroke-width="1.4"/>`;
+ /* targets */
+ s+=`<rect x="0" y="312" width="118" height="28" rx="6" fill="#3b2348" stroke="#ff8fb5" stroke-opacity=".6"/><text x="59" y="330" text-anchor="middle" class="dgt">Skin (body wall)</text>`;
+ s+=rfMuscle(40,354,130,28,'Skeletal muscle');
+ s+=`<rect x="8" y="56" width="84" height="34" rx="6" fill="#3b2348" stroke="#ff8fb5" stroke-opacity=".6"/><text x="50" y="70" text-anchor="middle" class="dgt"><tspan x="50">Back: deep</tspan><tspan x="50" dy="12">muscles + skin</tspan></text>`;
+ if(lv==='tl'){/* heart + lungs */s+=`<g transform="translate(436,292)"><path d="M-30,-20 q-16,4 -16,26 q0,20 14,22 q8,-6 8,-24 Z M30,-20 q16,4 16,26 q0,20 -14,22 q-8,-6 -8,-24 Z" fill="#2f4a66" stroke="#6fb3ff" stroke-opacity=".6"/><path d="M0,16 C-26,-2 -14,-22 0,-10 C14,-22 26,-2 0,16 Z" fill="#6a2246" stroke="#ff8fb5"/></g><text x="436" y="332" text-anchor="middle" class="dgt">Heart + lungs</text>`;
+  s+=`<path d="M470,430 q14,-14 28,0 t28,0 t28,0" fill="none" stroke="#ff8fb5" stroke-width="9" stroke-linecap="round" stroke-opacity=".55"/><text x="512" y="462" text-anchor="middle" class="dgt">Gut tube</text>`}
+ else s+=`<path d="M470,430 q14,-14 28,0 t28,0" fill="none" stroke="#ff8fb5" stroke-width="9" stroke-linecap="round" stroke-opacity=".55"/><circle cx="560" cy="420" r="16" fill="#3b2348" stroke="#ff8fb5" stroke-opacity=".6"/><text x="512" y="462" text-anchor="middle" class="dgt">Hindgut + pelvic organs</text>`;
+ s+=`<text x="530" y="222" text-anchor="middle" class="dgsd">${lv==='tl'?'Spinal cord, T1–L2 level':'Spinal cord, S2–S4 level'}</text>`;
+ return s}
+function pnCellSVG(x,y,c,pu){return pu?`<line x1="${x}" y1="${y}" x2="${x}" y2="${y+8}" stroke="${c}" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="6.5" fill="${c}" stroke="#170f2e" stroke-width="2"/>`
+ :`<g stroke="${c}" stroke-width="2.4" stroke-linecap="round"><path d="M${x-10},${y-3} L${x+10},${y+3} M${x-3},${y-10} L${x+3},${y+10}"/></g><circle cx="${x}" cy="${y}" r="6.5" fill="${c}" stroke="#170f2e" stroke-width="2"/>`}
+function pnNeurons(p,back){const set=back&&p.bk?p.bk:p.n;let s='',i=0;
+ for(const n of set){const col=PCC[n.c],d=pnD(n.s),dash=n.c.endsWith('post')||n.c==='PApost'?' stroke-dasharray="8 6"':n.c==='VAN'&&n.sh?' stroke-dasharray="2 6"':'';
+  s+=`<path d="${d}" fill="none" stroke="#170f2e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>`;
+  s+=`<path class="pnn" data-i="${i++}" d="${d}" fill="none" stroke="${col}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"${dash}/>`;
+  const pts=n.s.map(pnPiece).filter(Boolean),end=pts[pts.length-1][pts[pts.length-1].length-1];
+  if(n.end==='syn')s+=`<circle cx="${end[0]}" cy="${end[1]}" r="4.5" fill="#170f2e" stroke="${col}" stroke-width="2.2"/>`;
+  if(n.end==='nmj')s+=`<path d="M${end[0]-7},${end[1]} h14" stroke="${col}" stroke-width="3" stroke-linecap="round"/>`;
+  if(n.cell&&!n.nc){const [x,y]=PCELL[n.cell];s+=pnCellSVG(x,y,col,n.pu)}}
+ return s}
+function pnLetters(lv,quiz){let s='';
+ for(const k of PSLV(lv)){const q=pnPos(k,lv);
+  if(q.l){const x=q.lx??q.x,y=q.ly??q.y,r=k==='A'||k==='B'||k==='C'?8:9;s+=`<g class="pnlet"><circle cx="${x}" cy="${y}" r="${r}" fill="#f6eefc" stroke="#170f2e" stroke-width="1.5"/><text x="${x}" y="${y+4}" text-anchor="middle" class="dgq" style="font-size:${r*1.3}px">${q.l}</text></g>`}
+  else if(q.t&&!quiz)s+=`<text x="${q.tx}" y="${q.ty}" text-anchor="middle" class="dglv">${q.t}</text>`}
+ return s}
+const PHK={K:['K','Kd'],pr:['pr','pr2'],O:['O','Oh','Og']};
+function pnPos(k,lv){const q=PS[k];return k==='K'&&lv==='sac'?{n:PS.K.n,l:'K',x:250,y:222,lx:266,ly:224}:q}
+function pnHits(lv){return PSLV(lv).map(k=>{const q=pnPos(k,lv);
+  if(['A','B','C','D','J','M','Ms'].includes(k))return `<circle class="pnhit" data-ps="${k}" cx="${q.x}" cy="${q.y}" r="${k==='D'?24:16}"><title>${esc(PS[k].n)}</title></circle>`;
+  const pk=k==='K'&&lv==='sac'?['Kd']:PHK[k]||[k];return pk.map(z=>`<path class="pnhit" data-ps="${k}" d="${pnD([z])}"><title>${esc(PS[k].n)}</title></path>`).join('')+(q.l?`<circle class="pnhit" data-ps="${k}" cx="${q.lx??q.x}" cy="${q.ly??q.y}" r="12"/>`:'')}).join('')}
+const pnBurst=(x,y)=>`<path d="M${x},${y-15} l4,9 9,-4 -4,9 10,4 -10,4 4,9 -9,-4 -4,9 -4,-9 -9,4 4,-9 -10,-4 10,-4 -4,-9 9,4 Z" fill="#fff" stroke="#ff2d78" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" style="font:700 11px Barlow,sans-serif;fill:#170f2e">✂</text>`;
+function pnSVG(){const lv=PN.lv,m=PN.mode;let s=pnBase(lv);
+ if(m==='trace'){const p=PW[PN.pw];s+=pnNeurons(p,PN.back);}
+ if(m==='lesion'&&PN.les){if(!PN.lq||PN.lqR)for(const [k,p] of Object.entries(PW)){if(p.lv!=='both'&&p.lv!==lv)continue;for(const set of [p.n,p.bk].filter(Boolean))for(const n of set){if(n.c==='PApost')continue;const ss=[...pnSites(n)].map(x=>pnLvSite(x,lv));if(n.c==='SYpost'&&PN.les==='J'&&n.cell==='J')ss.push('J');
+   if(ss.includes(PN.les)){const col=PCC[n.c];s+=`<path d="${pnD(n.s)}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linecap="round" stroke-opacity=".9"${n.c.endsWith('post')?' stroke-dasharray="8 6"':''}/>`}}}
+  const q=pnPos(PN.les,lv);s+=pnBurst(q.x,q.y)}
+ s+=pnLetters(lv,m==='label');
+ if(m==='lesion')s+=pnHits(lv);
+ return `<svg class="dgsvg pnsvg${m==='lesion'?' pick':''}" viewBox="0 0 760 500" role="img" aria-label="Spinal nerve map at ${lv==='tl'?'T1 to L2':'S2 to S4'}">${s}</svg>`}
+const PNLEG=`<p class="small mut dgleg"><span style="color:${PNC.SE}">violet = somatic efferent (LMN)</span> · <span style="color:${PNC.SA}">teal = somatic afferent</span> · <span style="color:${PNC.SY}">pink = sympathetic</span> · <span style="color:${PNC.PA}">blue = parasympathetic</span> · <span style="color:${PNC.VAP}">orange = visceral pain</span> · <span style="color:${PNC.VAN}">green = visceral non-pain</span> · solid = preganglionic, dashed = postganglionic · ✱ cell body (motor) · ● on a stalk = pseudounipolar cell body · ○ = synapse</p>`;
+/* referred pain: organ -> answers. src 'key' = the answer key in the lecture slides; 'add' = standard answer added here */
+const PORG={
+ stomach:{h:'Stomach',src:'key',fol:'Sympathetic',nerve:'Greater splanchnic n. → celiac ganglion',lv:'T5–T9',band:[5,9],der:'Nipple (T5) to just above the umbilicus (T9): epigastric',q:'Upper left',qd:[150,190]},
+ duod:{h:'Duodenum (proximal)',src:'add',fol:'Sympathetic',nerve:'Greater splanchnic n. → celiac ganglion',lv:'T5–T9',band:[5,9],der:'Epigastric region',q:'Upper right',qd:[90,182]},
+ gb:{h:'Gallbladder / liver',src:'add',fol:'Sympathetic',nerve:'Greater splanchnic n. → celiac ganglion',lv:'T5–T9',band:[5,9],der:'Epigastric region; right shoulder (C3–C5) if the diaphragm’s phrenic n. is irritated',q:'Upper right',qd:[84,176],extra:'C'},
+ app:{h:'Appendix',src:'key',fol:'Sympathetic',nerve:'Lesser splanchnic n. → superior mesenteric ganglion',lv:'T10–T11',band:[10,11],der:'Umbilicus (periumbilical)',q:'Lower right (McBurney’s point once the parietal peritoneum is irritated)',qd:[80,228]},
+ kid:{h:'Kidney',src:'key',fol:'Sympathetic (the kidney has sympathetic innervation only)',nerve:'Lesser, least and 1st lumbar splanchnic nn. → renal plexus',lv:'T10–L1',band:[10,13],der:'Between the umbilicus and the groin',q:'Right and left upper',qd:[100,186]},
+ sig:{h:'Sigmoid colon (distal)',src:'key',fol:'Parasympathetic (the hindgut exception)',nerve:'Pelvic splanchnic nn. → inferior hypogastric plexus',lv:'S2–S4',band:['S'],der:'Perineum',q:'Lower left',qd:[122,234]},
+ heart:{h:'Heart',src:'add',fol:'Sympathetic',nerve:'Cardiopulmonary splanchnic nn. (synapse in the chain)',lv:'T1–T4',band:[1,4],der:'Upper chest and the inner (medial) arm, usually on the left',q:'(thorax)',qd:[112,124],extra:'arm'},
+ lung:{h:'Lung and pleura',src:'key',fol:'Lung: neither. Its visceral afferents are non-pain only, via CN X',nerve:'Parietal pleura: somatic intercostal nn. (sharp, local) and phrenic nn. (mediastinal + diaphragmatic pleura)',lv:'C3–C5 (phrenic)',band:['C'],der:'Shoulder and base of the neck (C3–C5), from the phrenic nn.',q:'(thorax)',qd:[86,120]}};
+const PORQ=[['fol','Pain follows which pathway back?'],['nerve','Which nerve carries it?'],['lv','Which spinal cord levels?'],['der','Where is it felt (dermatomes)?']];
+/* body outline (front view), dermatome bands by level */
+const PDY={1:96,2:104,3:114,4:126,5:138,6:150,7:162,8:174,9:186,10:200,11:212,12:226,13:244};
+function pnBody(o,show){let s=`<path d="M100,14 a20,22 0 1 1 -0.1,0 Z M88,56 h24 v12 q30,4 44,18 l14,96 -12,4 -16,-78 -4,74 q8,40 6,60 l-10,150 h-20 l-10,-130 -10,130 h-20 l-10,-150 q-2,-20 6,-60 l-4,-74 -16,78 -12,-4 14,-96 q14,-14 44,-18 Z" fill="#2f2560" stroke="#8c78c0" stroke-width="1.5"/>`;
+ const b=o.band;let hl='';
+ if(b[0]==='S')hl=`<ellipse cx="100" cy="262" rx="12" ry="10" fill="${PNC.VAP}" fill-opacity=".75"/>`;
+ else if(b[0]==='C')hl=`<path d="M86,58 h28 v12 q22,4 34,14 l-10,10 q-18,-10 -38,-10 q-20,0 -38,10 l-10,-10 q12,-10 34,-14 Z" fill="${PNC.VAP}" fill-opacity=".75"/>`;
+ else{const y0=PDY[b[0]]-6,y1=PDY[b[1]]+6;hl=`<clipPath id="pnclip"><path d="M60,86 q14,-14 40,-16 q26,2 40,16 l2,70 q8,40 6,60 l-6,50 h-84 l-6,-50 q-2,-20 6,-60 Z"/></clipPath><rect x="40" y="${y0}" width="120" height="${y1-y0}" fill="${PNC.VAP}" fill-opacity=".7" clip-path="url(#pnclip)"/>`;
+  if(o.extra==='arm')hl+=`<path d="M142,92 l12,86 -6,2 -12,-80 Z" fill="${PNC.VAP}" fill-opacity=".7"/>`}
+ if(o.extra==='C')hl+=`<path d="M88,70 q-22,4 -34,14 l8,10 q12,-8 26,-10 Z" fill="${PNC.VAP}" fill-opacity=".45"/>`;
+ s+=(show?hl:'')+`<path d="M60,200 h80 M100,140 v110" stroke="#f6eefc" stroke-opacity=".35" stroke-dasharray="4 4"/><circle cx="100" cy="200" r="2.5" fill="#f6eefc"/>`;
+ s+=`<text x="166" y="128" class="dglv">T4 nipple</text><text x="166" y="203" class="dglv">T10 umbilicus</text><text x="166" y="248" class="dglv">L1 inguinal lig.</text><line x1="132" x2="164" y1="126" y2="126" stroke="#b9add0" stroke-opacity=".4"/><line x1="140" x2="164" y1="200" y2="200" stroke="#b9add0" stroke-opacity=".4"/><line x1="136" x2="164" y1="246" y2="246" stroke="#b9add0" stroke-opacity=".4"/>`;
+ s+=`<circle cx="${o.qd[0]}" cy="${o.qd[1]}" r="6" fill="none" stroke="#f6eefc" stroke-width="2"/><text x="${o.qd[0]}" y="${o.qd[1]+4}" text-anchor="middle" style="font:700 8px Barlow;fill:#f6eefc">●</text>`;
+ return `<svg class="dgsvg" viewBox="0 0 250 420" style="max-width:300px;margin:auto" role="img" aria-label="Where ${esc(o.h)} pain is felt">${s}<text x="12" y="410" class="dglv">patient’s right ← → patient’s left · ○ = organ</text></svg>`}
+/* practice questions for this screen */
+const PQ=[
+ {q:'A 35-year-old cannot flex or extend his elbow, but sensation is normal. Which functional component is lost, and what kind of neuron carries it?',a:'Somatic efferent; a single multipolar neuron (LMN)',d:['Somatic afferent; a pseudounipolar neuron','Visceral efferent; two multipolar neurons','Visceral afferent; a pseudounipolar neuron'],e:'Movement without sensory loss is somatic efferent: one multipolar LMN from the anterior horn to skeletal muscle.',hy:1},
+ {q:'A lumbar injury damaged the L2–L4 anterior rami. Will she get goosebumps on the anterior and lateral thigh?',a:'No: the anterior rami carry the postganglionic sympathetics (from the gray rami) to that skin',d:['Yes: sympathetics reach the skin through the posterior root','Yes: sympathetics reach the skin through splanchnic nerves','No: goosebumps are somatic efferent'],e:'Postganglionic sympathetics join every spinal nerve through the gray ramus and ride the rami to the arrector pili. Cut the anterior ramus and the skin loses them, along with the SE (hip flexion) and SA (numb thigh) fibers.',hy:1},
+ {q:'Same patient: her lacerated small intestine hurts near the umbilicus. Which functional component carries that pain?',a:'Visceral afferent (pain), along the sympathetic route back to T10–T11',d:['Somatic afferent in the anterior rami','Visceral afferent (non-pain) in the vagus','Visceral efferent in the lesser splanchnic n.'],e:'Visceral pain follows the sympathetics (lesser splanchnic, T10–T11) back to the cord, so it is felt in the T10 (umbilicus) dermatome.'},
+ {q:'Where are white rami communicantes found?',a:'Only T1–L2',d:['At every spinal level','Only C1–T1','Only S2–S4'],e:'White rami carry the myelinated preganglionic fibers out of the lateral horn, which only exists T1–L2. Gray rami (postganglionic) are at every level.',hy:1},
+ {q:'Sympathetics to the abdominal viscera (T5–L2)…',a:'pass through the chain without synapsing and synapse in a prevertebral ganglion',d:['synapse in the chain and leave in a cardiopulmonary splanchnic n.','synapse in the wall of the organ','leave the chain in a gray ramus'],e:'Route 2b: abdominopelvic splanchnic nerves carry preganglionic fibers to the celiac, superior mesenteric, aorticorenal or inferior mesenteric ganglia.',hy:1},
+ {q:'Sympathetics to the heart and lungs synapse where?',a:'In the sympathetic chain ganglion, then leave in cardiopulmonary splanchnic nerves',d:['In a prevertebral ganglion','In the wall of the organ','In the posterior root ganglion'],e:'Route 2a: T1–T4 preganglionics synapse in the chain; postganglionics leave in cardiopulmonary splanchnic nerves.'},
+ {q:'A lesion cuts the vagus nerve (O) below the heart. What is lost to the stomach?',a:'Preganglionic parasympathetics and non-pain visceral afferents',d:['Postganglionic sympathetics and visceral pain','Preganglionic sympathetics only','Visceral pain only'],e:'CN X carries long preganglionic parasympathetic axons out and non-pain visceral afferents back. Pain from the stomach is untouched because it follows the sympathetics.'},
+ {q:'A lesion cuts a cardiopulmonary splanchnic nerve (L). What is lost?',a:'Postganglionic sympathetics and visceral pain afferents from that organ',d:['Preganglionic parasympathetics and non-pain afferents','Somatic efferent and somatic afferent','Preganglionic sympathetics only'],e:'The sympathetics have already synapsed in the chain, so L carries postganglionic fibers out and pain afferents back.'},
+ {q:'A lesion of the mixed spinal nerve at T6 (before the rami communicantes) removes…',a:'SE, SA, preganglionic sympathetics and visceral pain at that level',d:['Only SE and SA','Postganglionic sympathetics only','Parasympathetics and non-pain afferents'],e:'Everything that passes between the roots and the white ramus is cut. The vagus is not in the spinal nerve, so parasympathetics and non-pain afferents are spared.'},
+ {q:'Pain from the distal sigmoid colon is referred to…',a:'The perineum (S2–S4), because hindgut pain follows the pelvic splanchnics',d:['The umbilicus (T10)','The epigastrium (T5–T9)','The shoulder (C3–C5)'],e:'Hindgut and pelvic pain is the exception to “pain follows the sympathetics”: it follows the parasympathetics back to S2–S4.',hy:1},
+ {q:'Visceral sensation from the lung itself is…',a:'Non-pain only, carried by the vagus',d:['Pain only, carried by the intercostal nn.','Pain carried by the phrenic nn.','Both pain and non-pain, carried by cardiopulmonary splanchnics'],e:'The pulmonary plexus gets non-pain afferents only, via CN X. The parietal pleura is different: it has somatic innervation and hurts sharply.'},
+ {q:'Inflammation of the diaphragmatic parietal pleura is often felt in the…',a:'Shoulder and base of the neck, through the phrenic nerve (C3–C5)',d:['Umbilicus, through the lesser splanchnic','Perineum, through the pelvic splanchnics','Medial arm, through T1'],e:'The phrenic nerve is somatic afferent from C3–C5, so the pain is referred to the C3–C5 dermatomes.'},
+ {q:'Which nerves carry sympathetics to the kidney?',a:'Lesser, least and 1st lumbar splanchnic nerves (T10–L1)',d:['Greater splanchnic nerve (T5–T9) only','Pelvic splanchnic nerves (S2–S4)','The vagus nerve'],e:'The kidney has sympathetic innervation only, through the renal plexus; renal pain is referred between the umbilicus and the groin.'},
+ {q:'Which spinal cord levels form the greater splanchnic nerve, and where does it synapse?',a:'T5–T9; the celiac ganglion (foregut)',d:['T10–T11; the superior mesenteric ganglion','T12; the renal plexus','L1–L2; the inferior mesenteric ganglion'],e:'Greater T5–T9 → celiac; lesser T10–T11 → superior mesenteric; least T12 → renal plexus; lumbar L1–L2 → inferior mesenteric.',hy:1},
+ {q:'Constriction of the pyloric and ileocecal sphincters is caused by…',a:'Sympathetics',d:['Parasympathetics','Somatic efferents','Visceral afferents'],e:'Sympathetics inhibit peristalsis and close the sphincters; parasympathetics relax them.'},
+ {q:'Which dermatome is at the umbilicus?',a:'T10',d:['T4','T7','L1'],e:'Landmarks: T4 nipple, T10 umbilicus, L1 inguinal ligament.',hy:1},
+ {q:'Where are the cell bodies of somatic and visceral afferents found?',a:'Posterior root ganglia (or cranial nerve sensory ganglia): one pseudounipolar neuron',d:['Posterior horn','Sympathetic chain ganglia','Prevertebral ganglia'],e:'All afferents are a single pseudounipolar neuron with its cell body in a sensory ganglion. There is no synapse in the ganglion.'},
+ {q:'Visceral efferents differ from somatic efferents because they…',a:'use two multipolar neurons with a synapse in a ganglion',d:['use one pseudounipolar neuron','have their cell bodies in the posterior root ganglion','never leave through the anterior root'],e:'SE: one multipolar neuron CNS → muscle. VE: preganglionic + postganglionic, synapsing in a ganglion.',hy:1},
+ {q:'Dermatome vs myotome:',a:'Dermatome = strip of skin from one spinal root; myotome = muscles from one root',d:['Dermatome = muscles from one root; myotome = skin','Both mean the skin of one peripheral nerve','Dermatome maps overlap myotome maps in the limbs'],e:'In the trunk the dermatome and myotome maps overlap; in the limbs and head they do not.'},
+ {q:'Parasympathetic preganglionic neurons start in…',a:'Brainstem (CN III, VII, IX, X) and S2–S4',d:['T1–L2 lateral horn','Posterior root ganglia','Sympathetic chain ganglia'],e:'Craniosacral outflow. CN X covers the thorax, foregut and midgut; pelvic splanchnics (S2–S4) cover the hindgut and pelvis.'}];
+const PNT=['fcomp','symp4','splanch','gutinn','refpain','dermat','lunginn','lmn','signs','radic','plexus'];
+Object.assign(TOPIC,{
+ fcomp:{h:'Four functional components of a spinal nerve',hy:true,b:['<b>Somatic efferent (SE)</b>: one multipolar neuron, CNS → skeletal muscle. This is the LMN.','<b>Somatic afferent (SA)</b>: one pseudounipolar neuron, cell body in the posterior root ganglion. Touch, pain, pressure, vibration, temperature, proprioception.','<b>Visceral efferent (VE, autonomic)</b>: always two multipolar neurons (preganglionic + postganglionic) with a synapse in a ganglion. Smooth muscle, cardiac muscle, glands, vessels.','<b>Visceral afferent (VA)</b>: one pseudounipolar neuron. Pain (damage) follows the sympathetics; non-pain (reflex input) follows the parasympathetics.','Vocabulary: nucleus = cell bodies in the CNS, ganglion = cell bodies outside it, tract = axon bundle in the CNS, nerve = axon bundle outside it. Afferent = toward the CNS, efferent = away.']},
+ symp4:{h:'The four sympathetic routes',hy:true,b:['All start in the <b>lateral horn, T1–L2</b>, leave in the anterior root and enter the chain by a <b>white ramus</b>.','<b>1a</b> Body wall, same level: synapse in the chain ganglion, leave by the <b>gray ramus</b>.','<b>1b</b> Body wall, another level: travel up or down the chain, synapse, leave by that level’s gray ramus.','<b>2a</b> Thoracic viscera (T1–T4): synapse in the chain, leave in <b>cardiopulmonary splanchnic nn.</b>','<b>2b</b> Abdominal viscera (T5–L2): <b>no synapse in the chain</b>; abdominopelvic splanchnic nn. to a <b>prevertebral ganglion</b>.','Postganglionic fibers follow the arteries to their target.','The chain has nothing to do with the parasympathetics.']},
+ splanch:{h:'Splanchnic nerves: who goes where',hy:true,b:['<b>Cardiopulmonary</b> (T1–T4): postganglionic sympathetic → heart, lungs.','<b>Greater</b> (T5–T9) → celiac ganglion → <b>foregut</b>; also the suprarenal gland (celiac plexus).','<b>Lesser</b> (T10–T11) → superior mesenteric ganglion → <b>midgut</b> (to the left colic flexure); also the kidney.','<b>Least</b> (T12) → renal plexus (kidney).','<b>Lumbar</b> (L1–L2) → inferior mesenteric ganglion → <b>hindgut</b>.','<b>Sacral</b> splanchnics: sympathetic, from the sacral chain to the inferior hypogastric plexus.','<b>Pelvic</b> splanchnics (S2–S4): the only <b>parasympathetic</b> splanchnics → inferior hypogastric plexus → hindgut and pelvis.']},
+ gutinn:{h:'Gut tube: arteries, ganglia and nerves',hy:true,b:['<b>Foregut</b> (esophagus to proximal duodenum, liver, gallbladder, pancreas): celiac trunk · celiac ganglion (greater splanchnic) · vagus through the celiac plexus.','<b>Midgut</b> (distal duodenum to proximal 2/3 transverse colon): superior mesenteric a. · superior mesenteric ganglion (lesser splanchnic) · vagus through the superior mesenteric plexus.','<b>Hindgut</b> (distal 1/3 transverse colon to rectum): inferior mesenteric a. · inferior mesenteric ganglion (lumbar splanchnics, L1–L2) · pelvic splanchnics through the inferior hypogastric plexus.','Sympathetic: slows peristalsis and digestion, constricts the pyloric and ileocecal sphincters. Parasympathetic: more peristalsis and secretion, relaxes the sphincters, contracts the gallbladder.','Parasympathetics synapse in the wall (enteric plexuses) or in the organ itself (pancreas).']},
+ refpain:{h:'Referred pain: how to work it out',hy:true,b:['Two causes: (1) visceral pain afferents enter the cord at the same levels as somatic afferents, so the brain blames that dermatome; (2) a nearby somatic nerve (parietal peritoneum or pleura) gets irritated.','Steps: does the pain follow the sympathetics or the parasympathetics? → which nerve? → which cord levels? → which dermatomes? → which quadrant is the organ in (for the somatic, irritation part)?','Stomach: greater splanchnic, T5–T9, epigastric. Appendix: lesser splanchnic, T10–T11, umbilicus, then the right lower quadrant. Kidney: T10–L1, umbilicus to groin. Distal sigmoid: pelvic splanchnics, S2–S4, perineum.','Parietal pleura and diaphragm: phrenic (C3–C5) → shoulder.']},
+ dermat:{h:'Dermatomes and myotomes',hy:true,b:['<b>Dermatome</b>: strip of skin supplied by one spinal root. <b>Myotome</b>: muscles supplied by one spinal root.','In the trunk the two maps overlap; in the limbs and head they do not.','Landmarks: <b>T4 nipple</b>, <b>T10 umbilicus</b>, <b>L1 inguinal ligament</b>; T1–T2 continue onto the upper limb. Posteriorly the thoracic and lumbar dermatomes start higher and angle down.','The limb pattern makes more sense in a four-legged posture.','Skin and muscle of the back are supplied through the <b>posterior rami</b>.']},
+ lunginn:{h:'Innervation of the lungs and pleura',b:['Pulmonary plexus. <b>Vagus</b> (parasympathetic): bronchoconstriction and vasodilation. <b>Cardiopulmonary splanchnics</b> (sympathetic, T1–T4): vasoconstriction.','Visceral sensation from the lung is <b>non-pain only</b>, via the vagus.','<b>Parietal pleura</b> is somatic: intercostal nn. (costal pleura) give sharp, localized pain; phrenic nn. (mediastinal and diaphragmatic pleura) refer pain to C3–C5.','Esophageal plexus: vagal trunks mix with sympathetics from the T1–T4 chain.']},
+ plexus:{h:'Nerves of the posterior abdominal wall',b:['<b>Lumbar plexus</b>: anterior rami L1–L4. <b>Sacral plexus</b>: L4–S4. Subcostal n. is T12.','Subcostal → external oblique · iliohypogastric → transversus abdominis + internal oblique · ilioinguinal → sensory to the thigh · genitofemoral → sensory + cremaster · lateral femoral cutaneous → sensory · obturator and femoral → thigh.','Psoas major: lumbar plexus (L1–L3) · iliacus: femoral n. (L2–L4) · quadratus lumborum: T12–L4.']}});
+/* screen */
+function pnLabelHTML(lv){const ks=PSLV(lv).filter(k=>PS[k].l),opts=EX.dgO['pn_'+lv]||(EX.dgO['pn_'+lv]=shuffle(ks.map(k=>PS[k].n)));let right=0;
+ if(PN.mode!=='label')return '';
+ const rows=ks.map(k=>{const v=PN.A[lv+k]||'',ok=PN.R&&v===PS[k].n;if(ok)right++;
+  return `<label class="dgrow${PN.R?(ok?' ok':' bad'):''}"><b>${PS[k].l}</b><select data-pna="${lv+k}"><option value="">Choose…</option>${opts.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>${PN.R?(ok?'<span>✓</span>':`<span>✗ ${esc(PS[k].n)}</span>`):''}</label>`}).join('');
+ return `<p class="small mut">Name each lettered structure, then check. Switch drawings to practice the S2–S4 letters too.</p><div class="dgqz">${rows}</div><div class="row"><button class="btn" data-pn="chk">Check answers</button><button class="btn" data-pn="clr">Clear and reshuffle</button>${PN.R?`<span class="score" style="font-size:22px">${right} / ${ks.length}</span>`:''}</div>`}
+function pnLesionHTML(){const lv=PN.lv;let h='';
+ if(PN.lq){const lost=pnLoss(PN.lq,lv),keys=Object.keys(PCOMP);let right=0;
+  h+=`<div class="vcard" style="--vc:#ff2d78"><h3>Quiz: lesion at ${PS[PN.lq].l?PS[PN.lq].l+', ':''}${esc(PS[PN.lq].n)}</h3><p class="small mut">Tick every functional component that is lost, then check.</p>`+keys.map(k=>{const on=!!PN.lqA[k],ok=PN.lqR&&on===lost.has(k);if(ok)right++;
+   return `<label class="chk${PN.lqR?(ok?' ok':' bad'):''}"><input type="checkbox" data-pnq="${k}"${on?' checked':''}${PN.lqR?' disabled':''}> <span style="color:${PCC[k]}">■</span> ${esc(PCOMP[k])}${PN.lqR?(ok?' ✓':` ✗ (${lost.has(k)?'lost':'spared'})`):''}</label>`}).join('')+
+   `<div class="row">${PN.lqR?`<span class="score" style="font-size:22px">${right} / ${keys.length}</span><button class="btn" data-pn="lq">Another lesion</button>`:'<button class="btn" data-pn="lqchk">Check</button>'}</div></div>`}
+ else h+=`<p class="small mut">Tap any structure on the drawing to cut it. The drawing keeps only the neurons that the cut takes out.</p><div class="row"><button class="btn" data-pn="lq">Quiz me on a random lesion</button></div>`;
+ if(PN.les&&(!PN.lq||PN.lqR)){const lost=pnLoss(PN.les,lv);
+  h+=`<div class="vcard" style="--vc:#ff2d78"><h3>✂ ${PS[PN.les].l?PS[PN.les].l+' · ':''}${esc(PS[PN.les].n)}</h3>${lost.size?`<ul>${[...lost].map(([c,ws])=>`<li><b style="color:${PCC[c]}">${esc(PCOMP[c])}</b>: ${[...ws].map(esc).join('; ')}</li>`).join('')}</ul>`:'<p>Nothing on this drawing runs through here.</p>'}
+   ${PN.les==='O'?'<p class="small">Pain from the gut and heart still reaches the cord: it follows the sympathetics.</p>':''}${PN.les==='J'?'<p class="small">Fibers that only pass through the ganglion (to other levels or to the splanchnic nn.) are cut too.</p>':''}${PN.les==='G'?'<p class="small">This cut is past the rami communicantes, so it takes the postganglionic sympathetics to the skin, not the preganglionic ones.</p>':''}${PN.les==='Gp'?'<p class="small">Somatic fibers to the back are spared: the posterior ramus branched off before the cut.</p>':''}</div>`}
+ return h}
+function pnRefHTML(){const o=PORG[PN.org];let h=`<div class="vgrp">${Object.entries(PORG).map(([k,x])=>`<button class="${k===PN.org?'on':''}" data-pn="org" data-v="${k}">${esc(x.h)}</button>`).join('')}</div>`;
+ h+=`<p class="small mut" style="margin-top:8px">${o.src==='key'?'Answers from the lecture’s referred pain slides.':'<span class="vnote">added</span>Not one of the worked examples in the slides; standard answer.'}</p>`;
+ h+=PORQ.map(([k,t],i)=>`<div class="vcase"><b>${i+1}. ${t}</b><br>${PN.oa[PN.org+k]?esc(o[k]):`<button class="chip" data-pn="oa" data-v="${k}">Show answer</button>`}</div>`).join('');
+ h+=`<div class="vcase"><b>5. Which quadrant is the organ in?</b> (matters once a nearby somatic nerve is irritated)<br>${PN.oa[PN.org+'q']?esc(o.q):'<button class="chip" data-pn="oa" data-v="q">Show answer</button>'}</div>`;
+ return h}
+function renderPN(){const p=PW[PN.pw],m=PN.mode;
+ if(m==='trace')PN.lv=p.lv==='both'?PN.lv:p.lv;
+ if(!PN.qs){PN.qs=shuffle(PQ.map(q=>({...q,o:shuffle([q.a,...q.d])})));PN.qi=0;PN.pick=null;PN.right=0}
+ const q=PN.qs[PN.qi],mt=(v,t)=>`<button class="opt${m===v?' on':''}" role="tab" aria-selected="${m===v}" data-pn="mode" data-v="${v}">${t}</button>`;
+ let stage=`<h2>Peripheral pathways</h2><p class="small mut">The lower motor neuron and everything else that leaves or enters the cord in a spinal nerve: somatic, sympathetic, parasympathetic and visceral sensory. One spinal nerve, lettered like the lecture’s labeling exercise.</p>
+  <div class="rftabs" role="tablist">${mt('trace','Trace a pathway')}${mt('label','Label it yourself')}${mt('lesion','Lesion lab')}${mt('ref','Referred pain')}</div>`;
+ if(m!=='ref'){stage+=`<div class="row" style="margin-top:8px"><span class="small mut">Drawing:</span><button class="chip${PN.lv==='tl'?' on':''}" data-pn="lv" data-v="tl">T1–L2 (thoracolumbar)</button><button class="chip${PN.lv==='sac'?' on':''}" data-pn="lv" data-v="sac">S2–S4 (sacral)</button></div>`;
+  stage+=`<div class="dgbox pnbox">${pnSVG()}</div>${PNLEG}`}
+ else stage+=`<div class="dgbox" style="padding:10px">${pnBody(PORG[PN.org],!!PN.oa[PN.org+'der'])}</div><p class="small mut dgleg"><span style="color:${PNC.VAP}">orange = where the pain is felt</span> (shows once you reveal question 4) · dashed cross = quadrants around the umbilicus · ○ = where the organ is</p>`;
+ let side='';
+ if(m==='trace'){side+=PWG.map(g=>`<p class="step" style="margin:10px 0 4px">${g}</p><div class="pnpick">${Object.entries(PW).filter(([,x])=>x.g===g).map(([k,x])=>`<button class="opt${k===PN.pw?' on':''}" data-pn="pw" data-v="${k}"><i style="background:${PNC[x.ic]}"></i>${esc(x.h)}${x.lv==='sac'?' <small class="mut">S2–S4</small>':''}</button>`).join('')}</div>`).join('');
+  side+=`<div class="vcard" style="--vc:${PNC[p.ic]}"><h3>${esc(p.h)}</h3><p class="small mut" style="margin:0">${esc(p.t)}</p>${p.bk?`<label class="chk"><input type="checkbox" data-pn="back"${PN.back?' checked':''}> Show the route to the back (posterior ramus)</label>`:''}<ol>${p.st.map(x=>`<li>${x}</li>`).join('')}</ol><p class="small" style="margin:6px 0 0"><b>Effect:</b> ${p.fx}</p></div>`}
+ else if(m==='label')side+=`<h3 style="margin-top:0">Label it yourself</h3>`+pnLabelHTML(PN.lv);
+ else if(m==='lesion')side+=`<h3 style="margin-top:0">Lesion lab</h3>`+pnLesionHTML();
+ else side+=`<h3 style="margin-top:0">Referred pain</h3>`+pnRefHTML();
+ side+=`<h3>Practice questions</h3><div class="rfq"><p class="small mut">Question ${PN.qi+1} of ${PN.qs.length} · ${PN.right} right${q.hy?' · * board favorite':''}</p><p><b>${esc(q.q)}</b></p>
+   <div class="choices">${q.o.map((o,i)=>{const sel=PN.pick===i,ok=o===q.a,done=PN.pick!=null;return `<button class="ch" data-pn="ans" data-v="${i}"${done?' disabled':''}><b>${done?(ok?'✓':sel?'✗':'ABCD'[i]):'ABCD'[i]}</b><span>${esc(o)}</span></button>`}).join('')}</div>
+   ${PN.pick!=null?`<div class="fb ${q.o[PN.pick]===q.a?'ok':'bad'}">${q.o[PN.pick]===q.a?'✓ Right.':'✗ Not quite. Answer: '+esc(q.a)}</div><p class="exp small">${esc(q.e)}</p><div class="row"><button class="btn" data-pn="next">${PN.qi+1<PN.qs.length?'Next question':'Start over'}</button></div>`:''}</div>
+   <h3>Lecture topics</h3><p class="small mut">* = commonly tested on COMLEX/USMLE</p>${PNT.filter(t=>TOPIC[t]).map(t=>`<details><summary>${TOPIC[t].hy?'* ':''}${esc(TOPIC[t].h)}</summary><ul>${TOPIC[t].b.map(x=>`<li>${x}</li>`).join('')}</ul></details>`).join('')}
+   <p class="small mut" style="margin-top:14px">The upper motor neuron half of the story (CST) is on the pathways screen: <button class="chip" data-pn="goscr" data-v="paths">Ascending & descending →</button> <button class="chip" data-pn="goscr" data-v="reflex">Spinal reflexes →</button></p>`;
+ $('#pnscr').innerHTML=`<div class="stage">${stage}</div><div class="side">${side}</div>`;
+ pnAnim()}
+/* a pulse runs along each neuron in order; static when the user prefers reduced motion */
+const PNA={raf:0};
+function pnAnim(){cancelAnimationFrame(PNA.raf);if(SCR!=='periph'||PN.mode!=='trace'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const svg=$('#pnscr svg.pnsvg');if(!svg)return;const ps=[...svg.querySelectorAll('path.pnn')];if(!ps.length)return;
+ const ns='http://www.w3.org/2000/svg',dots=ps.map(p=>{const c=document.createElementNS(ns,'circle');c.setAttribute('r','5.5');c.setAttribute('fill','#fff');c.setAttribute('stroke',p.getAttribute('stroke'));c.setAttribute('stroke-width','3');c.style.display='none';svg.appendChild(c);return c});
+ const L=ps.map(p=>p.getTotalLength()),sp=150,gap=.35,T=L.reduce((a,l)=>a+l/sp+gap,0)+.6,t0=performance.now();
+ const step=now=>{if(SCR!=='periph'||!svg.isConnected)return;let t=((now-t0)/1000)%T;
+  ps.forEach((p,i)=>{const d=L[i]/sp;if(t>=0&&t<d){const pt=p.getPointAtLength(t*sp);dots[i].setAttribute('cx',pt.x);dots[i].setAttribute('cy',pt.y);dots[i].style.display=''}else dots[i].style.display='none';t-=d+gap});
+  PNA.raf=requestAnimationFrame(step)};PNA.raf=requestAnimationFrame(step)}
+$('#pnscr').addEventListener('change',e=>{const s=e.target.closest('select[data-pna]');if(s){PN.A[s.dataset.pna]=s.value;PN.R=false;return}
+ const c=e.target.closest('input[data-pnq]');if(c){PN.lqA[c.dataset.pnq]=c.checked;return}
+ const b=e.target.closest('input[data-pn="back"]');if(b){PN.back=b.checked;renderPN()}});
+$('#pnscr').addEventListener('click',e=>{const hit=e.target.closest('[data-ps]');
+ if(hit&&PN.mode==='lesion'){if(PN.lq&&!PN.lqR)return;PN.les=hit.dataset.ps;PN.lq=null;renderPN();return}
+ const b=e.target.closest('[data-pn]');if(!b||b.tagName==='INPUT')return;const v=b.dataset.v;
+ switch(b.dataset.pn){case'mode':PN.mode=v;PN.R=false;if(v!=='lesion'){PN.les=null;PN.lq=null}break;
+  case'lv':PN.lv=v;PN.les=null;PN.lq=null;PN.R=false;if(PN.mode==='trace'&&PW[PN.pw].lv!=='both'&&PW[PN.pw].lv!==v)PN.pw=Object.keys(PW).find(k=>PW[k].lv===v);break;
+  case'pw':PN.pw=v;if(PW[v].lv!=='both')PN.lv=PW[v].lv;if(!PW[v].bk)PN.back=false;break;
+  case'chk':PN.R=true;break;
+  case'clr':delete EX.dgO['pn_'+PN.lv];for(const k of Object.keys(PN.A))if(k.startsWith(PN.lv))delete PN.A[k];PN.R=false;break;
+  case'lq':{const ks=PSLV(PN.lv);let k;do k=ks[Math.random()*ks.length|0];while(k===PN.lq);PN.lq=k;PN.les=k;PN.lqA={};PN.lqR=false;break}
+  case'lqchk':PN.lqR=true;break;
+  case'org':PN.org=v;break;case'oa':PN.oa[PN.org+v]=1;break;
+  case'ans':if(PN.pick==null){PN.pick=+v;if(PN.qs[PN.qi].o[PN.pick]===PN.qs[PN.qi].a)PN.right++}break;
+  case'next':PN.pick=null;if(++PN.qi>=PN.qs.length)PN.qs=null;break;
+  case'goscr':setScreen(v);return}
+ const sd=$('#pnscr .side'),y=sd?sd.scrollTop:0;renderPN();$('#pnscr .side').scrollTop=y});
 /* ================= modes ================= */
 let curMode='run';
 let curLv=null;
@@ -1903,7 +2208,7 @@ function setMode(m){
 $('#modeNav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
 $('#nucLegend').innerHTML='<b style="font-weight:700">Nuclei by pathway</b>'+Object.values(NUC_T).map(t=>`<span><i style="${t.c?`background:${t.c};`:'border:2px dashed #fff;'}${t.ring?`box-shadow:0 0 0 2px ${t.ring};`:''}"></i>${esc(t.n)}</span>`).join('');
 $('#nucBtn').addEventListener('click',e=>{NUCON=!NUCON;e.currentTarget.classList.toggle('on',NUCON);e.currentTarget.setAttribute('aria-pressed',NUCON);buildNuc()});
-renderTeams();applyView();setMode('run');if(location.hash==='#reflex'||location.hash==='#vessels')setScreen(location.hash.slice(1),true);
+renderTeams();applyView();setMode('run');if(['#reflex','#vessels','#periph'].includes(location.hash))setScreen(location.hash.slice(1),true);
 }
 </script>
 </body></html>

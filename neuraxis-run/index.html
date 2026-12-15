@@ -172,7 +172,7 @@ body.scr-vs .pw-only,body.scr-vs #view,body.scr-vs #panel{display:none!important
 body.scr-pn .pw-only,body.scr-pn #view,body.scr-pn #panel{display:none!important}body.scr-pn main{grid-template-columns:minmax(0,1fr)}
 #pnscr{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(340px,1fr);min-height:0;overflow:hidden}#pnscr[hidden]{display:none}
 #pnscr .stage{padding:16px 22px;overflow-y:auto;min-height:0}#pnscr .side{background:var(--pn);border-left:1px solid var(--line);overflow-y:auto;padding:18px 20px 28px;min-height:0}
-#pnscr .stage h2{margin:0 0 4px}#pnscr .pnbox{max-width:900px;margin:8px auto 0}
+#pnscr .stage h2{margin:0 0 4px}#pnscr .pnbox{max-width:900px;margin:8px auto 0}#pnscr .dgbox{background:#16181d;border-color:#3a3f4a}
 #pnscr details{margin-top:8px}#pnscr details ul{margin:6px 0 0;padding-left:18px;color:var(--ink)}
 #pnscr .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .pnpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.pnpick .opt{min-height:44px;font-size:14px;padding:6px 10px}.pnpick .opt i{flex:none;width:10px;height:10px;border-radius:50%}
@@ -2012,6 +2012,7 @@ function pnLoss(site,lv){const lost=new Map();
    if(ss.includes(site)){if(!lost.has(n.c))lost.set(n.c,new Set());lost.get(n.c).add(set===p.bk?p.h.replace(/ \(.+/,'')+' (to the back)':p.h)}}}
  return lost}
 /* drawing */
+const pnGray=t=>t.replace(/#2f2560/g,'#2e323b').replace(/#8c78c0/g,'#8a909c').replace(/#d6c4ea/g,'#c9ccd3').replace(/#bca6dc/g,'#a9aeb8').replace(/#3c2f6c/g,'#3a3f4a').replace(/#5a4890/g,'#525866');
 function pnBase(lv){let s=`<g transform="translate(530,112) scale(1.25)">${rfCord(0,0)}</g>`;
  const nerve=(k,w=7)=>`<path d="${pnD([k])}" fill="none" stroke="#5a4890" stroke-width="${w}" stroke-linecap="round"/>`;
  for(const k of ['pr','pr2','E','sn','F','Fm','Gp','G','Gs','Gm','H'])s+=nerve(k);
@@ -2031,8 +2032,8 @@ function pnBase(lv){let s=`<g transform="translate(530,112) scale(1.25)">${rfCor
  if(lv==='tl'){/* heart + lungs */s+=`<g transform="translate(436,292)"><path d="M-30,-20 q-16,4 -16,26 q0,20 14,22 q8,-6 8,-24 Z M30,-20 q16,4 16,26 q0,20 -14,22 q-8,-6 -8,-24 Z" fill="#2f4a66" stroke="#6fb3ff" stroke-opacity=".6"/><path d="M0,16 C-26,-2 -14,-22 0,-10 C14,-22 26,-2 0,16 Z" fill="#6a2246" stroke="#ff8fb5"/></g><text x="436" y="332" text-anchor="middle" class="dgt">Heart + lungs</text>`;
   s+=`<path d="M470,430 q14,-14 28,0 t28,0 t28,0" fill="none" stroke="#ff8fb5" stroke-width="9" stroke-linecap="round" stroke-opacity=".55"/><text x="512" y="462" text-anchor="middle" class="dgt">Gut tube</text>`}
  else s+=`<path d="M470,430 q14,-14 28,0 t28,0" fill="none" stroke="#ff8fb5" stroke-width="9" stroke-linecap="round" stroke-opacity=".55"/><circle cx="560" cy="420" r="16" fill="#3b2348" stroke="#ff8fb5" stroke-opacity=".6"/><text x="512" y="462" text-anchor="middle" class="dgt">Hindgut + pelvic organs</text>`;
- s+=`<text x="530" y="222" text-anchor="middle" class="dgsd">${lv==='tl'?'Spinal cord, T1–L2 level':'Spinal cord, S2–S4 level'}</text>`;
- return s}
+ s+=`<text x="530" y="222" text-anchor="middle" class="dglv" style="font-weight:600">${lv==='tl'?'Spinal cord, T1–L2 level':'Spinal cord, S2–S4 level'}</text>`;
+ return pnGray(s)}
 function pnCellSVG(x,y,c,pu){return pu?`<line x1="${x}" y1="${y}" x2="${x}" y2="${y+8}" stroke="${c}" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="6.5" fill="${c}" stroke="#170f2e" stroke-width="2"/>`
  :`<g stroke="${c}" stroke-width="2.4" stroke-linecap="round"><path d="M${x-10},${y-3} L${x+10},${y+3} M${x-3},${y-10} L${x+3},${y+10}"/></g><circle cx="${x}" cy="${y}" r="6.5" fill="${c}" stroke="#170f2e" stroke-width="2"/>`}
 function pnNeurons(p,back){const set=back&&p.bk?p.bk:p.n;let s='',i=0;
@@ -2087,7 +2088,7 @@ function pnBody(o,show){let s=`<path d="M100,14 a20,22 0 1 1 -0.1,0 Z M88,56 h24
  s+=(show?hl:'')+`<path d="M60,200 h80 M100,140 v110" stroke="#f6eefc" stroke-opacity=".35" stroke-dasharray="4 4"/><circle cx="100" cy="200" r="2.5" fill="#f6eefc"/>`;
  s+=`<text x="166" y="128" class="dglv">T4 nipple</text><text x="166" y="203" class="dglv">T10 umbilicus</text><text x="166" y="248" class="dglv">L1 inguinal lig.</text><line x1="132" x2="164" y1="126" y2="126" stroke="#b9add0" stroke-opacity=".4"/><line x1="140" x2="164" y1="200" y2="200" stroke="#b9add0" stroke-opacity=".4"/><line x1="136" x2="164" y1="246" y2="246" stroke="#b9add0" stroke-opacity=".4"/>`;
  s+=`<circle cx="${o.qd[0]}" cy="${o.qd[1]}" r="6" fill="none" stroke="#f6eefc" stroke-width="2"/><text x="${o.qd[0]}" y="${o.qd[1]+4}" text-anchor="middle" style="font:700 8px Barlow;fill:#f6eefc">●</text>`;
- return `<svg class="dgsvg" viewBox="0 0 250 420" style="max-width:300px;margin:auto" role="img" aria-label="Where ${esc(o.h)} pain is felt">${s}<text x="12" y="410" class="dglv">patient’s right ← → patient’s left · ○ = organ</text></svg>`}
+ return pnGray(`<svg class="dgsvg" viewBox="0 0 250 420" style="max-width:300px;margin:auto" role="img" aria-label="Where ${esc(o.h)} pain is felt">${s}<text x="12" y="410" class="dglv">patient’s right ← → patient’s left · ○ = organ</text></svg>`)}
 /* practice questions for this screen */
 const PQ=[
  {q:'A 35-year-old cannot flex or extend his elbow, but sensation is normal. Which functional component is lost, and what kind of neuron carries it?',a:'Somatic efferent; a single multipolar neuron (LMN)',d:['Somatic afferent; a pseudounipolar neuron','Visceral efferent; two multipolar neurons','Visceral afferent; a pseudounipolar neuron'],e:'Movement without sensory loss is somatic efferent: one multipolar LMN from the anterior horn to skeletal muscle.',hy:1},

@@ -334,7 +334,7 @@ const STL={"l4":[1.1,1.07],"t10":[0.95,0.83],"c7":[1.25,0.744],"cm":[1.2,0.965],
 const STN={"fgL":[0.15,-0.679],"phL":[0.464,-0.518],"ahL":[0.562,0.311],"lcL":[0.831,-0.15],"alsL":[0.831,0.518],"awcL":[0.0,0.242],"fgT":[0.15,-0.512],"alsT":[0.687,0.371],"lcT":[0.667,-0.071],"fgC":[0.15,-0.529],"fcC":[0.245,-0.364],"phC":[0.477,-0.265],"ahC":[0.606,0.248],"lcC":[0.838,-0.066],"alsC":[0.863,0.314],"awcC":[0.0,0.215],"ngM":[0.161,-0.689],"ncM":[0.433,-0.532],"pyC":[0.186,0.768],"alsCM":[0.928,0.118],"iaf":[0.0,-0.079],"pdx":[0.0,0.551],"mlR":[0.15,0.34],"pyR":[0.212,0.739],"alsR":[0.976,-0.035],"mlP":[0.38,0.346],"bpP":[0.456,1.038],"alsP":[0.95,0.126],"mlM":[0.734,-0.167],"alsM":[0.984,-0.382],"ccM":[0.841,0.454],"vpl":[0.804,-0.635],"plicM":[1.125,0.19],"plicS":[1.393,-0.698]};
 /* Stained slices are course material (likely Haines atlas): keep false on the public site, which has no slices/ folder. */
 const HAS_SLICES=false;
-const HAS_SPEC=false; /* injected specimen mesh in specimens/ (keep false on any copy without that folder) */
+const HAS_SPEC=true; /* injected specimen mesh in specimens/ (keep false on any copy without that folder) */
 let STAIN=false; /* original illustrated sections are the default view */
 /* decoy nuclei: real nuclei the ball can roll into but that are never a synapse for these pathways */
 const DECOY={vestN:['rm',.72,-.7,.64,-.46,'Vestibular nuclei'],io:['rm',.72,.5,.69,.41,'Inferior olivary nucleus'],xii:['rm',.13,-.66,.15,-.5,'Hypoglossal nucleus (CN XII)'],

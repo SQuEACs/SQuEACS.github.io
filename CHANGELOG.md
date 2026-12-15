@@ -112,6 +112,9 @@ Grades 4-8 lab that combines Inside the Tadpole, Skull Detective, a Shared Bones
 
 3D pathway pinball for the medical-school Ascending/Descending Pathways lecture (`neuraxis-run/`). Not in the menu, home page, sitemap or offline cache, and set to noindex; only people with the link can find it.
 
+### v10 (Dec 15, 2026)
+- New "Blood supply 3D" screen: 27 arteries modeled in 3D, from the circle of Willis to the artery of Adamkiewicz, colored by carotid, vertebrobasilar and spinal circulation. Picking a vessel lights its cortex or cerebellum territory, shows its territory on each cross section (linked to the slide viewer's artery shading), rings the pathway structures it feeds, and lists its stroke cases. Two quizzes: name the lit vessel, and which vessel a stroke case blocked. The injected specimen brain is left out of this public copy for now [#61].
+
 ### v9 (Dec 15, 2026)
 - Screens: a switcher in the header splits the app into "Ascending & descending pathways" and a new "Spinal reflexes" screen (reflex drawings, label-it, practice questions, topics). More pathway screens can be added later [#60].
 - Decussation: amber crossing tags on the 3D model, a PCML vs ALS vs CST "where it crosses / which side" table, and a separate root entry zone drawing [#60].

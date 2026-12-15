@@ -112,6 +112,9 @@ Grades 4-8 lab that combines Inside the Tadpole, Skull Detective, a Shared Bones
 
 3D pathway pinball for the medical-school Ascending/Descending Pathways lecture (`neuraxis-run/`). Not in the menu, home page, sitemap or offline cache, and set to noindex; only people with the link can find it.
 
+### v12 (Dec 15, 2026)
+- Blood supply 3D: the ACA's upper branches stay connected to the A1 and the circle of Willis on the specimen; the "Circle of Willis" group shows just the ring (A1, ACom, ICA, M1, PCom, P1, basilar) from straight below; a ✥ Move button (or right-drag / Shift-drag) slides the model, picking a vessel centers the view on it, and the Cord and Brainstem views fit on screen [#63].
+
 ### v11 (Dec 15, 2026)
 - Blood supply 3D: territory colors now match the specimen's dye key (ACA yellow, MCA pink, PCA blue), also on the cortex diagram; "Circle of Willis" shows the vessel ring from below with the brain see-through and labeled; stray blue glare on the frontal lobe no longer counts as PCA [#62].
 

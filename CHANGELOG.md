@@ -112,6 +112,9 @@ Grades 4-8 lab that combines Inside the Tadpole, Skull Detective, a Shared Bones
 
 3D pathway pinball for the medical-school Ascending/Descending Pathways lecture (`neuraxis-run/`). Not in the menu, home page, sitemap or offline cache, and set to noindex; only people with the link can find it.
 
+### v14 (Dec 15, 2026)
+- New "Peripheral pathways" screen (`#periph`) for the lower motor neuron and the rest of the spinal nerve: an original drawing of one spinal nerve lettered A–O like the lecture's labeling exercise, at T1–L2 and S2–S4. Trace 11 pathways (LMN, somatic afferent, sympathetic routes 1a, 1b, 2a, 2b and sacral, cranial and sacral parasympathetics, visceral pain and non-pain), label it yourself, cut any structure in a lesion lab to see which functional components are lost, and work out referred pain on a body map. 20 practice questions and new topic cards (functional components, sympathetic routes, splanchnic nerves, gut innervation, referred pain, dermatomes, lungs, posterior abdominal wall) [#65].
+
 ### v13 (Dec 15, 2026)
 - Smoother on tablets: the Blood supply 3D model only redraws when something changes and uses a lighter pixel ratio, the hidden pathway model pauses on the other screens, and both 3D views recover instead of going blank if the browser drops the graphics context [#64].
 

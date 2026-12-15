@@ -1521,10 +1521,10 @@ const CORTEX_SVG=`<svg class="dgsvg" viewBox="0 0 420 270" role="img" aria-label
  <defs><clipPath id="brc"><path id="brp" d="M40,150 C28,92 90,32 190,28 C292,24 382,60 394,122 C402,162 384,192 352,202 C330,234 270,240 232,224 C200,242 140,238 120,214 C80,214 48,190 40,150Z"/></clipPath>
  <pattern id="wsh" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#170f2e" fill-opacity=".35"/><line x1="0" y1="0" x2="0" y2="8" stroke="#fff" stroke-width="3"/></pattern></defs>
  <g clip-path="url(#brc)">
-  <rect x="0" y="0" width="420" height="270" fill="#ffd166"/>
-  <path d="M100,170 C150,150 215,146 270,128 C300,128 330,150 340,190 L340,270 L60,270 Z" fill="#ff8fb5"/>
+  <rect x="0" y="0" width="420" height="270" fill="#ffa8cb"/>
+  <path d="M100,170 C150,150 215,146 270,128 C300,128 330,150 340,190 L340,270 L60,270 Z" fill="#f0609e"/>
   <path d="M336,40 C352,100 354,160 336,215 L420,270 L420,0Z" fill="#6fb7ff"/><path d="M180,232 C240,222 300,214 340,200 L340,270 L170,270Z" fill="#6fb7ff"/>
-  <path d="M38,142 C56,84 120,52 200,48 C268,44 316,58 346,84 L346,0 L0,0 L0,142Z" fill="#b8f28a"/>
+  <path d="M38,142 C56,84 120,52 200,48 C268,44 316,58 346,84 L346,0 L0,0 L0,142Z" fill="#ffd166"/>
   <path d="M46,150 C66,96 126,66 200,62 C266,58 312,72 340,96" fill="none" stroke="url(#wsh)" stroke-width="16"/>
   <path d="M330,92 C342,130 342,170 326,208" fill="none" stroke="url(#wsh)" stroke-width="14"/>
   <path d="M120,150 C170,140 220,138 272,124" fill="none" stroke="#170f2e" stroke-width="3"/><path d="M214,30 C206,70 200,100 188,140" fill="none" stroke="#170f2e" stroke-width="2.5" stroke-dasharray="5 4"/>
@@ -1587,20 +1587,20 @@ const cordLine=(x,ys,front)=>ys.map(y=>[x*cordR(y),y,AXZ+(front?1:-1)*(cordR(y)*
 const YS=[-5.3,-6,-7,-8.5,-10,-12,-14,-16,-17.5,-19,-20.6,-21.8,-22.8,-23.6];
 const VP=(pts,r,m)=>({pts,r,m});
 const VS={
- ica:{n:'Internal carotid a.',g:'ant',c:'#e9dcff',r:.15,p:[VP([[1.6,-7,1.3],[1.6,-4.5,2.0],[1.75,-2.6,1.6],[1.55,-1.6,1.9],[1.5,-.9,1.6],[1.4,-.6,1.2]])],
+ ica:{n:'Internal carotid a.',g:'ant',c:'#ff8fb5',r:.15,p:[VP([[1.6,-4.5,2.0],[1.75,-2.6,1.6],[1.55,-1.6,1.9],[1.5,-.9,1.6],[1.4,-.6,1.2]])],
   b:['Gives off the ophthalmic, posterior communicating and anterior choroidal arteries, then ends by splitting into the <b>ACA</b> and <b>MCA</b>.','The two ICAs make up the <b>anterior circulation</b> (pink). The vertebrals and basilar make up the posterior circulation (blue).']},
  acom:{n:'Anterior communicating a.',g:'ant',c:'#e9dcff',r:.07,p:[VP([[-.2,-.4,2.3],[.2,-.4,2.3]],.07,'M')],
   b:['Joins the two ACAs and closes the front of the circle of Willis.','The most common site of berry (saccular) aneurysms.']},
- aca:{n:'Anterior cerebral a. (ACA)',g:'ant',c:'#b8f28a',r:.1,cx:['aca'],art:'aca',
+ aca:{n:'Anterior cerebral a. (ACA)',g:'ant',c:'#ffd166',r:.1,cx:['aca'],art:'aca',
   p:[VP([[1.4,-.6,1.2],[.8,-.48,1.9],[.2,-.4,2.3]],.1),VP([[.2,-.4,2.3],[.18,.3,3.6],[.18,1.6,4.6],[.2,3.4,4.9],[.22,5.2,3.6],[.25,6.3,1.0],[.25,6.3,-1.8],[.25,5.4,-3.9]],.085),
      VP([[.18,1.6,4.6],[.15,2.5,3.3],[.15,2.9,.6],[.15,2.8,-2.0],[.15,2.3,-3.5]],.06),VP([[.25,6.3,1.0],[1.2,6.75,.4],[2.2,6.8,-.2]],.045),VP([[.25,6.3,-1.8],[1.2,6.65,-1.8],[2.2,6.6,-2.3]],.045)],
   b:['Runs up the interhemispheric fissure and back over the corpus callosum (pericallosal and callosomarginal branches).','Supplies the <b>medial</b> frontal and parietal lobes plus a strip over the top: the <b>leg and foot</b> areas of M1 (anterior paracentral lobule) and S1 (posterior paracentral lobule). <span class="vnote">your notes</span>','Occlusion: contralateral leg weakness and leg sensory loss, arm and face spared.']},
- mca:{n:'Middle cerebral a. (MCA), M1 stem',g:'ant',c:'#ffe08a',r:.13,cx:['mcas','mcai'],art:'mca',p:[VP([[1.4,-.6,1.2],[2.4,-.4,1.4],[3.3,.1,1.5]])],
+ mca:{n:'Middle cerebral a. (MCA), M1 stem',g:'ant',c:'#ff8fb5',r:.13,cx:['mcas','mcai'],art:'mca',p:[VP([[1.4,-.6,1.2],[2.4,-.4,1.4],[3.3,.1,1.5]])],
   b:['The largest ICA branch. It runs laterally in the lateral (sylvian) fissure over the insula, then splits into a <b>superior</b> and an <b>inferior trunk</b>.','M1 gives off the lenticulostriate arteries.','Stem occlusion: contralateral face and arm more than leg weakness and sensory loss, aphasia (dominant side) or neglect (nondominant), and a visual field cut.']},
- mcas:{n:'MCA superior trunk',g:'ant',c:'#ffd166',r:.09,cx:['mcas'],art:'mca',
+ mcas:{n:'MCA superior trunk',g:'ant',c:'#ffa8cb',r:.09,cx:['mcas'],art:'mca',
   p:[VP([[3.3,.1,1.5],[4.4,1.0,1.4],[5.5,2.2,1.6],[6.1,3.6,2.4],[5.7,5.0,3.0]]),VP([[5.5,2.2,1.6],[6.3,3.8,.2],[5.9,5.4,-.9]],.06),VP([[5.5,2.2,1.6],[6.25,3.4,-1.6],[5.8,4.8,-3.0]],.06)],
   b:['Lateral frontal and anterior parietal lobes: the <b>face, arm and hand</b> areas of M1 (precentral gyrus) and S1 (postcentral gyrus), plus Broca\'s area. <span class="vnote">your notes</span>','Occlusion: contralateral face and arm weakness and sensory loss with the leg relatively spared, and Broca (expressive) aphasia if the dominant side.','Its far edges meet the ACA and PCA territories: the <b>watershed zones</b> (white when "All territories" is on).']},
- mcai:{n:'MCA inferior trunk',g:'ant',c:'#ff8fb5',r:.09,cx:['mcai'],
+ mcai:{n:'MCA inferior trunk',g:'ant',c:'#f0609e',r:.09,cx:['mcai'],
   p:[VP([[3.3,.1,1.5],[4.7,.6,.6],[5.9,.9,-1.0],[6.2,1.3,-3.0],[5.6,2.2,-5.0]]),VP([[5.9,.9,-1.0],[5.6,-.6,-.3]],.055),VP([[6.2,1.3,-3.0],[6.0,3.0,-3.8]],.055)],
   b:['Lateral temporal lobe and inferior parietal lobe, including <b>Wernicke\'s area</b> and the optic radiation (Meyer\'s loop).','Occlusion: Wernicke (receptive) aphasia if dominant, neglect if nondominant, and a contralateral superior quadrantanopia, with little weakness. <span class="vnote">your notes: trunks and watersheds</span>']},
  lsa:{n:'Lenticulostriate aa.',g:'ant',c:'#ff9a5c',r:.03,terr:[['ic','lsa']],art:'ic',show:['ic'],
@@ -1666,11 +1666,11 @@ const VS={
   p:[VP([[1.75,-.5,-2.7],[1.3,.1,-2.75],[.85,.75,-2.6],[.6,1.25,-2.3]],.03)],
   b:['Thalamus artery 3 of 3. From the PCA, running to the choroid plexus of the third and lateral ventricles.','Supply the <b>posterior thalamus</b>: pulvinar, LGN and posterior dorsal thalamus.']}
 };
-const VSET={cow:{n:'Circle of Willis',ids:['ica','acom','aca','mca','pcom','pca','basilar']},thal:{n:'Thalamus: 3 arteries',ids:['tper','tgen','pch']},pons:{n:'Pons: basilar branches',ids:['basilar','ppara','psc','plc','aica','sca']},
+const VSET={cow:{n:'Circle of Willis',deep:1,view:'base',ids:['ica','acom','aca','mca','pcom','pca','basilar']},thal:{n:'Thalamus: 3 arteries',ids:['tper','tgen','pch']},pons:{n:'Pons: basilar branches',ids:['basilar','ppara','psc','plc','aica','sca']},
  mbset:{n:'Midbrain',ids:['mbp','quad','pca']},med:{n:'Medulla',ids:['vert','pica','asa','psa']},cord:{n:'Spinal cord',ids:['asa','psa','vaso','seg']},ic:{n:'Internal capsule',ids:['lsa','ach']}};
 const VGRP=[['ant','Carotid (anterior) circulation','#ff8fb5'],['post','Vertebrobasilar (posterior) circulation','#6fb7ff'],['sp','Spinal cord','#ffd166']];
 const VCASE={'During aortic surgery':['seg','asa'],'Tongue deviation':['asa'],'Hoarse and dizzy':['pica','vert'],'Eye that will not abduct':['ppara'],'Down and out':['mbp'],'Pure motor stroke':['lsa'],'Weak and numb, all at once':['lsa'],'Half the view missing':['ach'],'Burning months later':['tgen'],'Weak leg, normal arm':['aca'],'Weak, numb arm':['mcas']};
-const CXC={aca:'#b8f28a',mcas:'#ffd166',mcai:'#ff8fb5',pca:'#6fb7ff'},CBC={pica:'#ff8fb5',aica:'#ffb3cf',sca:'#9be8ff'};
+const CXC={aca:'#ffd166',mcas:'#ffa8cb',mcai:'#f0609e',pca:'#6fb7ff'},CBC={pica:'#ff8fb5',aica:'#ffb3cf',sca:'#9be8ff'};
 const CXN={aca:'ACA',mcas:'MCA superior trunk',mcai:'MCA inferior trunk',pca:'PCA',pica:'PICA',aica:'AICA',sca:'SCA'};
 /* cortex territory of a point on the hemisphere (schematic) */
 function cortT(x,y,z){const a=Math.abs(x);
@@ -1740,8 +1740,8 @@ function vsView(k){const T={side:[[0,1,-.8],[17,5,14]],base:[[0,-.6,-.5],[2,-16,
 function vsPaint(){if(!V)return;const act=vsActive(),any=act.size>0,quiz=VQ.on==='name';
   for(const [id,{grp,mat}] of Object.entries(V.vm)){const on=act.has(id),v=VS[id];
     mat.color.set(on&&!quiz?v.c:on?'#ffffff':VGC[v.g]);mat.emissive.set(on?(quiz?'#bba8ff':v.c):'#000000');mat.emissiveIntensity=on?.45:0;mat.opacity=!any||on?1:.13;mat.depthWrite=!any||on;
-    grp.renderOrder=on?3:1;const hideSf=!quiz&&VST.brain==='spec'&&V.spec.children.length>0;grp.children.forEach(m=>m.visible=!(hideSf&&m.userData.sf));const L=V.lab[id];L.visible=!quiz&&((on&&(act.size===1||VST.labels))||(!any&&VST.labels));L.element.classList.toggle('sel',on);}
-  const cxs=new Set(),cbs=new Set();for(const id of act){(VS[id].cx||[]).forEach(t=>cxs.add(t));(VS[id].cb||[]).forEach(t=>cbs.add(t))}
+    grp.renderOrder=on?3:1;const hideSf=!quiz&&VST.brain==='spec'&&V.spec.children.length>0;grp.children.forEach(m=>m.visible=!(hideSf&&m.userData.sf));const L=V.lab[id];L.visible=!quiz&&((on&&(act.size===1||VST.labels||(VST.set&&VSET[VST.set].deep)))||(!any&&VST.labels));L.element.classList.toggle('sel',on);}
+  const cxs=new Set(),cbs=new Set(),setDeep=!!(VST.set&&VSET[VST.set].deep);for(const id of act){if(setDeep)continue;(VS[id].cx||[]).forEach(t=>cxs.add(t));(VS[id].cb||[]).forEach(t=>cbs.add(t))}
   const tint=(m,fn,set,cols)=>{const p=m.geometry.attributes.position,c=m.geometry.attributes.color,col=new THREE.Color();
     for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),t=fn(x,y,z);let r=.88,g=.82,b=1,a=.1;
       const lit=!quiz&&(VST.all||set.has(t));if(lit){col.set(cols[t]);r=col.r;g=col.g;b=col.b;a=set.size&&!set.has(t)?.12:.5;
@@ -1749,13 +1749,13 @@ function vsPaint(){if(!V)return;const act=vsActive(),any=act.size>0,quiz=VQ.on==
       c.setXYZW(i,r,g,b,a)}c.needsUpdate=true};
   const drawn=VST.brain==='drawn',spec=VST.brain==='spec'&&V.spec.children.length>0;
   V.brain.forEach(m=>{m.visible=drawn;if(drawn)tint(m,cortT,cxs,CXC)});V.cereb.visible=drawn||(spec&&cbs.size>0);if(V.cereb.visible)tint(V.cereb,cereT,cbs,CBC);
-  V.spec.visible=VST.brain==='spec';if(spec)specPaint(act,cxs,quiz);
+  V.spec.visible=VST.brain==='spec';if(spec)specPaint(act,cxs,quiz,setDeep);
   const show=new Set();for(const id of act){(VS[id].terr||[]).forEach(([lk])=>show.add(lk));(VS[id].show||[]).forEach(k=>show.add(k))}
   V.deep.forEach(o=>{const k=o.userData.k;o.visible=!quiz&&(VST.labels||(any&&(show.has(k)||(k==='med'&&(show.has('cm')||show.has('rm')))||(k==='cb'&&cbs.size>0))))});
   clearGroup(V.lvl);if(!quiz)for(const lk of show){if(!(lk in VLV))continue;const y=VLV[lk],ic=lk==='ic',r=ic?2.6:cordR(y)+.28;const m=new THREE.Mesh(new THREE.TorusGeometry(1,.035,8,64),new THREE.MeshBasicMaterial({color:0xffc23d,transparent:true,opacity:.85}));
     m.rotation.x=Math.PI/2;m.scale.set(r,ic?2.1:r*ZS,1);m.position.set(0,y,ic?-.6:AXZ);m.raycast=()=>{};V.lvl.add(m);if(!ic){const o=label(LV[lk].name,'vlvl',new THREE.Vector3(r+.15,y,AXZ),[0,.5]);V.lvl.add(o)}}}
 const SPT=[null,'aca','mca','pca'];
-function specPaint(act,cxs,quiz){const deep=quiz||(act.size>0&&![...act].some(id=>VS[id].cx));
+function specPaint(act,cxs,quiz,setDeep){const deep=quiz||setDeep||(act.size>0&&![...act].some(id=>VS[id].cx));
   for(const o of V.spec.children){const g=o.geometry,c=g.attributes.color,o0=g.userData.c0,p=g.attributes.position,T=g.attributes.terr,W=g.attributes.ws;if(!c||!o0)continue;const col=new THREE.Color();
     for(let i=0;i<p.count;i++){let r=o0[i*3],gg=o0[i*3+1],b=o0[i*3+2];
       if(!quiz&&T){let t=SPT[T.getX(i)];if(t==='mca')t=cortT(p.getX(i),p.getY(i),p.getZ(i))==='mcai'?'mcai':'mcas';
@@ -1802,7 +1802,7 @@ function vsPanel(){const act=vsActive(),side=$('#vsscr .side'),y=side.scrollTop;
    ${VQ.on?'':`<h3>Groups</h3><div class="vgrp">${Object.entries(VSET).map(([k,s])=>`<button class="${VST.set===k?'on':''}" data-vs="set" data-v="${k}">${esc(s.n)}</button>`).join('')}</div>
    ${VGRP.map(([g,t,c])=>`<h3>${esc(t)}</h3><div class="vgrp">${Object.entries(VS).filter(([,v])=>v.g===g).map(([id,v])=>`<button class="${act.has(id)?'on':''}" data-vs="pick" data-v="${id}"><i style="background:${v.c}"></i>${esc(v.n)}</button>`).join('')}</div>`).join('')}
    ${VST.sel&&!VST.set?vsCard(VST.sel):''}
-   ${VST.set?`<div class="vcard"><h3>${esc(VSET[VST.set].n)}</h3><p class="small" style="margin:4px 0 0">Pick one to read about it:</p><div class="vgrp">${VSET[VST.set].ids.map(id=>`<button data-vs="pick" data-v="${id}"><i style="background:${VS[id].c}"></i>${esc(VS[id].n)}</button>`).join('')}</div></div>`:''}`}
+   ${VST.set?`<div class="vcard"><h3>${esc(VSET[VST.set].n)}</h3>${VST.set==='cow'?'<p class="small" style="margin:4px 0 0">Seen from below with the brain see-through: the ring where the carotid (pink: ICA, MCA) and vertebrobasilar (blue: PCA, violet: basilar) systems meet, joined by the anterior and posterior communicating arteries.</p>':''}<p class="small" style="margin:4px 0 0">Pick one to read about it:</p><div class="vgrp">${VSET[VST.set].ids.map(id=>`<button data-vs="pick" data-v="${id}"><i style="background:${VS[id].c}"></i>${esc(VS[id].n)}</button>`).join('')}</div></div>`:''}`}
    <h3>Quiz</h3>${vsQuizHTML()}
    ${VQ.on?'':`<details><summary>Cortex: MCA trunks and watershed diagram</summary><div class="dgbox">${CORTEX_SVG}</div><p class="small">Turn on <b>All territories</b> above the model to see the same zones in 3D, with the watersheds in white.</p></details>
    ${['vasc','cstvasc','icstroke'].filter(t=>TOPIC[t]).map(t=>`<details><summary>${TOPIC[t].hy?'* ':''}${esc(TOPIC[t].h)}</summary><ul>${TOPIC[t].b.map(x=>`<li>${x}</li>`).join('')}</ul></details>`).join('')}
@@ -1825,7 +1825,7 @@ function renderVS(){const s=$('#vsscr');if(!s.dataset.built){s.dataset.built=1;s
      if(k==='clear'){VST.sel=VST.set=null}else{VST[k]=!VST[k];b.setAttribute('aria-pressed',VST[k])}vsPaint();vsPanel()});
    s.querySelector('.side').addEventListener('change',e=>{const f=e.target.closest('input[data-vs="ply"]');if(f&&f.files.length)specLoad([...f.files]).catch(err=>console.error(err))});
    s.querySelector('.side').addEventListener('click',e=>{const b=e.target.closest('[data-vs]');if(!b||b.tagName==='INPUT')return;const v=b.dataset.v;
-    switch(b.dataset.vs){case'pick':vsPick(v);return;case'set':VST.sel=null;VST.set=VST.set===v?null:v;break;
+    switch(b.dataset.vs){case'pick':vsPick(v);return;case'set':VST.sel=null;VST.set=VST.set===v?null:v;if(VST.set&&VSET[v].view)vsView(VSET[v].view);break;
      case'case':VST.caseOpen[v]=!VST.caseOpen[v];break;
      case'lvl':vsGoPaths(()=>XACT.lvl(v));return;
      case'art':vsGoPaths(()=>{EX.art=v;exDraw();renderEx()});return;

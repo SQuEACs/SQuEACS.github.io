@@ -141,6 +141,33 @@ body.scr-rf .pw-only,body.scr-rf #view,body.scr-rf #panel{display:none!important
 #rfscr details{margin-top:8px}#rfscr details ul{margin:6px 0 0;padding-left:18px;color:var(--ink)}
 @media(max-width:820px){#rfscr{grid-template-columns:minmax(0,1fr);overflow:visible}#rfscr .side{border-left:0;border-top:1px solid var(--line)}}
 @media(max-width:820px){body{overflow:auto;height:auto}main{grid-template-columns:minmax(0,1fr)}#view{height:62vh}aside{border-left:0;border-top:1px solid var(--line)}#teams{margin-left:0}}
+/* ---- Blood supply 3D screen ---- */
+#vsscr{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(340px,1fr);min-height:0;overflow:hidden}#vsscr[hidden]{display:none}
+#vsscr .stage{position:relative;min-height:0;overflow:hidden}#vsscr .stage canvas{display:block}
+#vsscr .side{background:var(--pn);border-left:1px solid var(--line);overflow-y:auto;padding:16px 20px 28px;min-height:0}
+#vsscr .side h2{margin:0 0 4px}
+#vsscr .vtools{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px);z-index:3}
+#vsscr .vtools button{min-height:36px;padding:4px 12px;font-size:14px;border:1px solid var(--line);background:#221640e6;border-radius:999px;font-weight:600}
+#vsscr .vtools button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#vsscr .vhint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mut);background:#170f2ecc;border-radius:8px;padding:3px 8px;z-index:3;pointer-events:none}
+#vslab{position:absolute;inset:0;pointer-events:none}
+.vlab{font:600 12px Barlow,sans-serif;color:var(--ink);background:#170f2ee0;border:1px solid var(--vc,#d9ccff);border-radius:6px;padding:2px 7px;white-space:nowrap}
+.vlab.sel{font-size:14px;font-weight:700;color:#170f2e;background:var(--vc,#fff);border-color:#170f2e;box-shadow:0 1px 8px #000c}
+.vlvl{font:600 11px Barlow,sans-serif;color:#ffc23d;white-space:nowrap;text-shadow:0 1px 3px #000}
+.vgrp{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.vgrp button{display:flex;align-items:center;gap:6px;min-height:34px;padding:4px 10px;font-size:13px;border:1px solid var(--line);background:var(--pn2);border-radius:999px;font-weight:600}
+.vgrp button i{flex:none;width:10px;height:10px;border-radius:50%}
+.vgrp button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.vcard{background:var(--pn2);border-radius:12px;padding:12px 14px;margin-top:12px;border-left:5px solid var(--vc,#d9ccff)}
+.vcard h3{margin:0 0 2px}.vcard ul{margin:6px 0 0;padding-left:18px;font-size:15px}.vcard li{margin:3px 0}
+.vterr{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:8px}
+.vterr figure{margin:0;background:#170f2e;border:1px solid var(--line);border-radius:10px;padding:4px}
+.vterr canvas{display:block;width:100%;height:auto}.vterr figcaption{font-size:12px;line-height:1.25;padding:3px 2px 1px}
+.vterr button{all:unset;cursor:pointer;color:var(--tan);text-decoration:underline;font-size:12px}
+.vcase{background:var(--pn);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:15px}
+.vnote{font-size:12px;font-weight:700;color:#170f2e;background:#ffc23d;border-radius:5px;padding:0 5px;margin-right:4px}
+@media(max-width:820px){#vsscr{grid-template-columns:minmax(0,1fr);overflow:visible}#vsscr .stage{height:62vh}#vsscr .side{border-left:0;border-top:1px solid var(--line)}}
+body.scr-vs .pw-only,body.scr-vs #view,body.scr-vs #panel{display:none!important}body.scr-vs main{grid-template-columns:minmax(0,1fr)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
 <body>
@@ -160,6 +187,7 @@ body.scr-rf .pw-only,body.scr-rf #view,body.scr-rf #panel{display:none!important
   <section id="view" aria-label="3D model of the neuraxis"><div id="loading">Building the neuraxis…</div><div id="nucLegend" hidden></div><div id="slideview" hidden><div class="hd"><span class="ttl"></span><button class="art" title="Show artery territories" aria-label="Show artery territories" aria-pressed="false">Arteries</button><button class="big" title="Enlarge slide" aria-label="Enlarge slide">⤢</button><button class="x" title="Hide slide viewer" aria-label="Hide slide viewer">×</button></div><canvas></canvas></div><div id="infocard" hidden role="status" aria-live="polite"></div><div id="sinkbar" hidden role="group" aria-label="Synapse decision"><div class="q">Ball on a nucleus. Synapse here?</div><div class="bs"><button class="sink" id="sbYes">⤓ Sink it <kbd>Space</kbd></button><button class="out" id="sbNo">↩ Bounce it out <kbd>B</kbd></button></div></div></section>
   <aside id="panel" aria-live="polite"></aside>
   <section id="rfscr" hidden aria-label="Spinal reflexes"></section>
+  <section id="vsscr" hidden aria-label="Blood supply in 3D"></section>
 </main>
 <script>setTimeout(()=>{const l=document.getElementById('loading');if(l)l.textContent='The 3D library did not load. Check the connection and reload the page.'},12000)</script>
 <script type="module">
@@ -306,6 +334,7 @@ const STL={"l4":[1.1,1.07],"t10":[0.95,0.83],"c7":[1.25,0.744],"cm":[1.2,0.965],
 const STN={"fgL":[0.15,-0.679],"phL":[0.464,-0.518],"ahL":[0.562,0.311],"lcL":[0.831,-0.15],"alsL":[0.831,0.518],"awcL":[0.0,0.242],"fgT":[0.15,-0.512],"alsT":[0.687,0.371],"lcT":[0.667,-0.071],"fgC":[0.15,-0.529],"fcC":[0.245,-0.364],"phC":[0.477,-0.265],"ahC":[0.606,0.248],"lcC":[0.838,-0.066],"alsC":[0.863,0.314],"awcC":[0.0,0.215],"ngM":[0.161,-0.689],"ncM":[0.433,-0.532],"pyC":[0.186,0.768],"alsCM":[0.928,0.118],"iaf":[0.0,-0.079],"pdx":[0.0,0.551],"mlR":[0.15,0.34],"pyR":[0.212,0.739],"alsR":[0.976,-0.035],"mlP":[0.38,0.346],"bpP":[0.456,1.038],"alsP":[0.95,0.126],"mlM":[0.734,-0.167],"alsM":[0.984,-0.382],"ccM":[0.841,0.454],"vpl":[0.804,-0.635],"plicM":[1.125,0.19],"plicS":[1.393,-0.698]};
 /* Stained slices are course material (likely Haines atlas): keep false on the public site, which has no slices/ folder. */
 const HAS_SLICES=false;
+const HAS_SPEC=true; /* injected specimen mesh in specimens/ (keep false on any copy without that folder) */
 let STAIN=false; /* original illustrated sections are the default view */
 /* decoy nuclei: real nuclei the ball can roll into but that are never a synapse for these pathways */
 const DECOY={vestN:['rm',.72,-.7,.64,-.46,'Vestibular nuclei'],io:['rm',.72,.5,.69,.41,'Inferior olivary nucleus'],xii:['rm',.13,-.66,.15,-.5,'Hypoglossal nucleus (CN XII)'],
@@ -675,7 +704,7 @@ function focus(y,d,x=0){goal.t.set(x,y,0);goal.d=d;goal.on=true}
 let anim=null;
 let lastNow=0;
 function loop(now){
-  requestAnimationFrame(loop);const dt=Math.min(.05,(now-(lastNow||now))/1000);lastNow=now;
+  requestAnimationFrame(loop);if(SCR==='vessels')return;const dt=Math.min(.05,(now-(lastNow||now))/1000);lastNow=now;
   if(anim){const k=Math.min(1,(now-anim.start)/anim.dur),e=anim.lin?k:k<.5?2*k*k:1-((-2*k+2)**2)/2;ball.position.copy(anim.curve.getPoint(anim.t0+(anim.t1-anim.t0)*e));goal.t.set(0,ball.position.y,0);goal.on=true;if(k>=1){const f=anim.done;anim=null;f()}}
   if(goal.on){const dv=goal.t.clone().sub(ctl.target).multiplyScalar(.07);ctl.target.add(dv);cam.position.add(dv);
     if(goal.d){const off=cam.position.clone().sub(ctl.target),len=off.length(),nl=len+(goal.d-len)*.07;off.setLength(nl);cam.position.copy(ctl.target).add(off);if(Math.abs(nl-goal.d)<.05)goal.d=null}
@@ -1544,16 +1573,282 @@ const ARTACT={art:v=>{EX.art=EX.art===v?null:v;exDraw();renderEx()},occ:v=>{for(
 function artRings(){for(const [k,m] of Object.entries(nodeMesh)){if(m.userData.aring){m.remove(m.userData.aring);m.userData.aring.geometry.dispose();m.userData.aring=null}
   if(EX.art&&curMode==='explore'&&N[k.split(':')[0]].art===EX.art){const r=new THREE.Mesh(new THREE.TorusGeometry(.24,.03,8,32),new THREE.MeshBasicMaterial({color:0xffffff}));r.rotation.x=Math.PI/2;r.raycast=()=>{};m.add(r);m.userData.aring=r}}}
 
+/* ================= Blood supply 3D screen =================
+   Vessels are modeled in code, in their own scene (units ≈ cm; x + = patient's LEFT, y up, z + = anterior).
+   Each vessel: n name, g circulation (ant/post/sp), c color (matches the slide-viewer territory colors),
+   p paths drawn for the left side and mirrored to the right ({m:'M'} = midline only, {m:'L'} = left only),
+   terr = [level, territory key in TN] for the cross-section maps, art = ART key on the pathways screen,
+   cx / cb = cortex / cerebellum territory it lights up, b = teaching points (from Leigha's notes where marked). */
+const VLV={ic:1.0,mb:-.8,po:-2.4,rm:-4.1,cm:-5.0,c7:-9.5,t10:-17.5,l4:-21.3};
+const CORD_P=[[.05,-23.8],[.4,-22.6],[.58,-20.6],[.48,-17],[.5,-11],[.64,-8.5],[.62,-6.0],[.75,-5.3],[.92,-4.4],[.98,-3.6],[1.5,-3.2],[1.7,-2.4],[1.55,-1.6],[1.05,-1.3],[1.0,-.3],[1.0,.3],[.75,.8],[.02,.9]];
+const cordR=y=>{for(let i=0;i<CORD_P.length-1;i++){const [r0,y0]=CORD_P[i],[r1,y1]=CORD_P[i+1];if(y>=y0&&y<=y1)return r0+(r1-r0)*(y-y0)/(y1-y0)}return .5};
+const AXZ=-1.5,ZS=.8;
+const cordLine=(x,ys,front)=>ys.map(y=>[x*cordR(y),y,AXZ+(front?1:-1)*(cordR(y)*ZS*Math.sqrt(Math.max(0,1-x*x))+.04)]);
+const YS=[-5.3,-6,-7,-8.5,-10,-12,-14,-16,-17.5,-19,-20.6,-21.8,-22.8,-23.6];
+const VP=(pts,r,m)=>({pts,r,m});
+const VS={
+ ica:{n:'Internal carotid a.',g:'ant',c:'#e9dcff',r:.15,p:[VP([[1.6,-7,1.3],[1.6,-4.5,2.0],[1.75,-2.6,1.6],[1.55,-1.6,1.9],[1.5,-.9,1.6],[1.4,-.6,1.2]])],
+  b:['Gives off the ophthalmic, posterior communicating and anterior choroidal arteries, then ends by splitting into the <b>ACA</b> and <b>MCA</b>.','The two ICAs make up the <b>anterior circulation</b> (pink). The vertebrals and basilar make up the posterior circulation (blue).']},
+ acom:{n:'Anterior communicating a.',g:'ant',c:'#e9dcff',r:.07,p:[VP([[-.2,-.4,2.3],[.2,-.4,2.3]],.07,'M')],
+  b:['Joins the two ACAs and closes the front of the circle of Willis.','The most common site of berry (saccular) aneurysms.']},
+ aca:{n:'Anterior cerebral a. (ACA)',g:'ant',c:'#b8f28a',r:.1,cx:['aca'],art:'aca',
+  p:[VP([[1.4,-.6,1.2],[.8,-.48,1.9],[.2,-.4,2.3]],.1),VP([[.2,-.4,2.3],[.18,.3,3.6],[.18,1.6,4.6],[.2,3.4,4.9],[.22,5.2,3.6],[.25,6.3,1.0],[.25,6.3,-1.8],[.25,5.4,-3.9]],.085),
+     VP([[.18,1.6,4.6],[.15,2.5,3.3],[.15,2.9,.6],[.15,2.8,-2.0],[.15,2.3,-3.5]],.06),VP([[.25,6.3,1.0],[1.2,6.75,.4],[2.2,6.8,-.2]],.045),VP([[.25,6.3,-1.8],[1.2,6.65,-1.8],[2.2,6.6,-2.3]],.045)],
+  b:['Runs up the interhemispheric fissure and back over the corpus callosum (pericallosal and callosomarginal branches).','Supplies the <b>medial</b> frontal and parietal lobes plus a strip over the top: the <b>leg and foot</b> areas of M1 (anterior paracentral lobule) and S1 (posterior paracentral lobule). <span class="vnote">your notes</span>','Occlusion: contralateral leg weakness and leg sensory loss, arm and face spared.']},
+ mca:{n:'Middle cerebral a. (MCA), M1 stem',g:'ant',c:'#ffe08a',r:.13,cx:['mcas','mcai'],art:'mca',p:[VP([[1.4,-.6,1.2],[2.4,-.4,1.4],[3.3,.1,1.5]])],
+  b:['The largest ICA branch. It runs laterally in the lateral (sylvian) fissure over the insula, then splits into a <b>superior</b> and an <b>inferior trunk</b>.','M1 gives off the lenticulostriate arteries.','Stem occlusion: contralateral face and arm more than leg weakness and sensory loss, aphasia (dominant side) or neglect (nondominant), and a visual field cut.']},
+ mcas:{n:'MCA superior trunk',g:'ant',c:'#ffd166',r:.09,cx:['mcas'],art:'mca',
+  p:[VP([[3.3,.1,1.5],[4.4,1.0,1.4],[5.5,2.2,1.6],[6.1,3.6,2.4],[5.7,5.0,3.0]]),VP([[5.5,2.2,1.6],[6.3,3.8,.2],[5.9,5.4,-.9]],.06),VP([[5.5,2.2,1.6],[6.25,3.4,-1.6],[5.8,4.8,-3.0]],.06)],
+  b:['Lateral frontal and anterior parietal lobes: the <b>face, arm and hand</b> areas of M1 (precentral gyrus) and S1 (postcentral gyrus), plus Broca\'s area. <span class="vnote">your notes</span>','Occlusion: contralateral face and arm weakness and sensory loss with the leg relatively spared, and Broca (expressive) aphasia if the dominant side.','Its far edges meet the ACA and PCA territories: the <b>watershed zones</b> (white when "All territories" is on).']},
+ mcai:{n:'MCA inferior trunk',g:'ant',c:'#ff8fb5',r:.09,cx:['mcai'],
+  p:[VP([[3.3,.1,1.5],[4.7,.6,.6],[5.9,.9,-1.0],[6.2,1.3,-3.0],[5.6,2.2,-5.0]]),VP([[5.9,.9,-1.0],[5.6,-.6,-.3]],.055),VP([[6.2,1.3,-3.0],[6.0,3.0,-3.8]],.055)],
+  b:['Lateral temporal lobe and inferior parietal lobe, including <b>Wernicke\'s area</b> and the optic radiation (Meyer\'s loop).','Occlusion: Wernicke (receptive) aphasia if dominant, neglect if nondominant, and a contralateral superior quadrantanopia, with little weakness. <span class="vnote">your notes: trunks and watersheds</span>']},
+ lsa:{n:'Lenticulostriate aa.',g:'ant',c:'#ff9a5c',r:.03,terr:[['ic','lsa']],art:'ic',show:['ic'],
+  p:[1.9,2.2,2.5,2.8].map(x=>VP([[x,-.5,1.32],[x+.05,.1,1.05],[x-.15,.9,.6],[x-.4,1.6,.2]],.03)),
+  b:['Tiny penetrating branches that leave M1 at right angles.','Supply the basal ganglia and the <b>superior internal capsule</b>, including the posterior limb where the CST and the thalamocortical (neuron 3) fibers run.','They are very small, so they are the <b>most commonly infarcted</b> vessels (lacunes, often from hypertension). A lacune here gives pure motor or combined motor and sensory loss, face, arm and leg equally. <span class="vnote">your notes</span>']},
+ ach:{n:'Anterior choroidal a.',g:'ant',c:'#b8f28a',r:.045,terr:[['ic','ach']],art:'ic',show:['ic'],
+  p:[VP([[1.45,-.7,1.05],[1.9,-.62,.35],[2.2,-.45,-.45],[2.1,.05,-1.15],[1.75,.55,-1.6]]),VP([[2.15,-.35,-.55],[1.95,.35,-.4],[1.8,.9,-.35]],.03)],
+  b:['A branch of the ICA (just past the PCom) that follows the optic tract back to the LGN and the choroid plexus.','Supplies the <b>inferior</b> part of the posterior limb of the internal capsule, the optic tract and the LGN. <span class="vnote">your notes</span>','Key clinical sign: <b>visual loss</b> (contralateral homonymous hemianopia) along with hemiparesis and hemisensory loss.']},
+ pcom:{n:'Posterior communicating a.',g:'ant',c:'#e9dcff',r:.06,p:[VP([[1.45,-.68,1.0],[1.45,-.85,.1],[1.25,-.95,-.85]])],
+  b:['Links the ICA to the PCA, joining the anterior and posterior circulations.','An aneurysm here can press on CN III: a dilated pupil with a down-and-out eye.']},
+ vert:{n:'Vertebral a.',g:'post',c:'#c9a0ff',r:.13,terr:[['rm','vert']],
+  p:[VP([[1.4,-12,-.6],[1.35,-9,-.7],[1.25,-6.6,-.65],[1.0,-5.4,-.55],[.55,-4.2,-.5],[0,-3.6,-.45]])],
+  b:['A subclavian branch that climbs through the transverse foramina of C6 to C1, loops over the atlas and enters the skull through the foramen magnum.','Because it runs along the mobile neck, <b>vertebral artery dissections</b> are common (neck trauma or manipulation) and can present as a lateral medullary syndrome. <span class="vnote">your notes</span>','Branches: PICA, the anterior spinal a., and the posterior spinal a. in some people. The two vertebrals join at the pontomedullary junction to form the basilar a.']},
+ pica:{n:'Posterior inferior cerebellar a. (PICA)',g:'post',c:'#ff8fb5',r:.07,terr:[['cm','pica'],['rm','pica']],art:'pica',cb:['pica'],
+  p:[VP([[1.0,-5.4,-.55],[1.35,-5.5,-1.2],[1.25,-5.2,-2.15],[.8,-4.7,-2.5],[1.4,-4.4,-3.5],[2.4,-4.2,-4.9]])],
+  b:['The largest vertebral branch. It loops around the lateral medulla to the underside of the cerebellum.','The <b>main artery of the medulla</b> (lateral part): the ALS, spinal trigeminal nucleus and tract, nucleus ambiguus, vestibular nuclei, descending sympathetics and inferior cerebellar peduncle. <span class="vnote">your notes</span>','Occlusion: lateral medullary (Wallenberg) syndrome. Contralateral body pain and temperature loss, ipsilateral face pain and temperature loss, hoarseness, vertigo, ipsilateral Horner syndrome and ataxia.','Usually gives off the posterior spinal a.']},
+ asa:{n:'Anterior spinal a. (ASA)',g:'sp',c:'#ffd166',r:.06,terr:[['cm','asa'],['rm','asa'],['c7','asa'],['t10','asa'],['l4','asa']],art:'asa',
+  p:[VP([[.75,-4.6,-.55],[.3,-5.0,-.72],[0,-5.3,-.78]],.05),VP(cordLine(0,YS,1),.06,'M')],
+  b:['Formed by one branch from each vertebral a. that join in the midline and run down the anterior median fissure.','Medulla: the <b>midline</b> structures, i.e. pyramid (CST), medial lemniscus and the internal arcuate fibers where the PCML crosses, and the hypoglossal nucleus. <span class="vnote">your notes</span>','Cord: the <b>anterior two-thirds</b> (anterior horns, lateral CST, ALS), sparing the posterior columns.','Fed along the cord by segmental medullary arteries, the largest being the artery of Adamkiewicz.']},
+ psa:{n:'Posterior spinal aa.',g:'sp',c:'#6fb7ff',r:.045,terr:[['cm','psa'],['c7','psa'],['t10','psa'],['l4','psa']],art:'psa',
+  p:[VP([[1.3,-5.45,-1.5],[.62,-5.6,-2.0],...cordLine(.45,YS.slice(1),0)],.045)],
+  b:['Paired. Most commonly a <b>branch of PICA</b>, though often listed as a vertebral branch. <span class="vnote">your notes</span>','They run down the posterolateral cord along the root entry zone.','Supply the <b>posterior funiculus</b> (gracilis and cuneatus, the PCML) and the posterior horns, plus nucleus gracilis and cuneatus in the caudal medulla.','Occlusion: loss of vibration and position sense below the lesion on the same side.']},
+ vaso:{n:'Arterial vasocorona',g:'sp',c:'#b8f28a',r:.025,terr:[['c7','vaso'],['t10','vaso'],['l4','vaso']],art:'dual',
+  p:[-7.5,-10,-12.5,-15,-19,-21].map(y=>{const r=cordR(y)+.05,pts=[];for(let i=0;i<=24;i++){const t=i/24*Math.PI*2;pts.push([r*Math.cos(t),y,AXZ+r*ZS*Math.sin(t)])}return VP(pts,.025,'M')}),
+  b:['A ring of small arteries on the cord surface linking the anterior and posterior spinal arteries.','Supplies the outer rim of the lateral funiculus, so the lateral CST has a dual supply (ASA plus vasocorona).']},
+ seg:{n:'Segmental medullary aa. + artery of Adamkiewicz',g:'sp',c:'#ff9a5c',r:.05,terr:[['t10','asa'],['l4','asa']],
+  p:[VP([[1.35,-8.2,-.7],[.7,-8.3,-.95],[.05,-8.5,-.98]],.035),VP([[2.6,-13,-.2],[.9,-12.8,-.8],[.05,-12.6,-1.1]],.035,'L'),VP([[3.2,-17.9,-.1],[1.5,-17.7,-.6],[.5,-17.0,-1.0],[.05,-16.8,-1.08],[.0,-17.3,-1.1]],.07,'L')],
+  b:['Segmental arteries from the vertebral, intercostal and lumbar arteries that reinforce the ASA along the cord.','The <b>artery of Adamkiewicz</b> (great anterior radicular a.) is the largest, usually on the <b>left</b> between T9 and L2, and feeds the ASA for the lower cord.','Aortic surgery or dissection can cut it off and cause an anterior spinal artery syndrome: paraplegia and bilateral pain and temperature loss, with the posterior columns spared.']},
+ basilar:{n:'Basilar a.',g:'post',c:'#c9a0ff',r:.14,p:[VP([[0,-3.6,-.45],[0,-3.0,-.22],[0,-2.4,.0],[0,-1.8,-.12],[0,-1.35,-.45],[0,-1.1,-.55]],.14,'M')],
+  b:['Formed by the two vertebrals at the pontomedullary junction. It runs up the anterior pons.','The <b>main artery of the pons</b>: paramedian branches to the medial pons and circumferential branches to the lateral pons (AICA and SCA are named ones). <span class="vnote">your notes</span>','Ends at the midbrain by splitting into the two PCAs.','Occlusion of the basilar itself can cause locked-in syndrome.']},
+ ppara:{n:'Pontine paramedian branches',g:'post',c:'#ffd166',r:.03,terr:[['po','ppara']],art:'ppara',
+  p:[[-3.0,-.22],[-2.6,-.05],[-2.2,-.02],[-1.8,-.12]].map(([y,z])=>VP([[0,y,z],[.12,y,z-.45],[.22,y+.04,z-1.05]],.03)),
+  b:['Short branches that dive straight back from the basilar a. into the <b>medial pons</b>.','Supply the basilar pons (CST, corticobulbar fibers, pontine nuclei), the medial lemniscus and the abducens fibers.','Your rule: the <b>corticospinal tract = paramedian branches</b>. <span class="vnote">your notes</span>','Occlusion: medial pontine syndrome. Contralateral hemiparesis and loss of touch and vibration, plus an ipsilateral abducens palsy.']},
+ psc:{n:'Short circumferential branches',g:'post',c:'#ff9a5c',r:.03,terr:[['po','psc']],
+  p:[[-2.8,-.15],[-2.0,-.05]].map(([y,z])=>VP([[0,y,z],[.75,y,-.12],[1.3,y,-.6]],.03)),
+  b:['Wrap partway around the pons to supply its <b>anterolateral</b> part, the lateral basilar pons.']},
+ plc:{n:'Long circumferential branches',g:'post',c:'#ff8fb5',r:.035,terr:[['po','plc']],art:'pcirc',
+  p:[[-2.55,-.02],[-1.85,-.1]].map(([y,z])=>VP([[0,y,z],[1.0,y,-.15],[1.78,y,-1.0],[1.6,y+.1,-2.1],[1.0,y+.15,-2.6]],.035)),
+  b:['Wrap around to the <b>lateral and posterior pons</b> (the tegmentum): the ALS, the lateral medial lemniscus and cranial nerve nuclei. <span class="vnote">your notes</span>','AICA (caudal lateral pons) and SCA (rostral lateral pons) are the named long circumferential branches.']},
+ aica:{n:'Anterior inferior cerebellar a. (AICA)',g:'post',c:'#ffb3cf',r:.06,cb:['aica'],
+  p:[VP([[0,-3.2,-.3],[.9,-3.3,-.45],[1.6,-3.4,-1.2],[2.3,-3.55,-2.5],[3.2,-3.5,-3.8]])],
+  b:['A named circumferential branch of the lower basilar a. It supplies the <b>caudal lateral pons only</b>. <span class="vnote">your notes</span>','Also the anterior inferior cerebellum and, through the labyrinthine a., the inner ear.','Occlusion: lateral pontine syndrome, like Wallenberg but with facial weakness and hearing loss.']},
+ sca:{n:'Superior cerebellar a. (SCA)',g:'post',c:'#9be8ff',r:.07,cb:['sca'],
+  p:[VP([[0,-1.35,-.45],[.8,-1.4,-.65],[1.55,-1.45,-1.4],[1.7,-1.45,-2.5],[2.0,-1.25,-3.6],[2.6,-1.05,-4.6]])],
+  b:['Leaves the basilar just below its tip and wraps around the rostral pons and midbrain to the <b>superior cerebellum</b>. <span class="vnote">your notes</span>','Also the superior cerebellar peduncle and the rostral lateral pons.','CN III exits between the PCA and the SCA.']},
+ pca:{n:'Posterior cerebral a. (PCA)',g:'post',c:'#6fb7ff',r:.1,cx:['pca'],
+  p:[VP([[0,-1.1,-.55],[.7,-1.0,-.6],[1.25,-.95,-.85]],.1),VP([[1.25,-.95,-.85],[1.6,-.8,-1.6],[1.75,-.55,-2.6],[1.7,-.2,-3.9],[1.4,.3,-5.6],[.7,1.0,-7.3]],.09),
+     VP([[1.75,-.55,-2.6],[2.8,-1.0,-2.4],[3.9,-1.5,-1.0]],.05),VP([[1.5,.1,-5.0],[.45,2.0,-5.6],[.35,3.4,-5.1]],.05)],
+  b:['Formed at the basilar tip. It curves around the midbrain to the occipital lobe and the inferior and medial temporal lobe. <span class="vnote">your notes</span>','Through small branches it also supplies the <b>midbrain</b> and the <b>thalamus</b> (3 arteries to the thalamus).','Occlusion: contralateral homonymous hemianopia, often with macular sparing.']},
+ mbp:{n:'PCA paramedian branches (midbrain)',g:'post',c:'#ffd166',r:.03,terr:[['mb','mbp']],art:'mbpara',
+  p:[VP([[.3,-1.08,-.58],[.25,-.85,-1.0],[.2,-.5,-1.3]],.03),VP([[.65,-1.02,-.62],[.55,-.8,-1.05],[.45,-.45,-1.35]],.03)],
+  b:['From the first part of the PCA and the basilar tip, through the interpeduncular fossa.','Supply the medial midbrain: the <b>crus cerebri</b> (CST in its middle third), the CN III nucleus and fibers, red nucleus and substantia nigra.','The midbrain motor pathway runs in this territory. <span class="vnote">your notes</span>','Occlusion: Weber syndrome.']},
+ quad:{n:'Quadrigeminal a.',g:'post',c:'#6fb7ff',r:.035,terr:[['mb','quad']],art:'quad',
+  p:[VP([[1.2,-.95,-.9],[1.3,-.85,-1.7],[1.0,-.7,-2.4],[.4,-.5,-2.6]],.035)],
+  b:['A small PCA branch that <b>wraps posteriorly</b> around the midbrain to the colliculi. <span class="vnote">your notes</span>','The key artery for the midbrain tegmentum: it supplies the medial lemniscus <b>and</b> the ALS here, so both somatosensory pathways share it at this level.']},
+ tper:{n:'Thalamoperforating aa.',g:'post',c:'#ffd166',r:.03,terr:[['ic','tper']],show:['thal'],
+  p:[VP([[.2,-1.07,-.6],[.22,-.4,-.85],[.4,.4,-.95],[.55,.85,-1.0]],.03)],
+  b:['Thalamus artery 1 of 3. From the first part of the PCA into the posterior perforated substance.','Supply the <b>medial and anterior thalamus</b>.','Variant: an artery of Percheron feeds both medial thalami, so one occlusion gives a bilateral thalamic stroke (drowsiness or coma, vertical gaze palsy).']},
+ tgen:{n:'Thalamogeniculate aa.',g:'post',c:'#ff8fb5',r:.03,terr:[['ic','tgen']],art:'thg',show:['thal'],
+  p:[VP([[1.65,-.75,-1.8],[1.5,0,-1.75],[1.35,.55,-1.7],[1.2,.95,-1.6]],.03)],
+  b:['Thalamus artery 2 of 3. From the PCA behind the midbrain.','Supply the <b>lateral thalamus, including VPL</b> (and VPM), where the PCML and ALS both synapse.','Occlusion: contralateral loss of all somatosensation, which can later become Dejerine-Roussy thalamic pain.']},
+ pch:{n:'Posterior choroidal aa.',g:'post',c:'#6fb7ff',r:.03,terr:[['ic','pch']],show:['thal'],
+  p:[VP([[1.75,-.5,-2.7],[1.3,.1,-2.75],[.85,.75,-2.6],[.6,1.25,-2.3]],.03)],
+  b:['Thalamus artery 3 of 3. From the PCA, running to the choroid plexus of the third and lateral ventricles.','Supply the <b>posterior thalamus</b>: pulvinar, LGN and posterior dorsal thalamus.']}
+};
+const VSET={cow:{n:'Circle of Willis',ids:['ica','acom','aca','mca','pcom','pca','basilar']},thal:{n:'Thalamus: 3 arteries',ids:['tper','tgen','pch']},pons:{n:'Pons: basilar branches',ids:['basilar','ppara','psc','plc','aica','sca']},
+ mbset:{n:'Midbrain',ids:['mbp','quad','pca']},med:{n:'Medulla',ids:['vert','pica','asa','psa']},cord:{n:'Spinal cord',ids:['asa','psa','vaso','seg']},ic:{n:'Internal capsule',ids:['lsa','ach']}};
+const VGRP=[['ant','Carotid (anterior) circulation','#ff8fb5'],['post','Vertebrobasilar (posterior) circulation','#6fb7ff'],['sp','Spinal cord','#ffd166']];
+const VCASE={'During aortic surgery':['seg','asa'],'Tongue deviation':['asa'],'Hoarse and dizzy':['pica','vert'],'Eye that will not abduct':['ppara'],'Down and out':['mbp'],'Pure motor stroke':['lsa'],'Weak and numb, all at once':['lsa'],'Half the view missing':['ach'],'Burning months later':['tgen'],'Weak leg, normal arm':['aca'],'Weak, numb arm':['mcas']};
+const CXC={aca:'#b8f28a',mcas:'#ffd166',mcai:'#ff8fb5',pca:'#6fb7ff'},CBC={pica:'#ff8fb5',aica:'#ffb3cf',sca:'#9be8ff'};
+const CXN={aca:'ACA',mcas:'MCA superior trunk',mcai:'MCA inferior trunk',pca:'PCA',pica:'PICA',aica:'AICA',sca:'SCA'};
+/* cortex territory of a point on the hemisphere (schematic) */
+function cortT(x,y,z){const a=Math.abs(x);
+  if(z<-5.2||(y<.2&&z<-.5)||(y<-1.6&&z<1))return 'pca';
+  if((a<1.0&&z>-4.6)||(a<2.4&&y>6.0&&z>-4.6)||(a<1.6&&y<1&&z>2))return 'aca';
+  return y>1.2-.25*z?'mcas':'mcai'}
+const cortMaj=t=>t==='mcas'||t==='mcai'?'mca':t;
+function cereT(x,y,z){return y>-2.2?'sca':(z>-4.2&&Math.abs(x)>1.6)?'aica':'pica'}
+const VQ={on:null,item:null,pick:null,right:0,n:0};
+/* Injected specimen: Leigha's photogrammetry brain with the ACA (yellow), MCA (red) and PCA (blue) injected.
+   Decimated from 7.7M to 232k faces and moved into this frame by tools in the PR notes. Extra vertex values:
+   dye (1 ACA, 2 MCA, 3 PCA where dye shows), terr (territory spread from the nearest dye), ws (1 = border between two territories). */
+const SPEC={url:'specimens/mwu-24-023.ply',n:'Injected brain (MWU 24-023)'};
+const VST={sel:null,set:null,all:false,brain:HAS_SPEC?'spec':'drawn',labels:false,built:false,open:{},caseOpen:{},spec:[]};
+let V=null;
+function vsBuild(){if(V)return V;const stage=$('#vsscr .stage');
+  const rd=new THREE.WebGLRenderer({antialias:true});rd.setPixelRatio(Math.min(devicePixelRatio,2));stage.appendChild(rd.domElement);
+  const lr=new CSS2DRenderer();lr.domElement.id='vslab';stage.appendChild(lr.domElement);
+  const sc=new THREE.Scene();sc.background=new THREE.Color(BG);
+  const cm=new THREE.PerspectiveCamera(36,1,.1,300);cm.position.set(19,3,19);
+  const oc=new OrbitControls(cm,rd.domElement);oc.target.set(0,1,-.8);oc.enableDamping=true;oc.minDistance=3;oc.maxDistance=90;
+  sc.add(new THREE.AmbientLight(0xffffff,.9));const d1=new THREE.DirectionalLight(0xffffff,1.4);d1.position.set(6,10,9);sc.add(d1);const d2=new THREE.DirectionalLight(0xffffff,.5);d2.position.set(-6,-8,-6);sc.add(d2);
+  const ctx=V={rd,lr,sc,cm,oc,stage,specLoaded:false,vm:{},lab:{},brain:[],cereb:null,lvl:new THREE.Group(),spec:new THREE.Group(),ghost:new THREE.Group(),run:false};
+  sc.add(ctx.lvl,ctx.spec,ctx.ghost);
+  /* brain: D-shaped hemispheres + temporal lobes (vertex colors carry the cortical territories) */
+  const brainMat=new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide});
+  const wob=(v,a,f)=>v.multiplyScalar(1+a*Math.sin(v.x*f)*Math.sin(v.y*f*1.3+1)*Math.sin(v.z*f*.9+2));
+  const mkHemi=s=>{const g=new THREE.SphereGeometry(1,128,96),p=g.attributes.position,v=new THREE.Vector3();
+    for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);wob(v,.03,13);const lx=v.x<0?-2.7*Math.pow(-v.x,.3):3.6*Math.pow(v.x,.85);p.setXYZ(i,s*(2.8+lx),3.0+3.9*v.y,-.5+7.8*v.z)}
+    g.computeVertexNormals();return g};
+  const mkEll=(c,r,amp,f)=>{const g=new THREE.SphereGeometry(1,64,48),p=g.attributes.position,v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);wob(v,amp,f);p.setXYZ(i,c[0]+r[0]*v.x,c[1]+r[1]*v.y,c[2]+r[2]*v.z)}g.computeVertexNormals();return g};
+  for(const s of[-1,1]){for(const g of[mkHemi(s),mkEll([s*3.9,-1.4,.8],[1.9,1.5,3.6],.04,11)]){g.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count*4),4));const m=new THREE.Mesh(g,brainMat);m.renderOrder=2;m.raycast=()=>{};sc.add(m);ctx.brain.push(m)}}
+  {const g=mkEll([0,-2.9,-5.0],[4.6,2.0,2.7],.05,16);g.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count*4),4));const m=new THREE.Mesh(g,brainMat);m.renderOrder=2;m.raycast=()=>{};sc.add(m);ctx.cereb=m}
+  /* brainstem + cord, thalamus, lentiform nucleus */
+  const stem=new THREE.Mesh(new THREE.LatheGeometry(CORD_P.map(([r,y])=>new THREE.Vector2(r,y)),64),ghost(0xf6eefc,.5));stem.scale.z=ZS;stem.position.z=AXZ;stem.raycast=()=>{};ctx.ghost.add(stem);
+  const deep=ghost(0xffe9f4,.55);for(const s of[-1,1]){for(const [c,r] of [[[s*.85,1.0,-1.3],[.75,.7,1.4]],[[s*2.4,.9,.3],[.8,.9,1.5]]]){const m=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),deep);m.position.set(...c);m.scale.set(...r);m.raycast=()=>{};ctx.ghost.add(m)}}
+  const deepLab=[['Thalamus',[.85,1.9,-1.3],'thal'],['Internal capsule (posterior limb)',[1.65,1.7,-.4],'ic'],['Lentiform nucleus',[2.6,1.9,.6],'ic'],['Midbrain',[-1.1,-.6,-1.5],'mb'],['Pons',[-1.8,-2.4,-1.2],'po'],['Medulla',[-1.1,-4.6,-1.5],'med'],['Cerebellum',[-3.2,-2.6,-6.6],'cb'],['C7',[-.8,-9.5,-1.5],'cord'],['T10',[-.7,-17.5,-1.5],'cord'],['L4',[-.75,-21.3,-1.5],'cord']];
+  ctx.deep=deepLab.map(([t,p,k])=>{const o=label(t,'vlvl',new THREE.Vector3(...p),[1,.5]);o.userData.k=k;sc.add(o);return o});
+  /* vessels */
+  const capG=new THREE.SphereGeometry(1,12,8);
+  for(const [id,v] of Object.entries(VS)){const mat=new THREE.MeshStandardMaterial({color:VGC[v.g],emissive:0x000000,roughness:.45,transparent:true,opacity:1});const grp=new THREE.Group();grp.userData.vid=id;
+    for(const P_ of v.p){const sides=P_.m==='M'||P_.m==='L'?[1]:[1,-1];for(const s of sides){const pts=P_.pts.map(([x,y,z])=>new THREE.Vector3(s*x,y,z)),r=P_.r||v.r;
+      const tm=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),Math.max(16,pts.length*14),r,10,false),mat);tm.userData.vid=id;grp.add(tm);const sf=v.cx&&pts.some(q=>Math.abs(q.x)>3.6||q.y>5.5||q.z<-4.5);tm.userData.sf=sf;
+      for(const q of[pts[0],pts[pts.length-1]]){const c=new THREE.Mesh(capG,mat);c.position.copy(q);c.scale.setScalar(r);c.userData.vid=id;c.userData.sf=sf;grp.add(c)}}}
+    sc.add(grp);ctx.vm[id]={grp,mat};
+    const P0=v.p[0].pts,a=v.a||P0[Math.floor(P0.length/2)],o=label(v.n,'vlab',new THREE.Vector3(...a)),el=o.element;el.style.setProperty('--vc',v.c);o.visible=false;sc.add(o);ctx.lab[id]=o}
+  /* level rings for the cross sections the selected vessel supplies */
+  const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let down=null;
+  const hit=e=>{const r=rd.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cm);
+    const objs=[];for(const [id,{grp}] of Object.entries(ctx.vm))if(grp.visible&&(!vsActive().size||vsActive().has(id)||!VQ.on))objs.push(...grp.children);const h=ray.intersectObjects(objs,false)[0];return h?.object.userData.vid};
+  const tip=document.createElement('div');tip.className='vlab';tip.style.cssText='position:absolute;pointer-events:none;display:none;z-index:4';stage.appendChild(tip);
+  rd.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+  rd.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;down=null;if(VQ.on)return;const id=hit(e);if(id)vsPick(id)});
+  rd.domElement.addEventListener('pointermove',e=>{if(e.buttons||VQ.on){tip.style.display='none';return}const id=hit(e);if(!id){tip.style.display='none';rd.domElement.style.cursor='';return}
+    const r=stage.getBoundingClientRect();tip.textContent=VS[id].n;tip.style.setProperty('--vc',VS[id].c);tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+10)+'px';tip.style.display='block';rd.domElement.style.cursor='pointer'});
+  rd.domElement.addEventListener('pointerleave',()=>{tip.style.display='none'});
+  new ResizeObserver(()=>vsSize()).observe(stage);vsSize();vsPaint();return V}
+const VGC={ant:'#ff8fb5',post:'#6fb7ff',sp:'#ffd166'};
+function vsSize(){if(!V)return;const w=V.stage.clientWidth,h=V.stage.clientHeight;if(!w||!h)return;V.rd.setSize(w,h);V.lr.setSize(w,h);V.cm.aspect=w/h;V.cm.updateProjectionMatrix()}
+function vsActive(){if(VQ.on==='name'&&VQ.item)return new Set([VQ.item.id]);if(VST.set)return new Set(VSET[VST.set].ids);return new Set(VST.sel?[VST.sel]:[])}
+function vsLoop(){if(!V||SCR!=='vessels'){if(V)V.run=false;return}requestAnimationFrame(vsLoop);
+  if(V.goal){const g=V.goal,dv=g.t.clone().sub(V.oc.target).multiplyScalar(.08);V.oc.target.add(dv);const want=g.t.clone().add(g.o),dp=want.sub(V.cm.position).multiplyScalar(.08);V.cm.position.add(dp);if(dv.length()+dp.length()<.003)V.goal=null}
+  V.oc.update();V.rd.render(V.sc,V.cm);V.lr.render(V.sc,V.cm)}
+function vsView(k){const T={side:[[0,1,-.8],[17,5,14]],base:[[0,-.6,-.5],[2,-16,4]],back:[[0,-2,-1.5],[-8,3,-18]],stem:[[0,-8,-1.2],[12,-4,14]],cord:[[0,-14,-1.2],[14,-12,12]],top:[[0,3,-.5],[0,24,2]]}[k];if(!T)return;
+  V.goal={t:new THREE.Vector3(...T[0]),o:new THREE.Vector3(...T[1])}}
+/* paint vessels, cortex and cerebellum to match the selection */
+function vsPaint(){if(!V)return;const act=vsActive(),any=act.size>0,quiz=VQ.on==='name';
+  for(const [id,{grp,mat}] of Object.entries(V.vm)){const on=act.has(id),v=VS[id];
+    mat.color.set(on&&!quiz?v.c:on?'#ffffff':VGC[v.g]);mat.emissive.set(on?(quiz?'#bba8ff':v.c):'#000000');mat.emissiveIntensity=on?.45:0;mat.opacity=!any||on?1:.13;mat.depthWrite=!any||on;
+    grp.renderOrder=on?3:1;const hideSf=!quiz&&VST.brain==='spec'&&V.spec.children.length>0;grp.children.forEach(m=>m.visible=!(hideSf&&m.userData.sf));const L=V.lab[id];L.visible=!quiz&&((on&&(act.size===1||VST.labels))||(!any&&VST.labels));L.element.classList.toggle('sel',on);}
+  const cxs=new Set(),cbs=new Set();for(const id of act){(VS[id].cx||[]).forEach(t=>cxs.add(t));(VS[id].cb||[]).forEach(t=>cbs.add(t))}
+  const tint=(m,fn,set,cols)=>{const p=m.geometry.attributes.position,c=m.geometry.attributes.color,col=new THREE.Color();
+    for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),t=fn(x,y,z);let r=.88,g=.82,b=1,a=.1;
+      const lit=!quiz&&(VST.all||set.has(t));if(lit){col.set(cols[t]);r=col.r;g=col.g;b=col.b;a=set.size&&!set.has(t)?.12:.5;
+        if(VST.all&&fn===cortT){const mj=cortMaj(t),d=.5;if([[d,0,0],[-d,0,0],[0,d,0],[0,-d,0],[0,0,d],[0,0,-d]].some(([u,w,q])=>cortMaj(fn(x+u,y+w,z+q))!==mj)){r=g=b=1;a=.85}}}
+      c.setXYZW(i,r,g,b,a)}c.needsUpdate=true};
+  const drawn=VST.brain==='drawn',spec=VST.brain==='spec'&&V.spec.children.length>0;
+  V.brain.forEach(m=>{m.visible=drawn;if(drawn)tint(m,cortT,cxs,CXC)});V.cereb.visible=drawn||(spec&&cbs.size>0);if(V.cereb.visible)tint(V.cereb,cereT,cbs,CBC);
+  V.spec.visible=VST.brain==='spec';if(spec)specPaint(act,cxs,quiz);
+  const show=new Set();for(const id of act){(VS[id].terr||[]).forEach(([lk])=>show.add(lk));(VS[id].show||[]).forEach(k=>show.add(k))}
+  V.deep.forEach(o=>{const k=o.userData.k;o.visible=!quiz&&(VST.labels||(any&&(show.has(k)||(k==='med'&&(show.has('cm')||show.has('rm')))||(k==='cb'&&cbs.size>0))))});
+  clearGroup(V.lvl);if(!quiz)for(const lk of show){if(!(lk in VLV))continue;const y=VLV[lk],ic=lk==='ic',r=ic?2.6:cordR(y)+.28;const m=new THREE.Mesh(new THREE.TorusGeometry(1,.035,8,64),new THREE.MeshBasicMaterial({color:0xffc23d,transparent:true,opacity:.85}));
+    m.rotation.x=Math.PI/2;m.scale.set(r,ic?2.1:r*ZS,1);m.position.set(0,y,ic?-.6:AXZ);m.raycast=()=>{};V.lvl.add(m);if(!ic){const o=label(LV[lk].name,'vlvl',new THREE.Vector3(r+.15,y,AXZ),[0,.5]);V.lvl.add(o)}}}
+const SPT=[null,'aca','mca','pca'];
+function specPaint(act,cxs,quiz){const deep=quiz||(act.size>0&&![...act].some(id=>VS[id].cx));
+  for(const o of V.spec.children){const g=o.geometry,c=g.attributes.color,o0=g.userData.c0,p=g.attributes.position,T=g.attributes.terr,W=g.attributes.ws;if(!c||!o0)continue;const col=new THREE.Color();
+    for(let i=0;i<p.count;i++){let r=o0[i*3],gg=o0[i*3+1],b=o0[i*3+2];
+      if(!quiz&&T){let t=SPT[T.getX(i)];if(t==='mca')t=cortT(p.getX(i),p.getY(i),p.getZ(i))==='mcai'?'mcai':'mcas';
+        if(VST.all&&t){if(W.getX(i)){r=gg=b=1}else{col.set(CXC[t]);r=r*.35+col.r*.65;gg=gg*.35+col.g*.65;b=b*.35+col.b*.65}}
+        else if(cxs.size){if(t&&cxs.has(t)){col.set(CXC[t]);r=Math.min(1,r*.55+col.r*.6);gg=Math.min(1,gg*.55+col.g*.6);b=Math.min(1,b*.55+col.b*.6)}else{const l=(r+gg+b)/3*.55;r=gg=b=l}}}
+      c.setXYZ(i,r,gg,b)}c.needsUpdate=true;o.material.opacity=deep?.22:1;o.material.depthWrite=!deep;o.renderOrder=deep?2:0}}
+async function specLoad(files){const {PLYLoader}=await import('three/addons/loaders/PLYLoader.js');const ld=new PLYLoader();ld.setCustomPropertyNameMapping({dye:['dye'],terr:['terr'],ws:['ws']});
+  const add=(geo,name)=>{if(geo.index&&!geo.attributes.normal)geo.computeVertexNormals();const vc=!!geo.attributes.color;if(vc)geo.userData.c0=geo.attributes.color.array.slice();
+    const mat=new THREE.MeshStandardMaterial({color:vc?0xffffff:0xf2d7e6,vertexColors:vc,roughness:.75,transparent:true,side:THREE.DoubleSide});
+    const obj=geo.index?new THREE.Mesh(geo,mat):new THREE.Points(geo,new THREE.PointsMaterial({size:.04,vertexColors:vc,color:vc?0xffffff:0xf2d7e6}));obj.raycast=()=>{};V.spec.add(obj);VST.spec.push(name);return obj};
+  if(!files){const r=await fetch(SPEC.url);if(!r.ok)throw new Error('specimen '+r.status);add(ld.parse(await r.arrayBuffer()),SPEC.n)}
+  else{const tmp=[];for(const f of files)tmp.push(add(ld.parse(await f.arrayBuffer()),f.name));
+    /* files from the computer: fit to the drawn brain (16 units long) */
+    const box=new THREE.Box3();tmp.forEach(o=>box.expandByObject(o));const sz=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3()),k=16/Math.max(sz.x,sz.y,sz.z);
+    tmp.forEach(o=>{o.geometry.translate(-c.x,-c.y,-c.z);o.geometry.scale(k,k,k);o.geometry.translate(0,3,-.5)})}
+  VST.brain='spec';vsPaint();vsPanel()}
+/* one cross section with only the chosen territories shaded */
+const VTC={};
+function vsTerrCanvas(lk,keys,color){const id=lk+keys.join(',');if(VTC[id])return VTC[id];const L=LV[lk],n=192,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),img=g.createImageData(n,n),h=parseInt(color.slice(1),16);
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const u=(i+.5)/n*2-1,v=(j+.5)/n*2-1,t=terrAt(L.kind,u,v);if(!keys.includes(t))continue;const o=(j*n+i)*4;
+    const edge=[[1,0],[0,1],[-1,0],[0,-1]].some(([di,dj])=>!keys.includes(terrAt(L.kind,(i+di+.5)/n*2-1,(j+dj+.5)/n*2-1)));
+    img.data[o]=edge?255:h>>16;img.data[o+1]=edge?255:h>>8&255;img.data[o+2]=edge?255:h&255;img.data[o+3]=edge?235:150}
+  g.putImageData(img,0,0);const base=DIAGC[lk]??=paint(L.kind,L.rx,L.rz),m=document.createElement('canvas');m.width=m.height=512;const mg=m.getContext('2d');mg.drawImage(c,0,0,512,512);mg.globalCompositeOperation='destination-in';mg.drawImage(base,0,0,512,512);
+  const W=320,H=Math.round(W*L.rz/L.rx),out=document.createElement('canvas');out.width=W;out.height=H;const og=out.getContext('2d');og.globalAlpha=.55;og.drawImage(base,0,0,W,H);og.globalAlpha=1;og.drawImage(m,0,0,W,H);return VTC[id]=out}
+/* ---- side panel ---- */
+const vsCaseIds=id=>Object.entries(VCASE).filter(([,ids])=>ids.includes(id)).map(([t])=>t);
+const fillCase=s=>s.replace(/\{S\}/g,'left').replace(/\{O\}/g,'right');
+function vsCard(id){const v=VS[id];const cases=vsCaseIds(id).map(t=>CASES.find(c=>c.t===t)).filter(Boolean);
+  const terr=(v.terr||[]).map(([lk,t],i)=>`<figure><canvas data-vterr="${lk}|${t}|${v.c}"></canvas><figcaption><b>${esc(LV[lk].name.replace(/ \(.*\)/,''))}</b>: ${esc(TN[t])}<br><button data-vs="lvl" data-v="${lk}">Open on the pathways screen</button></figcaption></figure>`).join('');
+  const cx=(v.cx||[]).concat(v.cb||[]);
+  return `<div class="vcard" style="--vc:${v.c}"><h3>${esc(v.n)}</h3><p class="small mut" style="margin:0">${VGRP.find(g=>g[0]===v.g)[1]}</p><ul>${v.b.map(x=>`<li>${x}</li>`).join('')}</ul>
+   ${cx.length?`<p class="small" style="margin:8px 0 0">Lit up on the model: ${cx.map(t=>`<b style="color:${CXC[t]||CBC[t]}">${esc(CXN[t])}</b> territory`).join(', ')}.</p>`:''}
+   ${terr?`<p class="small" style="margin:10px 0 0"><b>Territory by level</b> (anterior is down; the same shading as the slide viewer's Arteries button)</p><div class="vterr">${terr}</div>`:''}
+   ${v.art&&ARTUSED.includes(v.art)?`<div class="row" style="margin-top:10px"><button class="btn" data-vs="art" data-v="${v.art}">Ring the pathway structures it feeds</button></div>`:''}
+   ${cases.length?`<p class="small" style="margin:12px 0 0"><b>Stroke cases</b></p>${cases.map(c=>{const k=c.t,open=VST.caseOpen[k];return `<div class="vcase"><b>${esc(c.t)}</b>: ${esc(fillCase(c.v))}<div class="row" style="margin-top:6px"><button class="btn" data-vs="case" data-v="${esc(k)}">${open?'Hide explanation':'Explain'}</button></div>${open?`<p class="small" style="margin:6px 0 0">${esc(c.n)}</p>`:''}</div>`}).join('')}`:''}</div>`}
+function vsQuizHTML(){if(!VQ.on)return `<div class="grid"><button class="opt" data-vs="quiz" data-v="name">Name the lit vessel</button><button class="opt" data-vs="quiz" data-v="case">Which vessel? (stroke cases)</button></div>`;
+  const it=VQ.item,done=VQ.pick!=null;const q=VQ.on==='name'?'<p><b>Which vessel is lit up (white)?</b> Rotate the model to look.</p>':`<p class="vig" style="font-size:17px">${esc(fillCase(it.c.v))}</p><p><b>Which vessel was blocked?</b></p>`;
+  return `<p class="small mut">Question ${VQ.n} · ${VQ.right} right</p>${q}<div class="choices">${it.o.map((o,i)=>{const ok=o===it.id,sel=VQ.pick===i;return `<button class="ch${done&&ok?' ok':done&&sel?' bad':''}" data-vs="ans" data-v="${i}"${done?' disabled':''}><b>${'ABCD'[i]}</b><span>${esc(VS[o].n)}</span></button>`}).join('')}</div>
+   ${done?`<div class="fb ${it.o[VQ.pick]===it.id?'ok':'bad'}">${it.o[VQ.pick]===it.id?'✓ Right.':'✗ Not quite. It is the '+esc(VS[it.id].n)+'.'}</div>${VQ.on==='case'?`<p class="small">${esc(it.c.n)}</p>`:''}`:''}
+   <div class="row">${done?'<button class="btn" data-vs="qnext">Next question</button>':''}<button class="btn" data-vs="quiz" data-v="">Stop quiz</button></div>`}
+function vsPanel(){const act=vsActive(),side=$('#vsscr .side'),y=side.scrollTop;
+  side.innerHTML=`<h2>Blood supply in 3D</h2><p class="small mut" style="margin:0">Click a vessel on the model or pick one here. Only the chosen vessel lights up, and its territory is shaded on the brain and on the cross sections it feeds.</p>
+   <div class="legend">${VGRP.map(([,t,c])=>`<span><i class="dot" style="background:${c}"></i> ${esc(t)}</span>`).join('')}</div>
+   ${VQ.on?'':`<h3>Groups</h3><div class="vgrp">${Object.entries(VSET).map(([k,s])=>`<button class="${VST.set===k?'on':''}" data-vs="set" data-v="${k}">${esc(s.n)}</button>`).join('')}</div>
+   ${VGRP.map(([g,t,c])=>`<h3>${esc(t)}</h3><div class="vgrp">${Object.entries(VS).filter(([,v])=>v.g===g).map(([id,v])=>`<button class="${act.has(id)?'on':''}" data-vs="pick" data-v="${id}"><i style="background:${v.c}"></i>${esc(v.n)}</button>`).join('')}</div>`).join('')}
+   ${VST.sel&&!VST.set?vsCard(VST.sel):''}
+   ${VST.set?`<div class="vcard"><h3>${esc(VSET[VST.set].n)}</h3><p class="small" style="margin:4px 0 0">Pick one to read about it:</p><div class="vgrp">${VSET[VST.set].ids.map(id=>`<button data-vs="pick" data-v="${id}"><i style="background:${VS[id].c}"></i>${esc(VS[id].n)}</button>`).join('')}</div></div>`:''}`}
+   <h3>Quiz</h3>${vsQuizHTML()}
+   ${VQ.on?'':`<details><summary>Cortex: MCA trunks and watershed diagram</summary><div class="dgbox">${CORTEX_SVG}</div><p class="small">Turn on <b>All territories</b> above the model to see the same zones in 3D, with the watersheds in white.</p></details>
+   ${['vasc','cstvasc','icstroke'].filter(t=>TOPIC[t]).map(t=>`<details><summary>${TOPIC[t].hy?'* ':''}${esc(TOPIC[t].h)}</summary><ul>${TOPIC[t].b.map(x=>`<li>${x}</li>`).join('')}</ul></details>`).join('')}
+   <details${VST.brain==='spec'?' open':''}><summary>Injected specimen</summary>${HAS_SPEC?`<p class="small">A real brain with the arteries injected with dye: <b style="color:#ffd166">yellow = ACA</b>, <b style="color:#ff8fb5">pink = MCA</b>, <b style="color:#6fb7ff">blue = PCA</b>. Pick the ACA, an MCA trunk or the PCA to light up its territory, or turn on <b>All territories</b> to see each territory spread out from the dye, with the borders between them (watershed zones) in white. The edges are patchy because the dyes mix where neighboring territories overlap. ${VST.specErr?'<b>The specimen file did not load.</b>':''}</p>`:''}<p class="small mut">You can also open another .ply mesh from this device to view it in place of the drawn brain (it is not uploaded anywhere).</p>
+    <div class="row"><label class="btn" style="cursor:pointer">Open .ply file<input type="file" accept=".ply" multiple hidden data-vs="ply"></label>${VST.spec.length>(HAS_SPEC?1:0)?'<button class="btn" data-vs="rot" data-v="x">Turn ↻ X</button><button class="btn" data-vs="rot" data-v="y">Turn ↻ Y</button><button class="btn" data-vs="rot" data-v="z">Turn ↻ Z</button><button class="btn" data-vs="specoff">Remove</button>':''}</div>
+    ${VST.spec.length?`<p class="small mut">${VST.spec.map(esc).join(', ')}</p>`:''}</details>`}`;
+  side.querySelectorAll('canvas[data-vterr]').forEach(c=>{const [lk,t,col]=c.dataset.vterr.split('|'),src=vsTerrCanvas(lk,[t],col);c.width=src.width;c.height=src.height;c.getContext('2d').drawImage(src,0,0)});
+  side.scrollTop=y;
+  const tl=$('#vsscr .vtools');if(tl){tl.querySelectorAll('[data-vt]').forEach(b=>{const k=b.dataset.vt;if(k in VST)b.classList.toggle('on',!!VST[k])});tl.querySelectorAll('[data-vb]').forEach(b=>{const on=b.dataset.vb===VST.brain;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}}
+function vsPick(id){VST.set=null;VST.sel=VST.sel===id?null:id;vsPaint();vsPanel();if(VST.sel)$('#vsscr .side .vcard')?.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function vsQuizNext(){VQ.pick=null;VQ.n++;const ids=Object.keys(VS);
+  if(VQ.on==='name'){const id=ids[Math.random()*ids.length|0];VQ.item={id,o:shuffle([id,...shuffle(ids.filter(x=>x!==id)).slice(0,3)])}}
+  else{const t=Object.keys(VCASE)[Math.random()*Object.keys(VCASE).length|0],c=CASES.find(x=>x.t===t),id=VCASE[t][0],pool=[...new Set(Object.values(VCASE).flat())].filter(x=>!VCASE[t].includes(x));VQ.item={id,c,o:shuffle([id,...shuffle(pool).slice(0,3)])}}}
+function vsGoPaths(fn){setScreen('paths');setMode('explore');fn();$('#panel').scrollTop=$('#panel').scrollHeight}
+function renderVS(){const s=$('#vsscr');if(!s.dataset.built){s.dataset.built=1;s.innerHTML=`<div class="stage"><div class="vtools" role="toolbar" aria-label="Model view">
+   <span class="vbm">${HAS_SPEC?'<button data-vb="spec">Injected specimen</button>':''}<button data-vb="drawn">Drawn brain</button><button data-vb="off">No brain</button></span><button data-vt="all">All territories</button><button data-vt="labels">Labels</button>
+   <button data-vv="side">Side</button><button data-vv="base">From below</button><button data-vv="back">Back</button><button data-vv="stem">Brainstem</button><button data-vv="cord">Cord</button><button data-vt="clear">Clear</button></div>
+   <div class="vhint">Drag to turn · scroll to zoom · click a vessel</div></div><aside class="side" aria-live="polite"></aside>`;
+   s.querySelector('.vtools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.vv){vsView(b.dataset.vv);return}if(b.dataset.vb){VST.brain=b.dataset.vb;vsPaint();vsPanel();return}const k=b.dataset.vt;
+     if(k==='clear'){VST.sel=VST.set=null}else{VST[k]=!VST[k];b.setAttribute('aria-pressed',VST[k])}vsPaint();vsPanel()});
+   s.querySelector('.side').addEventListener('change',e=>{const f=e.target.closest('input[data-vs="ply"]');if(f&&f.files.length)specLoad([...f.files]).catch(err=>console.error(err))});
+   s.querySelector('.side').addEventListener('click',e=>{const b=e.target.closest('[data-vs]');if(!b||b.tagName==='INPUT')return;const v=b.dataset.v;
+    switch(b.dataset.vs){case'pick':vsPick(v);return;case'set':VST.sel=null;VST.set=VST.set===v?null:v;break;
+     case'case':VST.caseOpen[v]=!VST.caseOpen[v];break;
+     case'lvl':vsGoPaths(()=>XACT.lvl(v));return;
+     case'art':vsGoPaths(()=>{EX.art=v;exDraw();renderEx()});return;
+     case'quiz':VQ.on=v||null;VST.sel=VST.set=null;VQ.n=0;VQ.right=0;if(VQ.on)vsQuizNext();break;
+     case'ans':if(VQ.pick==null){VQ.pick=+v;if(VQ.item.o[VQ.pick]===VQ.item.id)VQ.right++;if(VQ.on==='case'){VST.set=null;VST.sel=VQ.item.id}}break;
+     case'qnext':VST.sel=null;vsQuizNext();break;
+     case'rot':V.spec.children.filter(o=>!o.geometry.attributes.terr).forEach(o=>{const ax=new THREE.Vector3(v==='x'?1:0,v==='y'?1:0,v==='z'?1:0);o.geometry.translate(0,-3,.5);o.geometry.applyMatrix4(new THREE.Matrix4().makeRotationAxis(ax,Math.PI/2));o.geometry.translate(0,3,-.5)});vsPaint();return;
+     case'specoff':for(const o of V.spec.children.filter(o=>!o.geometry.attributes.terr)){V.spec.remove(o);o.geometry.dispose()}VST.spec=VST.spec.slice(0,HAS_SPEC?1:0);VST.brain=HAS_SPEC?'spec':'drawn';break}
+    vsPaint();vsPanel()})}
+  vsBuild();if(HAS_SPEC&&!V.specLoaded){V.specLoaded=true;specLoad().catch(e=>{console.error(e);VST.brain='drawn';VST.specErr=1;vsPaint();vsPanel()})}vsPanel();vsSize();if(!V.run){V.run=true;requestAnimationFrame(vsLoop)}}
+
 /* ================= screens: one per pathway group. Add a new entry to SCREENS (plus its render function) to add a screen. ================= */
-const SCREENS=[{id:'paths',t:'Ascending & descending pathways'},{id:'reflex',t:'Spinal reflexes'}];
+const SCREENS=[{id:'paths',t:'Ascending & descending pathways'},{id:'reflex',t:'Spinal reflexes'},{id:'vessels',t:'Blood supply 3D'}];
 let SCR='paths';
 $('#scrNav').innerHTML=SCREENS.map(x=>`<button data-s="${x.id}"${x.id===SCR?' class="on"':''}>${esc(x.t)}</button>`).join('');
 $('#scrNav').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(b)setScreen(b.dataset.s)});
 function setScreen(id,noHash){if(!SCREENS.some(x=>x.id===id))id='paths';const was=SCR;SCR=id;
   document.querySelectorAll('#scrNav button').forEach(b=>b.classList.toggle('on',b.dataset.s===id));
   document.body.classList.toggle('scr-rf',id==='reflex');$('#rfscr').hidden=id!=='reflex';
+  document.body.classList.toggle('scr-vs',id==='vessels');$('#vsscr').hidden=id!=='vessels';
   if(!noHash)history.replaceState(null,'',id==='paths'?location.pathname+location.search:'#'+id);
   if(id==='reflex'){if(was!=='reflex'&&curMode==='run')setMode('explore');renderRF()}
+  else if(id==='vessels'){if(was==='paths'&&curMode==='run')setMode('explore');renderVS()}
   else if(was!=='paths'){dispatchEvent(new Event('resize'));setMode(curTab)}}
 /* ---- Spinal reflexes screen ---- */
 const RFK=[['stretchrf','Stretch reflex'],['gtorf','GTO reflex'],['withdraw','Withdrawal + crossed extension'],['spgto','Spindle + GTO']];
@@ -1602,7 +1897,7 @@ function setMode(m){
 $('#modeNav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
 $('#nucLegend').innerHTML='<b style="font-weight:700">Nuclei by pathway</b>'+Object.values(NUC_T).map(t=>`<span><i style="${t.c?`background:${t.c};`:'border:2px dashed #fff;'}${t.ring?`box-shadow:0 0 0 2px ${t.ring};`:''}"></i>${esc(t.n)}</span>`).join('');
 $('#nucBtn').addEventListener('click',e=>{NUCON=!NUCON;e.currentTarget.classList.toggle('on',NUCON);e.currentTarget.setAttribute('aria-pressed',NUCON);buildNuc()});
-renderTeams();applyView();setMode('run');if(location.hash==='#reflex')setScreen('reflex',true);
+renderTeams();applyView();setMode('run');if(location.hash==='#reflex'||location.hash==='#vessels')setScreen(location.hash.slice(1),true);
 }
 </script>
 </body></html>

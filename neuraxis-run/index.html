@@ -1921,7 +1921,7 @@ const PG={
  H2:[[238,414],[204,414],[170,421]], G2:[[206,384],[188,402],[170,421],[146,442],[122,462]], G2s:[[122,462],[104,468],[86,472]],
  L:[[265,256],[340,244],[404,280]], N:[[262,282],[300,362],[366,401]], Mg:[[394,410],[430,420],[468,430]],
  Ls:[[262,278],[312,334],[366,399]], Np:[[120,260],[196,336],[366,410]],
- O:[[705,62],[705,150],[705,240]], Kup:[[250,400],[250,340],[250,283]], Hd:[[250,241],[250,222],[250,201]], Hh:[[250,171],[262,110],[300,30]], Oh:[[705,240],[600,262],[484,290]], Og:[[705,240],[702,404],[566,432]]};
+ O:[[740,62],[740,150],[740,240]], Kup:[[250,400],[250,340],[250,283]], Hd:[[250,241],[250,222],[250,201]], Hh:[[250,171],[262,110],[300,30]], Oh:[[740,240],[620,262],[484,290]], Og:[[740,240],[736,404],[566,432]]};
 /* lesion sites: id -> name, letter, where to draw the letter and the lesion mark, which drawing (tl = T1–L2, sac = S2–S4) */
 const PS={
  A:{n:'Posterior horn',l:'A',x:494,y:64,lx:512,ly:52},B:{n:'Lateral horn',l:'B',x:464,y:108,lx:446,ly:96,lv:['tl','sac']},C:{n:'Anterior horn',l:'C',x:470,y:150,lx:492,ly:166},
@@ -1933,14 +1933,14 @@ const PS={
  K:{n:'Sympathetic chain',l:'K',x:250,y:340,lx:266,ly:340},
  L:{n:'Cardiopulmonary splanchnic n.',l:'L',x:336,y:250,lx:340,ly:232,lv:'tl'},
  M:{n:'Prevertebral ganglion',l:'M',x:380,y:405,lx:380,ly:438,lv:'tl'},N:{n:'Abdominopelvic splanchnic n.',l:'N',x:306,y:352,lx:324,ly:344,lv:'tl'},
- O:{n:'Vagus n. (CN X)',l:'O',x:705,y:150,lx:724,ly:150,lv:'tl'},
+ O:{n:'Vagus n. (CN X)',l:'O',x:740,y:150,lx:726,ly:150,lv:'tl'},
  Ls:{n:'Sacral splanchnic n.',l:'L',x:312,y:332,lx:332,ly:322,lv:'sac'},Ms:{n:'Inferior hypogastric plexus (ganglion)',l:'M',x:380,y:405,lx:380,ly:438,lv:'sac'},
  Np:{n:'Pelvic splanchnic n.',l:'N',x:218,y:340,lx:206,ly:358,lv:'sac'},
  SCG:{n:'Superior cervical ganglion',x:250,y:186,lv:'cv'}};
 const PSLV=lv=>Object.keys(PS).filter(k=>{const v=PS[k].lv;return !v||v===lv||(Array.isArray(v)&&v.includes(lv))});
 /* what each named piece counts as for the lesion lab (pieces not listed here are targets or the far side of a synapse) */
 const PSOF={cA:'A',cB:'B',cC:'C',pr2:'pr',Gs:'G',Gm:'G',Fm:'F',Oh:'O',Og:'O',Kd:'K',Kup:'K',Hd:'K'};
-const PCELL={A:[494,64],B:[464,108],C:[470,150],D:[342,66],J:[250,262],J2:[250,414],M:[380,405],bs:[705,38],vg:[705,98],wH:[482,292],wG:[468,430],SCG:[250,186]};
+const PCELL={A:[494,64],B:[464,108],C:[470,150],D:[342,66],J:[250,262],J2:[250,414],M:[380,405],bs:[740,38],vg:[740,98],wH:[482,292],wG:[468,430],SCG:[250,186]};
 /* pathways. n = neurons: c = component, s = pieces in order ('-x' = run it backwards, {s,a,b} = part of a piece, '@X' = passes through X), cell = cell body, pu = pseudounipolar */
 const PW={
  se:{g:'Somatic',h:'Somatic efferent (LMN)',lv:'both',ic:'SE',t:'Skeletal muscle of the body wall and limbs',n:[{c:'SE',s:['cC','E','sn','Gp','G','Gm'],cell:'C',end:'nmj'}],
@@ -2027,13 +2027,13 @@ const pnGray=t=>t.replace(/#2f2560/g,'#2e323b').replace(/#8c78c0/g,'#8a909c').re
 const PCORD={
  cv:{rx:118,ry:76,t:'Spinal cord, C1–C8 level (C7)',note:'wide oval · big anterior horns for the upper limb · no lateral horn · gracilis + cuneatus',
   g:[[0,-6],[-7,-12],[-15,-32],[-24,-56],[-31,-69],[-39,-66],[-36,-46],[-30,-26],[-42,-12],[-62,2],[-82,18],[-80,38],[-60,50],[-34,48],[-18,36],[-10,18],[0,12]],
-  A:[-27,-46],B:null,C:[-62,28],pin:[-36,-71],eo:[-72,60],sept:1},
+  A:[-24,-34],B:null,C:[-66,24],la:[-31,-54],lc:[-46,32],pin:[-36,-71],eo:[-72,60],sept:1},
  tl:{rx:92,ry:76,t:'Spinal cord, T1–L2 level (T6)',note:'small and round · thin horns · lateral horn (IML) present',
   g:[[0,-6],[-6,-11],[-10,-32],[-13,-56],[-16,-67],[-23,-65],[-21,-46],[-18,-24],[-27,-13],[-46,-7],[-30,4],[-36,16],[-41,34],[-30,44],[-16,37],[-8,20],[0,12]],
-  A:[-17,-44],B:[-38,-6],C:[-32,28],pin:[-22,-73],eo:[-50,63],sept:1},
+  A:[-15,-30],B:[-26,0],C:[-35,22],la:[-17,-54],lb:[-44,-8],lc:[-27,36],pin:[-22,-73],eo:[-50,63],sept:1},
  sac:{rx:80,ry:70,t:'Spinal cord, S2–S4 level (S3)',note:'small · mostly gray matter, thin rim of white · tiny lateral horn region',
   g:[[0,-6],[-10,-12],[-20,-34],[-28,-56],[-38,-63],[-47,-52],[-45,-32],[-50,-16],[-58,-2],[-63,20],[-55,44],[-37,53],[-18,43],[-8,22],[0,12]],
-  A:[-32,-40],B:[-50,-8],C:[-42,26],pin:[-42,-60],eo:[-52,53]}};
+  A:[-28,-32],B:[-44,-8],C:[-48,24],la:[-37,-50],lb:[-58,-1],lc:[-32,38],pin:[-42,-60],eo:[-52,53]}};
 const PCX=530,PCY=112;
 function pnSmooth(P){/* closed Catmull-Rom through points */const n=P.length;let d=`M${P[0]}`;
  for(let i=0;i<n;i++){const p0=P[(i-1+n)%n],p1=P[i],p2=P[(i+1)%n],p3=P[(i+2)%n];d+=` C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2}`}return d+'Z'}
@@ -2044,22 +2044,21 @@ function pnCord(lv){const c=PCORD[lv],L=c.g.map(([x,y])=>[PCX+x,PCY+y]),R=c.g.sl
  if(c.sept)for(const k of [-1,1]){const x=PCX+k*(lv==='cv'?14:9);s+=`<path d="M${x},${PCY-c.ry*Math.sqrt(1-((x-PCX)/c.rx)**2)+1} L${x+k*2},${PCY-30}" stroke="#8c78c0" stroke-width="1" stroke-dasharray="3 3"/>`}
  s+=`<path d="${pnSmooth(pts)}" fill="#d6c4ea" fill-opacity=".3" stroke="#bca6dc" stroke-width="1.3"/><circle cx="${PCX}" cy="${PCY+3}" r="2.5" fill="#16181d"/>`;
  s+=`<text x="${PCX}" y="${PCY-c.ry-8}" text-anchor="middle" class="dglv">posterior</text><text x="${PCX}" y="${PCY+c.ry+16}" text-anchor="middle" class="dglv">anterior</text>`;
- if(lv==='cv')s+=`<text x="${PCX+60}" y="${PCY-50}" text-anchor="middle" class="dglv" style="font-size:9px">cuneatus</text><text x="${PCX+4}" y="${PCY-58}" class="dglv" style="font-size:9px">gracilis</text>`;
- return s}
+  return s}
 /* move the horns, root attachments and cell bodies to the drawn level */
 function pnSetLv(lv){const c=PCORD[lv],P=([x,y])=>[PCX+x,PCY+y],A=P(c.A),C=P(c.C),pin=P(c.pin),eo=P(c.eo);
  PG.cA=[pin,[(pin[0]+A[0])/2+4,(pin[1]+A[1])/2],A];PG.cC=[C,[(C[0]+eo[0])/2-4,(C[1]+eo[1])/2],eo];
- if(c.B){const B=P(c.B);PG.cB=[B,[(B[0]+eo[0])/2-10,(B[1]+eo[1])/2],eo];Object.assign(PS.B,{x:B[0],y:B[1],lx:B[0]-18,ly:B[1]-12});PCELL.B=B}
+ if(c.B){const B=P(c.B),lb=P(c.lb);PG.cB=[B,[(B[0]+eo[0])/2-10,(B[1]+eo[1])/2],eo];Object.assign(PS.B,{x:lb[0],y:lb[1],lx:lb[0],ly:lb[1]});PCELL.B=B}
  PG.pr=[pin,[(pin[0]+368)/2,Math.min(pin[1],68)-8],[368,68]];PG.E=[eo,[330,182],[252,134]];
- Object.assign(PS.pr,{tx:(pin[0]+368)/2,ty:Math.min(pin[1],68)-14});Object.assign(PS.A,{x:A[0],y:A[1],lx:A[0]+18,ly:A[1]-12});Object.assign(PS.C,{x:C[0],y:C[1],lx:C[0]+18,ly:C[1]+18});PCELL.A=A;PCELL.C=C}
+ Object.assign(PS.pr,{tx:(pin[0]+368)/2,ty:Math.min(pin[1],68)-14});const la=P(c.la),lc=P(c.lc);Object.assign(PS.A,{x:la[0],y:la[1],lx:la[0],ly:la[1]});Object.assign(PS.C,{x:lc[0],y:lc[1],lx:lc[0],ly:lc[1]});PCELL.A=A;PCELL.C=C}
 function pnBase(lv){pnSetLv(lv);let s=pnCord(lv);
  const nerve=(k,w=7)=>`<path d="${pnD([k])}" fill="none" stroke="#5a4890" stroke-width="${w}" stroke-linecap="round"/>`,gang=(x,y,rx,ry)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#3c2f6c" stroke="#bca6dc" stroke-width="1.4"/>`,arr=(y,up)=>`<path d="M250,${y} l-5,${up?8:-8} M250,${y} l5,${up?8:-8}" stroke="#bca6dc" stroke-width="1.5"/>`;
  for(const k of ['pr','pr2','E','sn','F','Fm','Gp','G','Gs','Gm','H'])s+=nerve(k);
  const chain={tl:[196,470],sac:[198,300],cv:[176,470]}[lv];s+=`<path d="M250,${chain[0]} L250,${chain[1]}" stroke="#5a4890" stroke-width="5" stroke-linecap="round"/>`;
  if(lv==='tl'){s+=nerve('I')+nerve('L')+nerve('N')+nerve('Mg',5)+nerve('O',6)+nerve('Oh',5)+nerve('Og',5)+nerve('H2')+nerve('G2')+nerve('G2s');
   s+=gang(250,414,12,17)+`<text x="86" y="490" class="dglv">anterior ramus + skin, one level below</text>`;
-  s+=`<path d="M688,8 Q705,2 722,8 L718,58 Q705,66 692,58 Z" fill="#3c2f6c" stroke="#bca6dc" stroke-width="1.4"/><text x="684" y="34" text-anchor="end" class="dglv">brainstem</text>`;
-  s+=gang(705,98,8,13)+arr(196,1)+arr(470,0)}
+  s+=`<path d="M723,8 Q740,2 757,8 L753,58 Q740,66 727,58 Z" fill="#3c2f6c" stroke="#bca6dc" stroke-width="1.4"/><text x="719" y="34" text-anchor="end" class="dglv">brainstem</text>`;
+  s+=gang(740,98,8,13)+arr(196,1)+arr(470,0)}
  else if(lv==='sac'){s+=nerve('Ls')+nerve('Np')+nerve('Mg',5)+arr(198,1)+`<text x="258" y="206" class="dglv">from L1–L2</text>`}
  else{s+=nerve('Hd',5)+gang(250,186,11,15)+arr(470,0)+`<text x="258" y="466" class="dglv">from T1–T4, ascending</text><text x="266" y="210" class="dglv">superior cervical ganglion (C1–C4)</text>`;
   s+=`<rect x="270" y="4" width="120" height="26" rx="6" fill="#3b2348" stroke="#ff8fb5" stroke-opacity=".6"/><text x="330" y="21" text-anchor="middle" class="dgt">Head: eye, face, glands</text>`;
@@ -2087,16 +2086,17 @@ function pnNeurons(p,back){const set=back&&p.bk?p.bk:p.n;let s='',i=0;
   if(n.cell&&!n.nc){const [x,y]=PCELL[n.cell];s+=pnCellSVG(x,y,col,n.pu)}}
  return s}
 /* names printed beside the letters (hidden in Label it yourself) */
-const PSN={A:(x,y)=>({x:x-12,y:y+4,a:'end',t:'posterior horn'}),B:(x,y)=>({x:x-12,y:y+4,a:'end',t:'lateral horn'}),C:(x,y)=>({x:x+12,y:y+4,t:'anterior horn'}),
+const pnHorn=(t,dy)=>(x,y,lv)=>({x:PCX+PCORD[lv].rx+8,y:PCY+dy+4,t,lead:[2*PCX-x,y]});
+const PSN={A:pnHorn('posterior horn',-44),B:pnHorn('lateral horn',-6),C:pnHorn('anterior horn',34),
  D:{x:328,y:50,a:'end',t:'posterior root ganglion'},E:{x:324,y:192,a:'end',t:'anterior root'},F:{x:172,y:140,t:'posterior ramus'},G:{x:100,y:244,a:'end',t:'anterior ramus'},
  H:{x:178,y:286,a:'middle',t:'gray ramus'},I:{x:244,y:206,t:'white ramus'},J:(x,y,lv)=>({x:240,y:306,a:'end',t:lv==='cv'?'cervical chain ganglion':'chain ganglion'}),
  K:(x,y)=>({x:238,y:y+4,a:'end',t:'sympathetic chain'}),L:{x:354,y:212,t:'cardiopulmonary|splanchnic n.'},M:{x:366,y:442,a:'end',t:'prevertebral ganglion'},
- N:{x:338,y:348,t:'abdominopelvic splanchnic n.'},O:{x:724,y:170,a:'middle',t:'vagus (CN X)'},Ls:{x:346,y:326,t:'sacral splanchnic n.'},
+ N:{x:338,y:348,t:'abdominopelvic splanchnic n.'},O:{x:732,y:190,a:'end',t:'vagus (CN X)'},Ls:{x:346,y:326,t:'sacral splanchnic n.'},
  Ms:{x:366,y:442,a:'end',t:'inferior hypogastric plexus'},Np:{x:220,y:362,t:'pelvic splanchnic n.'}};
 function pnLetters(lv,quiz){let s='';
  for(const k of PSLV(lv)){const q=pnPos(k,lv);
-  if(q.l){const x=q.lx??q.x,y=q.ly??q.y,r=k==='A'||k==='B'||k==='C'?8:9;s+=`<g class="pnlet"><circle cx="${x}" cy="${y}" r="${r}" fill="#f6eefc" stroke="#170f2e" stroke-width="1.5"/><text x="${x}" y="${y+4}" text-anchor="middle" class="dgq" style="font-size:${r*1.3}px">${q.l}</text></g>`
-   if(!quiz){const o=PSN[k]||{},L=typeof o==='function'?o(x,y,lv):o;if(L.t)s+=`<text x="${L.x}" y="${L.y}" text-anchor="${L.a||'start'}" class="pnname">${L.t.split('|').map((t,i)=>`<tspan x="${L.x}" dy="${i?11:0}">${esc(t)}</tspan>`).join('')}</text>`}}
+  if(q.l){const x=q.lx??q.x,y=q.ly??q.y,r=k==='A'||k==='B'||k==='C'?7:9;s+=`<g class="pnlet"><circle cx="${x}" cy="${y}" r="${r}" fill="#f6eefc" stroke="#170f2e" stroke-width="1.5"/><text x="${x}" y="${y+4}" text-anchor="middle" class="dgq" style="font-size:${r*1.3}px">${q.l}</text></g>`
+   if(!quiz){const o=PSN[k]||{},L=typeof o==='function'?o(x,y,lv):o;if(L.lead)s+=`<path d="M${L.lead[0]},${L.lead[1]} L${L.x-4},${L.y-4}" stroke="#f6eefc" stroke-width="1" stroke-opacity=".7"/><circle cx="${L.lead[0]}" cy="${L.lead[1]}" r="2.5" fill="#f6eefc"/>`;if(L.t)s+=`<text x="${L.x}" y="${L.y}" text-anchor="${L.a||'start'}" class="pnname">${L.t.split('|').map((t,i)=>`<tspan x="${L.x}" dy="${i?11:0}">${esc(t)}</tspan>`).join('')}</text>`}}
   else if(q.t&&!quiz)s+=`<text x="${q.tx}" y="${q.ty}" text-anchor="middle" class="dglv">${q.t}</text>`}
  return s}
 const PHK={K:['K','Kd'],pr:['pr','pr2'],O:['O','Oh','Og']};
@@ -2116,28 +2116,48 @@ function pnSVG(){const lv=PN.lv,m=PN.mode;let s=pnBase(lv);
 const PNLEG=`<p class="small mut dgleg"><span style="color:${PNC.SE}">violet = somatic efferent (LMN)</span> · <span style="color:${PNC.SA}">teal = somatic afferent</span> · <span style="color:${PNC.SY}">pink = sympathetic</span> · <span style="color:${PNC.PA}">blue = parasympathetic</span> · <span style="color:${PNC.VAP}">orange = visceral pain</span> · <span style="color:${PNC.VAN}">green = visceral non-pain</span> · solid = preganglionic, dashed = postganglionic · ✱ cell body (motor) · ● on a stalk = pseudounipolar cell body · ○ = synapse</p>`;
 /* referred pain: organ -> answers. src 'key' = the answer key in the lecture slides; 'add' = standard answer added here */
 const PORG={
- stomach:{h:'Stomach',src:'key',fol:'Sympathetic',nerve:'Greater splanchnic n. → celiac ganglion',lv:'T5–T9',band:[5,9],der:'Nipple (T5) to just above the umbilicus (T9): epigastric',q:'Upper left',qd:[150,190]},
- duod:{h:'Duodenum (proximal)',src:'add',fol:'Sympathetic',nerve:'Greater splanchnic n. → celiac ganglion',lv:'T5–T9',band:[5,9],der:'Epigastric region',q:'Upper right',qd:[90,182]},
- gb:{h:'Gallbladder / liver',src:'add',fol:'Sympathetic',nerve:'Greater splanchnic n. → celiac ganglion',lv:'T5–T9',band:[5,9],der:'Epigastric region; right shoulder (C3–C5) if the diaphragm’s phrenic n. is irritated',q:'Upper right',qd:[84,176],extra:'C'},
- app:{h:'Appendix',src:'key',fol:'Sympathetic',nerve:'Lesser splanchnic n. → superior mesenteric ganglion',lv:'T10–T11',band:[10,11],der:'Umbilicus (periumbilical)',q:'Lower right (McBurney’s point once the parietal peritoneum is irritated)',qd:[80,228]},
- kid:{h:'Kidney',src:'key',fol:'Sympathetic (the kidney has sympathetic innervation only)',nerve:'Lesser, least and 1st lumbar splanchnic nn. → renal plexus',lv:'T10–L1',band:[10,13],der:'Between the umbilicus and the groin',q:'Right and left upper',qd:[100,186]},
- sig:{h:'Sigmoid colon (distal)',src:'key',fol:'Parasympathetic (the hindgut exception)',nerve:'Pelvic splanchnic nn. → inferior hypogastric plexus',lv:'S2–S4',band:['S'],der:'Perineum',q:'Lower left',qd:[122,234]},
- heart:{h:'Heart',src:'add',fol:'Sympathetic',nerve:'Cardiopulmonary splanchnic nn. (synapse in the chain)',lv:'T1–T4',band:[1,4],der:'Upper chest and the inner (medial) arm, usually on the left',q:'(thorax)',qd:[112,124],extra:'arm'},
- lung:{h:'Lung and pleura',src:'key',fol:'Lung: neither. Its visceral afferents are non-pain only, via CN X',nerve:'Parietal pleura: somatic intercostal nn. (sharp, local) and phrenic nn. (mediastinal + diaphragmatic pleura)',lv:'C3–C5 (phrenic)',band:['C'],der:'Shoulder and base of the neck (C3–C5), from the phrenic nn.',q:'(thorax)',qd:[86,120]}};
+ stomach:{h:'Stomach',src:'key',fol:'Sympathetic',nerve:'Greater splanchnic n. → celiac ganglion',lv:'T5–T9',band:[5,9],der:'Nipple (T5) to just above the umbilicus (T9): epigastric',q:'Upper left',qd:[138,160]},
+ duod:{h:'Duodenum (proximal)',src:'add',fol:'Sympathetic',nerve:'Greater splanchnic n. → celiac ganglion',lv:'T5–T9',band:[5,9],der:'Epigastric region',q:'Upper right',qd:[110,170]},
+ gb:{h:'Gallbladder / liver',src:'add',fol:'Sympathetic',nerve:'Greater splanchnic n. → celiac ganglion',lv:'T5–T9',band:[5,9],der:'Epigastric region; right shoulder (C3–C5) if the diaphragm’s phrenic n. is irritated',q:'Upper right',qd:[102,164],extra:'C'},
+ app:{h:'Appendix',src:'key',fol:'Sympathetic',nerve:'Lesser splanchnic n. → superior mesenteric ganglion',lv:'T10–T11',band:[10,11],der:'Umbilicus (periumbilical)',q:'Lower right (McBurney’s point once the parietal peritoneum is irritated)',qd:[104,220]},
+ kid:{h:'Kidney',src:'key',fol:'Sympathetic (the kidney has sympathetic innervation only)',nerve:'Lesser, least and 1st lumbar splanchnic nn. → renal plexus',lv:'T10–L1',band:[10,13],der:'Between the umbilicus and the groin',q:'Right and left upper',qd:[140,182]},
+ sig:{h:'Sigmoid colon (distal)',src:'key',fol:'Parasympathetic (the hindgut exception)',nerve:'Pelvic splanchnic nn. → inferior hypogastric plexus',lv:'S2–S4',band:['S'],der:'Perineum',q:'Lower left',qd:[136,228]},
+ heart:{h:'Heart',src:'add',fol:'Sympathetic',nerve:'Cardiopulmonary splanchnic nn. (synapse in the chain)',lv:'T1–T4',band:[1,4],der:'Upper chest and the inner (medial) arm, usually on the left',q:'(thorax)',qd:[130,130],extra:'arm'},
+ lung:{h:'Lung and pleura',src:'key',fol:'Lung: neither. Its visceral afferents are non-pain only, via CN X',nerve:'Parietal pleura: somatic intercostal nn. (sharp, local) and phrenic nn. (mediastinal + diaphragmatic pleura)',lv:'C3–C5 (phrenic)',band:['C'],der:'Shoulder and base of the neck (C3–C5), from the phrenic nn.',q:'(thorax)',qd:[104,122]}};
 const PORQ=[['fol','Pain follows which pathway back?'],['nerve','Which nerve carries it?'],['lv','Which spinal cord levels?'],['der','Where is it felt (dermatomes)?']];
 /* body outline (front view), dermatome bands by level */
 const PDY={1:96,2:104,3:114,4:126,5:138,6:150,7:162,8:174,9:186,10:200,11:212,12:226,13:244};
-function pnBody(o,show){let s=`<path d="M100,14 a20,22 0 1 1 -0.1,0 Z M88,56 h24 v12 q30,4 44,18 l14,96 -12,4 -16,-78 -4,74 q8,40 6,60 l-10,150 h-20 l-10,-130 -10,130 h-20 l-10,-150 q-2,-20 6,-60 l-4,-74 -16,78 -12,-4 14,-96 q14,-14 44,-18 Z" fill="#2f2560" stroke="#8c78c0" stroke-width="1.5"/>`;
- const b=o.band;let hl='';
- if(b[0]==='S')hl=`<ellipse cx="100" cy="262" rx="12" ry="10" fill="${PNC.VAP}" fill-opacity=".75"/>`;
- else if(b[0]==='C')hl=`<path d="M86,58 h28 v12 q22,4 34,14 l-10,10 q-18,-10 -38,-10 q-20,0 -38,10 l-10,-10 q12,-10 34,-14 Z" fill="${PNC.VAP}" fill-opacity=".75"/>`;
- else{const y0=PDY[b[0]]-6,y1=PDY[b[1]]+6;hl=`<clipPath id="pnclip"><path d="M60,86 q14,-14 40,-16 q26,2 40,16 l2,70 q8,40 6,60 l-6,50 h-84 l-6,-50 q-2,-20 6,-60 Z"/></clipPath><rect x="40" y="${y0}" width="120" height="${y1-y0}" fill="${PNC.VAP}" fill-opacity=".7" clip-path="url(#pnclip)"/>`;
-  if(o.extra==='arm')hl+=`<path d="M142,92 l12,86 -6,2 -12,-80 Z" fill="${PNC.VAP}" fill-opacity=".7"/>`}
- if(o.extra==='C')hl+=`<path d="M88,70 q-22,4 -34,14 l8,10 q12,-8 26,-10 Z" fill="${PNC.VAP}" fill-opacity=".45"/>`;
- s+=(show?hl:'')+`<path d="M60,200 h80 M100,140 v110" stroke="#f6eefc" stroke-opacity=".35" stroke-dasharray="4 4"/><circle cx="100" cy="200" r="2.5" fill="#f6eefc"/>`;
- s+=`<text x="166" y="128" class="dglv">T4 nipple</text><text x="166" y="203" class="dglv">T10 umbilicus</text><text x="166" y="248" class="dglv">L1 inguinal lig.</text><line x1="132" x2="164" y1="126" y2="126" stroke="#b9add0" stroke-opacity=".4"/><line x1="140" x2="164" y1="200" y2="200" stroke="#b9add0" stroke-opacity=".4"/><line x1="136" x2="164" y1="246" y2="246" stroke="#b9add0" stroke-opacity=".4"/>`;
- s+=`<circle cx="${o.qd[0]}" cy="${o.qd[1]}" r="6" fill="none" stroke="#f6eefc" stroke-width="2"/><text x="${o.qd[0]}" y="${o.qd[1]+4}" text-anchor="middle" style="font:700 8px Barlow;fill:#f6eefc">●</text>`;
- return pnGray(`<svg class="dgsvg" viewBox="0 0 250 420" style="max-width:300px;margin:auto" role="img" aria-label="Where ${esc(o.h)} pain is felt">${s}<text x="12" y="410" class="dglv">patient’s right ← → patient’s left · ○ = organ</text></svg>`)}
+/* dermatome map, front view: bands clipped to the body outline; the organ's levels filled, with a bracket naming them */
+const PBT='M108,60 L108,73 C92,77 77,80 69,91 C64,104 66,118 68,132 C70,150 73,165 72,180 C71,196 67,210 67,226 C67,240 70,250 74,262 L83,412 L104,412 L113,276 C115,268 125,268 127,276 L136,412 L157,412 L166,262 C170,250 173,240 173,226 C173,210 169,196 168,180 C167,165 170,150 172,132 C174,118 176,104 171,91 C163,80 148,77 132,73 L132,60 Z';
+const PBA='M69,91 C55,97 49,112 47,132 L38,210 Q40,226 51,220 L59,150 Q62,134 67,124 Z';
+const PBA2='M171,91 C185,97 191,112 193,132 L202,210 Q200,226 189,220 L181,150 Q178,134 173,124 Z';
+const PDB=[['T2',92,104],['T3',104,116],['T4',116,128],['T5',128,140],['T6',140,152],['T7',152,163],['T8',163,174],['T9',174,185],['T10',185,198],['T11',198,210],['T12',210,222],['L1',222,244]];
+const PDN=l=>l==='L1'?13:+l.slice(1);
+function pnBody(o){const b=o.band,hot=PNC.VAP,on=l=>typeof b[0]==='number'&&PDN(l)>=b[0]&&PDN(l)<=b[1];
+ const band=(y0,y1,d0,d1)=>`M20,${y0} Q120,${y0+d0} 220,${y0} L220,${y1} Q120,${y1+d1} 20,${y1} Z`;
+ let s=`<defs><clipPath id="pnbt"><path d="${PBT}"/></clipPath><clipPath id="pnba"><path d="${PBT}"/><path d="${PBA}"/><path d="${PBA2}"/></clipPath><clipPath id="pnarm"><path d="${PBA2}"/></clipPath></defs>`;
+ s+=`<ellipse cx="120" cy="34" rx="20" ry="24" fill="#2e323b" stroke="#8a909c" stroke-width="1.4"/>`;
+ s+=[PBA,PBA2,PBT].map(d=>`<path d="${d}" fill="#2e323b" stroke="#8a909c" stroke-width="1.4" stroke-linejoin="round"/>`).join('');
+ /* faint band lines, then the filled levels */
+ let g='';for(const [l,y0,y1] of PDB){g+=`<path d="${band(y0,y1,6,l==='L1'?16:6)}" fill="${on(l)?hot:'none'}" fill-opacity=".85" stroke="#c9ccd3" stroke-opacity=".22" stroke-width=".8"/>`}
+ s+=`<g clip-path="url(#pnbt)">${g}</g>`;
+ const cape=b[0]==='C',capeR=o.extra==='C',arm=o.extra==='arm',per=b[0]==='S';
+ if(cape)s+=`<rect x="20" y="62" width="200" height="${92-62}" fill="${hot}" fill-opacity=".85" clip-path="url(#pnba)"/>`;
+ if(capeR)s+=`<rect x="20" y="62" width="100" height="30" fill="${hot}" fill-opacity=".6" clip-path="url(#pnba)"/>`;
+ if(arm)s+=`<path d="M172,122 L186,214" stroke="${hot}" stroke-opacity=".85" stroke-width="12" clip-path="url(#pnarm)"/>`;
+ if(per)s+=`<path d="M108,262 Q120,256 132,262 Q128,274 120,276 Q112,274 108,262 Z" fill="${hot}" fill-opacity=".9"/>`;
+ /* midline, umbilicus, quadrant cross */
+ s+=`<path d="M78,192 h84 M120,128 v120" stroke="#f6eefc" stroke-opacity=".35" stroke-dasharray="3 4"/><circle cx="120" cy="192" r="2.4" fill="#f6eefc"/>`;
+ /* landmarks on the left */
+ s+=[['T4 · nipple',122,98],['T10 · umbilicus',192,116],['L1 · inguinal lig.',236,96]].map(([t,y,x])=>`<line x1="${x}" x2="34" y1="${y}" y2="${y}" stroke="#a9aeb8" stroke-opacity=".45" stroke-dasharray="2 2"/><text x="30" y="${y+3.5}" text-anchor="end" class="dglv" style="font-size:9.5px">${t}</text>`).join('');
+ /* bracket naming the lit levels */
+ const brk=(y0,y1,t)=>`<path d="M206,${y0} h6 V${y1} h-6" fill="none" stroke="${hot}" stroke-width="1.6"/><text x="216" y="${(y0+y1)/2+4}" style="font:700 12px Barlow,sans-serif;fill:${hot}">${t}</text>`;
+ if(typeof b[0]==='number'){const lit=PDB.filter(([l])=>on(l));if(lit.length)s+=brk(lit[0][1],lit[lit.length-1][2]+4,b[0]===b[1]?lit[0][0]:`${lit[0][0]}–${lit[lit.length-1][0]}`)}
+ if(cape)s+=brk(62,92,'C3–C5');if(capeR)s+=`<text x="58" y="72" text-anchor="end" class="dglv" style="font:700 10.5px Barlow,sans-serif;fill:${hot}">C3–C5</text>`;
+ if(arm)s+=`<text x="184" y="238" style="font:700 10.5px Barlow,sans-serif;fill:${hot}">T1, medial arm</text>`;
+ if(per)s+=`<line x1="130" x2="160" y1="270" y2="300" stroke="${hot}" stroke-width="1.4"/><text x="162" y="306" style="font:700 12px Barlow,sans-serif;fill:${hot}">S2–S4 · perineum</text>`;
+ s+=`<circle cx="${o.qd[0]}" cy="${o.qd[1]}" r="6" fill="#16181d" stroke="#f6eefc" stroke-width="2"/><circle cx="${o.qd[0]}" cy="${o.qd[1]}" r="2" fill="#f6eefc"/>`;
+ return `<svg class="dgsvg" viewBox="-58 0 348 430" style="max-width:420px;margin:auto" role="img" aria-label="Dermatome map for ${esc(o.h)} pain">${s}<text x="-54" y="426" class="dglv" style="font-size:9.5px">patient’s right ← → patient’s left · ○ = organ</text></svg>`}
 /* practice questions for this screen */
 const PQ=[
  {q:'A 35-year-old cannot flex or extend his elbow, but sensation is normal. Which functional component is lost, and what kind of neuron carries it?',a:'Somatic efferent; a single multipolar neuron (LMN)',d:['Somatic afferent; a pseudounipolar neuron','Visceral efferent; two multipolar neurons','Visceral afferent; a pseudounipolar neuron'],e:'Movement without sensory loss is somatic efferent: one multipolar LMN from the anterior horn to skeletal muscle.',hy:1},
@@ -2199,7 +2219,7 @@ function renderPN(){const p=PW[PN.pw],m=PN.mode;
   <div class="rftabs" role="tablist">${mt('trace','Trace a pathway')}${mt('label','Label it yourself')}${mt('lesion','Lesion lab')}${mt('ref','Referred pain')}</div>`;
  if(m!=='ref'){stage+=`<div class="row" style="margin-top:8px"><span class="small mut">Drawing:</span>${[['cv','C1–C8 (cervical)'],['tl','T1–L2 (thoracolumbar)'],['sac','S2–S4 (sacral)']].map(([v,t])=>`<button class="chip${PN.lv===v?' on':''}" data-pn="lv" data-v="${v}">${t}</button>`).join('')}</div>`;
   stage+=`<div class="dgbox pnbox">${pnSVG()}</div>${PNLEG}`}
- else stage+=`<div class="dgbox" style="padding:10px">${pnBody(PORG[PN.org],!!PN.oa[PN.org+'der'])}</div><p class="small mut dgleg"><span style="color:${PNC.VAP}">orange = where the pain is felt</span> (shows once you reveal question 4) · dashed cross = quadrants around the umbilicus · ○ = where the organ is</p>`;
+ else stage+=`<div class="dgbox" style="padding:10px">${pnBody(PORG[PN.org])}</div><p class="small mut dgleg"><b style="color:${PNC.VAP}">Orange = the dermatomes where ${esc(PORG[PN.org].h.toLowerCase())} pain is felt (${esc(PORG[PN.org].lv)})</b> · dashed cross = quadrants around the umbilicus · ○ = where the organ is</p>`;
  let side='';
  if(m==='trace'){side+=PWG.map(g=>`<p class="step" style="margin:10px 0 4px">${g}</p><div class="pnpick">${Object.entries(PW).filter(([,x])=>x.g===g).map(([k,x])=>`<button class="opt${k===PN.pw?' on':''}" data-pn="pw" data-v="${k}"><i style="background:${PNC[x.ic]}"></i>${esc(x.h)}${{sac:' <small class="mut">S2–S4</small>',cv:' <small class="mut">C1–C8</small>'}[x.lv]||''}</button>`).join('')}</div>`).join('');
   side+=`<div class="vcard" style="--vc:${PNC[p.ic]}"><h3>${esc(p.h)}</h3><p class="small mut" style="margin:0">${esc(p.t)}</p>${p.bk?`<label class="chk"><input type="checkbox" data-pn="back"${PN.back?' checked':''}> Show the route to the back (posterior ramus)</label>`:''}<ol>${p.st.map(x=>`<li>${x}</li>`).join('')}</ol><p class="small" style="margin:6px 0 0"><b>Effect:</b> ${p.fx}</p></div>`}

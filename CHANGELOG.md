@@ -112,6 +112,12 @@ Grades 4-8 lab that combines Inside the Tadpole, Skull Detective, a Shared Bones
 
 3D pathway pinball for the medical-school Ascending/Descending Pathways lecture (`neuraxis-run/`). Not in the menu, home page, sitemap or offline cache, and set to noindex; only people with the link can find it.
 
+### v8 (Dec 15, 2026)
+- Explore: four spinal reflex drawings with label-it-yourself (muscle spindle and Golgi tendon organ, stretch reflex with reciprocal inhibition, GTO autogenic inhibition, withdrawal with crossed extension) [#59].
+- Motor cortex map: SMA, premotor, M1, parietal areas 5 and 7, and cingulate motor area marked on the 3D brain with Ready, Set, Go labels, plus "layer 4 in, layer 5 out" [#59].
+- CST blood supply: new topic card with the "CST = paramedian branches" rule; midbrain now PCA paramedian branches, internal capsule split into lenticulostriates (superior) and anterior choroidal a. (inferior) [#59].
+- Two new clinical cases (sensorimotor lacune, anterior choroidal syndrome), an internal capsule strokes card, three quiz questions, and a fuller myasthenia gravis note [#59].
+
 ### v7 (Dec 11, 2026)
 - Explore: circle-and-line drawings for PCML, ALS, both together and CST, with numbered cell bodies, the crossing marked, a blood supply column by level, and a label-it-yourself exercise [#58].
 - Cell 1/2/3 (UMN/LMN) tags in the 3D model, labeled pre- and postcentral gyri and paracentral lobule, a "which side is the deficit?" rule, and a stroke-by-artery explorer [#58].

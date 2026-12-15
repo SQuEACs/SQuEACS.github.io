@@ -112,6 +112,9 @@ Grades 4-8 lab that combines Inside the Tadpole, Skull Detective, a Shared Bones
 
 3D pathway pinball for the medical-school Ascending/Descending Pathways lecture (`neuraxis-run/`). Not in the menu, home page, sitemap or offline cache, and set to noindex; only people with the link can find it.
 
+### v11 (Dec 15, 2026)
+- Blood supply 3D: territory colors now match the specimen's dye key (ACA yellow, MCA pink, PCA blue), also on the cortex diagram; "Circle of Willis" shows the vessel ring from below with the brain see-through and labeled; stray blue glare on the frontal lobe no longer counts as PCA [#62].
+
 ### v10 (Dec 15, 2026)
 - New "Blood supply 3D" screen: 27 arteries modeled in 3D, from the circle of Willis to the artery of Adamkiewicz, colored by carotid, vertebrobasilar and spinal circulation. Picking a vessel lights its cortex or cerebellum territory, shows its territory on each cross section (linked to the slide viewer's artery shading), rings the pathway structures it feeds, and lists its stroke cases. Two quizzes: name the lit vessel, and which vessel a stroke case blocked. The default brain on that screen is Leigha's injected specimen (ACA, MCA and PCA dyed), with "All territories" showing each territory spread from the dye and the watersheds in white [#61].
 

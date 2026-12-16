@@ -84,8 +84,8 @@ CT slice game (`inside-the-tadpole.html`, classroom edition `inside-the-tadpole-
 
 Grades 4-8 lab that combines Inside the Tadpole, Skull Detective, a Shared Bones fossil timeline, and Build-a-Chimera into four stations (`anatomy-lab/`). Classroom edition `anatomy-lab/classroom.html` and teacher guide `anatomy-lab/teachers.html`.
 
-### v5 (Dec 2026)
-- Public: listed in the site menu, on the home page and the Open Science games list, and in the sitemap, with a link preview image; search engines may now index it. The classroom edition and teacher guide stay unlisted [#51].
+### v5 (Dec 16, 2026)
+- Public: listed in the site menu, on the home page and the Open Science games list, and in the sitemap, with a link preview image; search engines may now index it. The classroom edition and teacher guide stay unlisted [#50].
 - Ready for the main site: the ZooLights event banner (seal, dates, holiday lights) is gone, and so is the booth-only New explorer button. The notebook's Start over button still clears it. `?plain` links keep working [#50].
 - Teacher guide with verified NGSS codes for grades 4-8 and a table showing where in the lab each standard is met, station-by-station notes, a 60-minute lesson, off-screen activities, misconceptions, key words, and a printable lab record sheet. The lab's main screen links to it: "Teachers: lesson guide and classroom edition" [#50].
 - Classroom edition: lock the level with `?level=4-5` or `?level=6-8`, a Next student button (tap twice) that clears the device's notebook, a separate notebook from the public lab, and no visit counts sent [#50].

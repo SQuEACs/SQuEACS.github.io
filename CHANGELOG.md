@@ -113,3 +113,60 @@ Grades 4-8 lab that combines Inside the Tadpole, Skull Detective, a Shared Bones
 
 ### v1 (Dec 2, 2026)
 - First draft: one example activity per station (Observe, Infer, Explain, Test), grades 4-5 and 6-8 levels, earned chimera parts, and a field notebook [#37].
+
+## Neuraxis Run (unlisted)
+
+3D pathway pinball for the medical-school Ascending/Descending Pathways lecture (`neuraxis-run/`). Not in the menu, home page, sitemap or offline cache, and set to noindex; only people with the link can find it.
+
+### v14 (Dec 15, 2026)
+- Peripheral pathways: new C1–C8 (cervical) drawing with the cervical chain ganglia and superior cervical ganglion, each level's cord drawn to its real shape (C7, T6, S3), the drawing in neutral gray so violet only means efferent, structure names beside the letters (hidden in Label it yourself), and a dermatome map on Referred pain with the affected levels highlighted [#66, #67].
+- New "Peripheral pathways" screen (`#periph`) for the lower motor neuron and the rest of the spinal nerve: an original drawing of one spinal nerve lettered A–O like the lecture's labeling exercise, at T1–L2 and S2–S4. Trace 11 pathways (LMN, somatic afferent, sympathetic routes 1a, 1b, 2a, 2b and sacral, cranial and sacral parasympathetics, visceral pain and non-pain), label it yourself, cut any structure in a lesion lab to see which functional components are lost, and work out referred pain on a body map. 20 practice questions and new topic cards (functional components, sympathetic routes, splanchnic nerves, gut innervation, referred pain, dermatomes, lungs, posterior abdominal wall) [#65].
+
+### v13 (Dec 15, 2026)
+- Smoother on tablets: the Blood supply 3D model only redraws when something changes and uses a lighter pixel ratio, the hidden pathway model pauses on the other screens, and both 3D views recover instead of going blank if the browser drops the graphics context [#64].
+
+### v12 (Dec 15, 2026)
+- Blood supply 3D: the ACA's upper branches stay connected to the A1 and the circle of Willis on the specimen; the "Circle of Willis" group shows just the ring (A1, ACom, ICA, M1, PCom, P1, basilar) from straight below; a ✥ Move button (or right-drag / Shift-drag) slides the model, picking a vessel centers the view on it,, and the Cord and Brainstem views fit on screen. The specimen turns see-through for every vessel or group you pick (fully for deep vessels, half for the ACA, MCA and PCA so their territory still shows), and the MCA trunks, which were hidden, now show [#63].
+
+### v11 (Dec 15, 2026)
+- Blood supply 3D: territory colors now match the specimen's dye key (ACA yellow, MCA pink, PCA blue), also on the cortex diagram; "Circle of Willis" shows the vessel ring from below with the brain see-through and labeled; stray blue glare on the frontal lobe no longer counts as PCA [#62].
+
+### v10 (Dec 15, 2026)
+- New "Blood supply 3D" screen: 27 arteries modeled in 3D, from the circle of Willis to the artery of Adamkiewicz, colored by carotid, vertebrobasilar and spinal circulation. Picking a vessel lights its cortex or cerebellum territory, shows its territory on each cross section (linked to the slide viewer's artery shading), rings the pathway structures it feeds, and lists its stroke cases. Two quizzes: name the lit vessel, and which vessel a stroke case blocked. The default brain on that screen is Leigha's injected specimen (ACA, MCA and PCA dyed), with "All territories" showing each territory spread from the dye and the watersheds in white [#61].
+
+### v9 (Dec 15, 2026)
+- Screens: a switcher in the header splits the app into "Ascending & descending pathways" and a new "Spinal reflexes" screen (reflex drawings, label-it, practice questions, topics). More pathway screens can be added later [#60].
+- Decussation: amber crossing tags on the 3D model, a PCML vs ALS vs CST "where it crosses / which side" table, and a separate root entry zone drawing [#60].
+- Blood supply: artery territories shaded and named on every cross section (Arteries button on the slide viewer), plus a cortex diagram with ACA, MCA superior and inferior trunks, PCA and watershed zones [#60].
+
+### v8 (Dec 15, 2026)
+- Explore: four spinal reflex drawings with label-it-yourself (muscle spindle and Golgi tendon organ, stretch reflex with reciprocal inhibition, GTO autogenic inhibition, withdrawal with crossed extension) [#59].
+- Motor cortex map: SMA, premotor, M1, parietal areas 5 and 7, and cingulate motor area marked on the 3D brain with Ready, Set, Go labels, plus "layer 4 in, layer 5 out" [#59].
+- CST blood supply: new topic card with the "CST = paramedian branches" rule; midbrain now PCA paramedian branches, internal capsule split into lenticulostriates (superior) and anterior choroidal a. (inferior) [#59].
+- Two new clinical cases (sensorimotor lacune, anterior choroidal syndrome), an internal capsule strokes card, three quiz questions, and a fuller myasthenia gravis note [#59].
+
+### v7 (Dec 11, 2026)
+- Explore: circle-and-line drawings for PCML, ALS, both together and CST, with numbered cell bodies, the crossing marked, a blood supply column by level, and a label-it-yourself exercise [#58].
+- Cell 1/2/3 (UMN/LMN) tags in the 3D model, labeled pre- and postcentral gyri and paracentral lobule, a "which side is the deficit?" rule, and a stroke-by-artery explorer [#58].
+- New topic cards: PCML and ALS side by side, vascular supply by level, major radiculopathies, pathway vocabulary [#58].
+
+### v6 (Dec 10, 2026)
+- New original illustrated cross sections at all nine levels (L4, T10, C7, caudal and rostral medulla, pons, midbrain, thalamus and internal capsule), in a colorblind-safe palette: gray matter pale lavender, white matter deep violet, compact tracts darkest, named nuclei lightest with an outline. Every path-colored element (tracts, trails, nucleus overlays, synapse dots, slide markers) now has a dark outline, so teal, pink and purple stay at 5.5:1 contrast or better over the pale gray matter. More real landmarks: substantia gelatinosa, motor neuron pools, internal arcuate fibers, the pyramidal decussation, the folded inferior olive, basilar pons fiber bundles, the genu of VII, red nucleus with CN III fibers, VPL and VPM, and the internal capsule limbs.
+
+### v5 (Dec 8, 2026)
+- Explore: synapse nuclei (gracilis, cuneatus, lamina I, VPL, S1, anterior horn) are enlarged and filled in their tract color in the 3D model and the cross-section viewer; shared PCML/ALS stops get a second-color ring. Follows the pathway, arm/leg and side filters.
+
+### v4 (Dec 8, 2026)
+- Full pathway lists name every synapse nucleus (marked ●), with a one-line synapse summary per pathway and the ALS indirect branch.
+- Explore: clicking a structure only opens its card, so the colored paths stay on. Lesions are added with a button on the Selected card.
+
+### v3 (Dec 8, 2026)
+- Explore & learn: "Full pathways, step by step" lists for PCML, spinothalamic and corticospinal, from receptor or UMN to cortex or muscle, with each synapse, the crossing point, the tracts, the thalamic relay and the cortical target.
+
+### v2 (Dec 8, 2026)
+- Explore & learn: click a nucleus or tract in the cross-section viewer to open its lecture card and drop a lesion, the same as clicking it in the 3D model.
+
+### v1 (Dec 8, 2026)
+- First release. Three levels: Explore & learn, Pinball with recap pop-ups, and a Quiz game with lecture questions tagged by learning objective.
+- Steer the signal ball through PCML, spinothalamic and corticospinal lanes, sink it in the right nucleus and name it; cross-section viewer (drawn diagrams; the stained sections are not published) shows the level at each fork and landing.
+- Topic cards from the lecture notes, with * marking topics commonly tested on COMLEX/USMLE.

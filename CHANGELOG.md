@@ -119,6 +119,10 @@ Grades 4-8 lab that combines Inside the Tadpole, Skull Detective, a Shared Bones
 
 3D pathway pinball for the medical-school Ascending/Descending Pathways lecture (`neuraxis-run/`). Not in the menu, home page, sitemap or offline cache, and set to noindex; only people with the link can find it.
 
+### v15 (Dec 17, 2026)
+- Simpler header: pick the body part from one dropdown, then what to do from a second dropdown that lists that screen's activities (Explore & learn / Pinball / Quiz; label it yourself; vessel quizzes; trace, lesion lab, referred pain). Color nuclei, the slide viewer and the section style moved into a "Display options" menu.
+- Team game is now an option: off by default (one player, one score), tick "Team game" in the header to show Team A–D scores and pass play between teams. It is remembered on that device.
+
 ### v14 (Dec 15, 2026)
 - Peripheral pathways: new C1–C8 (cervical) drawing with the cervical chain ganglia and superior cervical ganglion, each level's cord drawn to its real shape (C7, T6, S3), the drawing in neutral gray so violet only means efferent, structure names beside the letters (hidden in Label it yourself), and a dermatome map on Referred pain with the affected levels highlighted [#66, #67].
 - New "Peripheral pathways" screen (`#periph`) for the lower motor neuron and the rest of the spinal nerve: an original drawing of one spinal nerve lettered A–O like the lecture's labeling exercise, at T1–L2 and S2–S4. Trace 11 pathways (LMN, somatic afferent, sympathetic routes 1a, 1b, 2a, 2b and sacral, cranial and sacral parasympathetics, visceral pain and non-pain), label it yourself, cut any structure in a lesion lab to see which functional components are lost, and work out referred pain on a body map. 20 practice questions and new topic cards (functional components, sympathetic routes, splanchnic nerves, gut innervation, referred pain, dermatomes, lungs, posterior abdominal wall) [#65].

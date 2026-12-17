@@ -119,6 +119,9 @@ Grades 4-8 lab that combines Inside the Tadpole, Skull Detective, a Shared Bones
 
 3D pathway pinball for the medical-school Ascending/Descending Pathways lecture (`neuraxis-run/`). Not in the menu, home page, sitemap or offline cache, and set to noindex; only people with the link can find it.
 
+### v16 (Dec 17, 2026)
+- Blood supply 3D: every artery is now drawn in its own color instead of one color per circulation. ACA yellow, MCA pink and PCA blue (matching the injected specimen), ICA orange, ACom white, PCom green, vertebral green-teal, basilar violet, PICA tan, AICA coral, SCA lime, anterior spinal cyan and posterior spinal sand. Small branches are a lighter or darker shade of their parent artery, a color key sits at the top of the panel, and the cross-section and cerebellum territory shading use the same colors.
+
 ### v15 (Dec 17, 2026)
 - Simpler header: pick the body part from one dropdown, then what to do from a second dropdown that lists that screen's activities (Explore & learn / Pinball / Quiz; label it yourself; vessel quizzes; trace, lesion lab, referred pain). Color nuclei, the slide viewer and the section style moved into a "Display options" menu.
 - Team game is now an option: off by default (one player, one score), tick "Team game" in the header to show Team A–D scores and pass play between teams. It is remembered on that device.

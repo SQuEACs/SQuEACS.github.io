@@ -1036,7 +1036,7 @@ sv.querySelector('.x').onclick=()=>setSV(false);
 function setTerr(on){EX.terr=on;const b=sv.querySelector('.art');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
 sv.querySelector('.art').onclick=()=>{setTerr(!EX.terr);if(curMode==='explore'&&SCR==='paths')renderEx()};
 /* ---- artery territories per level (schematic; u = lateral, v = + anterior, both -1..1) ---- */
-const TC={asa:'#ffd166',psa:'#6fb7ff',vaso:'#b8f28a',pica:'#ff8fb5',vert:'#c9a0ff',ppara:'#ffd166',psc:'#ff9a5c',plc:'#ff8fb5',mbp:'#ffd166',quad:'#6fb7ff',tper:'#ffd166',tgen:'#ff8fb5',pch:'#6fb7ff',ach:'#b8f28a',lsa:'#ff9a5c'};
+const TC={asa:'#6fe8ff',psa:'#e3c29b',vaso:'#a99bd6',pica:'#c99a6b',vert:'#1fc28f',ppara:'#dcc6ff',psc:'#8a5cf0',plc:'#cf7dff',mbp:'#2c6cf5',quad:'#9fe0ff',tper:'#c9d8ff',tgen:'#38c6f4',pch:'#7b7bff',ach:'#ffc58f',lsa:'#d9467f'};
 const TN={asa:'Anterior spinal a.',psa:'Posterior spinal a.',vaso:'Vasocorona (rim)',pica:'PICA',vert:'Vertebral a. branches',ppara:'Paramedian br. (basilar)',psc:'Short circumferential br.',plc:'Long circumferential br.',mbp:'PCA paramedian br.',quad:'Quadrigeminal a. (wraps posteriorly)',tper:'Thalamoperforating a. (PCA)',tgen:'Thalamogeniculate a. (PCA)',pch:'Posterior choroidal a. (PCA)',ach:'Anterior choroidal a. (inferior IC)',lsa:'Lenticulostriate aa. (MCA)'};
 function terrAt(kind,u,v){const a=Math.abs(u),r=Math.hypot(u,v),el=(cx,cy,rx,ry)=>((a-cx)/rx)**2+((v-cy)/ry)**2<1;
   if(kind.startsWith('cord'))return v<-.3?'psa':r>.8?'vaso':'asa';
@@ -1553,7 +1553,7 @@ const CORTEX_SVG=`<svg class="dgsvg" viewBox="0 0 420 270" role="img" aria-label
  <g clip-path="url(#brc)">
   <rect x="0" y="0" width="420" height="270" fill="#ffa8cb"/>
   <path d="M100,170 C150,150 215,146 270,128 C300,128 330,150 340,190 L340,270 L60,270 Z" fill="#f0609e"/>
-  <path d="M336,40 C352,100 354,160 336,215 L420,270 L420,0Z" fill="#6fb7ff"/><path d="M180,232 C240,222 300,214 340,200 L340,270 L170,270Z" fill="#6fb7ff"/>
+  <path d="M336,40 C352,100 354,160 336,215 L420,270 L420,0Z" fill="#5aa9ff"/><path d="M180,232 C240,222 300,214 340,200 L340,270 L170,270Z" fill="#5aa9ff"/>
   <path d="M38,142 C56,84 120,52 200,48 C268,44 316,58 346,84 L346,0 L0,0 L0,142Z" fill="#ffd166"/>
   <path d="M46,150 C66,96 126,66 200,62 C266,58 312,72 340,96" fill="none" stroke="url(#wsh)" stroke-width="16"/>
   <path d="M330,92 C342,130 342,170 326,208" fill="none" stroke="url(#wsh)" stroke-width="14"/>
@@ -1617,9 +1617,9 @@ const cordLine=(x,ys,front)=>ys.map(y=>[x*cordR(y),y,AXZ+(front?1:-1)*(cordR(y)*
 const YS=[-5.3,-6,-7,-8.5,-10,-12,-14,-16,-17.5,-19,-20.6,-21.8,-22.8,-23.6];
 const VP=(pts,r,m)=>({pts,r,m});
 const VS={
- ica:{n:'Internal carotid a.',g:'ant',c:'#ff8fb5',r:.15,p:[VP([[1.6,-4.5,2.0],[1.75,-2.6,1.6],[1.55,-1.6,1.9],[1.5,-.9,1.6],[1.4,-.6,1.2]])],
-  b:['Gives off the ophthalmic, posterior communicating and anterior choroidal arteries, then ends by splitting into the <b>ACA</b> and <b>MCA</b>.','The two ICAs make up the <b>anterior circulation</b> (pink). The vertebrals and basilar make up the posterior circulation (blue).']},
- acom:{n:'Anterior communicating a.',g:'ant',c:'#e9dcff',r:.07,p:[VP([[-.2,-.4,2.3],[.2,-.4,2.3]],.07,'M')],
+ ica:{n:'Internal carotid a.',g:'ant',c:'#ff7a2f',r:.15,p:[VP([[1.6,-4.5,2.0],[1.75,-2.6,1.6],[1.55,-1.6,1.9],[1.5,-.9,1.6],[1.4,-.6,1.2]])],
+  b:['Gives off the ophthalmic, posterior communicating and anterior choroidal arteries, then ends by splitting into the <b>ACA</b> and <b>MCA</b>.','The two ICAs make up the <b>anterior circulation</b>. The vertebrals and basilar make up the posterior circulation.']},
+ acom:{n:'Anterior communicating a.',g:'ant',c:'#f2ecff',r:.07,p:[VP([[-.2,-.4,2.3],[.2,-.4,2.3]],.07,'M')],
   b:['Joins the two ACAs and closes the front of the circle of Willis.','The most common site of berry (saccular) aneurysms.']},
  aca:{n:'Anterior cerebral a. (ACA)',g:'ant',c:'#ffd166',r:.1,cx:['aca'],art:'aca',
   p:[VP([[1.4,-.6,1.2],[.8,-.48,1.9],[.2,-.4,2.3]],.1),VP([[.2,-.4,2.3],[.18,.3,3.6],[.18,1.6,4.6],[.2,3.4,4.9],[.22,5.2,3.6],[.25,6.3,1.0],[.25,6.3,-1.8],[.25,5.4,-3.9]],.085),
@@ -1633,66 +1633,66 @@ const VS={
  mcai:{n:'MCA inferior trunk',g:'ant',c:'#f0609e',r:.09,cx:['mcai'],
   p:[VP([[3.3,.1,1.5],[4.7,.6,.6],[5.9,.9,-1.0],[6.2,1.3,-3.0],[5.6,2.2,-5.0]]),VP([[5.9,.9,-1.0],[5.6,-.6,-.3]],.055),VP([[6.2,1.3,-3.0],[6.0,3.0,-3.8]],.055)],
   b:['Lateral temporal lobe and inferior parietal lobe, including <b>Wernicke\'s area</b> and the optic radiation (Meyer\'s loop).','Occlusion: Wernicke (receptive) aphasia if dominant, neglect if nondominant, and a contralateral superior quadrantanopia, with little weakness. <span class="vnote">your notes: trunks and watersheds</span>']},
- lsa:{n:'Lenticulostriate aa.',g:'ant',c:'#ff9a5c',r:.03,terr:[['ic','lsa']],art:'ic',show:['ic'],
+ lsa:{n:'Lenticulostriate aa.',g:'ant',c:'#d9467f',r:.03,terr:[['ic','lsa']],art:'ic',show:['ic'],
   p:[1.9,2.2,2.5,2.8].map(x=>VP([[x,-.5,1.32],[x+.05,.1,1.05],[x-.15,.9,.6],[x-.4,1.6,.2]],.03)),
   b:['Tiny penetrating branches that leave M1 at right angles.','Supply the basal ganglia and the <b>superior internal capsule</b>, including the posterior limb where the CST and the thalamocortical (neuron 3) fibers run.','They are very small, so they are the <b>most commonly infarcted</b> vessels (lacunes, often from hypertension). A lacune here gives pure motor or combined motor and sensory loss, face, arm and leg equally. <span class="vnote">your notes</span>']},
- ach:{n:'Anterior choroidal a.',g:'ant',c:'#b8f28a',r:.045,terr:[['ic','ach']],art:'ic',show:['ic'],
+ ach:{n:'Anterior choroidal a.',g:'ant',c:'#ffc58f',r:.045,terr:[['ic','ach']],art:'ic',show:['ic'],
   p:[VP([[1.45,-.7,1.05],[1.9,-.62,.35],[2.2,-.45,-.45],[2.1,.05,-1.15],[1.75,.55,-1.6]]),VP([[2.15,-.35,-.55],[1.95,.35,-.4],[1.8,.9,-.35]],.03)],
   b:['A branch of the ICA (just past the PCom) that follows the optic tract back to the LGN and the choroid plexus.','Supplies the <b>inferior</b> part of the posterior limb of the internal capsule, the optic tract and the LGN. <span class="vnote">your notes</span>','Key clinical sign: <b>visual loss</b> (contralateral homonymous hemianopia) along with hemiparesis and hemisensory loss.']},
- pcom:{n:'Posterior communicating a.',g:'ant',c:'#e9dcff',r:.06,p:[VP([[1.45,-.68,1.0],[1.45,-.85,.1],[1.25,-.95,-.85]])],
+ pcom:{n:'Posterior communicating a.',g:'ant',c:'#9be36b',r:.06,p:[VP([[1.45,-.68,1.0],[1.45,-.85,.1],[1.25,-.95,-.85]])],
   b:['Links the ICA to the PCA, joining the anterior and posterior circulations.','An aneurysm here can press on CN III: a dilated pupil with a down-and-out eye.']},
- vert:{n:'Vertebral a.',g:'post',c:'#c9a0ff',r:.13,terr:[['rm','vert']],
+ vert:{n:'Vertebral a.',g:'post',c:'#1fc28f',r:.13,terr:[['rm','vert']],
   p:[VP([[1.4,-12,-.6],[1.35,-9,-.7],[1.25,-6.6,-.65],[1.0,-5.4,-.55],[.55,-4.2,-.5],[0,-3.6,-.45]])],
   b:['A subclavian branch that climbs through the transverse foramina of C6 to C1, loops over the atlas and enters the skull through the foramen magnum.','Because it runs along the mobile neck, <b>vertebral artery dissections</b> are common (neck trauma or manipulation) and can present as a lateral medullary syndrome. <span class="vnote">your notes</span>','Branches: PICA, the anterior spinal a., and the posterior spinal a. in some people. The two vertebrals join at the pontomedullary junction to form the basilar a.']},
- pica:{n:'Posterior inferior cerebellar a. (PICA)',g:'post',c:'#ff8fb5',r:.07,terr:[['cm','pica'],['rm','pica']],art:'pica',cb:['pica'],
+ pica:{n:'Posterior inferior cerebellar a. (PICA)',g:'post',c:'#c99a6b',r:.07,terr:[['cm','pica'],['rm','pica']],art:'pica',cb:['pica'],
   p:[VP([[1.0,-5.4,-.55],[1.35,-5.5,-1.2],[1.25,-5.2,-2.15],[.8,-4.7,-2.5],[1.4,-4.4,-3.5],[2.4,-4.2,-4.9]])],
   b:['The largest vertebral branch. It loops around the lateral medulla to the underside of the cerebellum.','The <b>main artery of the medulla</b> (lateral part): the ALS, spinal trigeminal nucleus and tract, nucleus ambiguus, vestibular nuclei, descending sympathetics and inferior cerebellar peduncle. <span class="vnote">your notes</span>','Occlusion: lateral medullary (Wallenberg) syndrome. Contralateral body pain and temperature loss, ipsilateral face pain and temperature loss, hoarseness, vertigo, ipsilateral Horner syndrome and ataxia.','Usually gives off the posterior spinal a.']},
- asa:{n:'Anterior spinal a. (ASA)',g:'sp',c:'#ffd166',r:.06,terr:[['cm','asa'],['rm','asa'],['c7','asa'],['t10','asa'],['l4','asa']],art:'asa',
+ asa:{n:'Anterior spinal a. (ASA)',g:'sp',c:'#6fe8ff',r:.06,terr:[['cm','asa'],['rm','asa'],['c7','asa'],['t10','asa'],['l4','asa']],art:'asa',
   p:[VP([[.75,-4.6,-.55],[.3,-5.0,-.72],[0,-5.3,-.78]],.05),VP(cordLine(0,YS,1),.06,'M')],
   b:['Formed by one branch from each vertebral a. that join in the midline and run down the anterior median fissure.','Medulla: the <b>midline</b> structures, i.e. pyramid (CST), medial lemniscus and the internal arcuate fibers where the PCML crosses, and the hypoglossal nucleus. <span class="vnote">your notes</span>','Cord: the <b>anterior two-thirds</b> (anterior horns, lateral CST, ALS), sparing the posterior columns.','Fed along the cord by segmental medullary arteries, the largest being the artery of Adamkiewicz.']},
- psa:{n:'Posterior spinal aa.',g:'sp',c:'#6fb7ff',r:.045,terr:[['cm','psa'],['c7','psa'],['t10','psa'],['l4','psa']],art:'psa',
+ psa:{n:'Posterior spinal aa.',g:'sp',c:'#e3c29b',r:.045,terr:[['cm','psa'],['c7','psa'],['t10','psa'],['l4','psa']],art:'psa',
   p:[VP([[1.3,-5.45,-1.5],[.62,-5.6,-2.0],...cordLine(.45,YS.slice(1),0)],.045)],
   b:['Paired. Most commonly a <b>branch of PICA</b>, though often listed as a vertebral branch. <span class="vnote">your notes</span>','They run down the posterolateral cord along the root entry zone.','Supply the <b>posterior funiculus</b> (gracilis and cuneatus, the PCML) and the posterior horns, plus nucleus gracilis and cuneatus in the caudal medulla.','Occlusion: loss of vibration and position sense below the lesion on the same side.']},
- vaso:{n:'Arterial vasocorona',g:'sp',c:'#b8f28a',r:.025,terr:[['c7','vaso'],['t10','vaso'],['l4','vaso']],art:'dual',
+ vaso:{n:'Arterial vasocorona',g:'sp',c:'#a99bd6',r:.025,terr:[['c7','vaso'],['t10','vaso'],['l4','vaso']],art:'dual',
   p:[-7.5,-10,-12.5,-15,-19,-21].map(y=>{const r=cordR(y)+.05,pts=[];for(let i=0;i<=24;i++){const t=i/24*Math.PI*2;pts.push([r*Math.cos(t),y,AXZ+r*ZS*Math.sin(t)])}return VP(pts,.025,'M')}),
   b:['A ring of small arteries on the cord surface linking the anterior and posterior spinal arteries.','Supplies the outer rim of the lateral funiculus, so the lateral CST has a dual supply (ASA plus vasocorona).']},
- seg:{n:'Segmental medullary aa. + artery of Adamkiewicz',g:'sp',c:'#ff9a5c',r:.05,terr:[['t10','asa'],['l4','asa']],
+ seg:{n:'Segmental medullary aa. + artery of Adamkiewicz',g:'sp',c:'#ffbe6b',r:.05,terr:[['t10','asa'],['l4','asa']],
   p:[VP([[1.35,-8.2,-.7],[.7,-8.3,-.95],[.05,-8.5,-.98]],.035),VP([[2.6,-13,-.2],[.9,-12.8,-.8],[.05,-12.6,-1.1]],.035,'L'),VP([[3.2,-17.9,-.1],[1.5,-17.7,-.6],[.5,-17.0,-1.0],[.05,-16.8,-1.08],[.0,-17.3,-1.1]],.07,'L')],
   b:['Segmental arteries from the vertebral, intercostal and lumbar arteries that reinforce the ASA along the cord.','The <b>artery of Adamkiewicz</b> (great anterior radicular a.) is the largest, usually on the <b>left</b> between T9 and L2, and feeds the ASA for the lower cord.','Aortic surgery or dissection can cut it off and cause an anterior spinal artery syndrome: paraplegia and bilateral pain and temperature loss, with the posterior columns spared.']},
- basilar:{n:'Basilar a.',g:'post',c:'#c9a0ff',r:.14,p:[VP([[0,-3.6,-.45],[0,-3.0,-.22],[0,-2.4,.0],[0,-1.8,-.12],[0,-1.35,-.45],[0,-1.1,-.55]],.14,'M')],
+ basilar:{n:'Basilar a.',g:'post',c:'#b388ff',r:.14,p:[VP([[0,-3.6,-.45],[0,-3.0,-.22],[0,-2.4,.0],[0,-1.8,-.12],[0,-1.35,-.45],[0,-1.1,-.55]],.14,'M')],
   b:['Formed by the two vertebrals at the pontomedullary junction. It runs up the anterior pons.','The <b>main artery of the pons</b>: paramedian branches to the medial pons and circumferential branches to the lateral pons (AICA and SCA are named ones). <span class="vnote">your notes</span>','Ends at the midbrain by splitting into the two PCAs.','Occlusion of the basilar itself can cause locked-in syndrome.']},
- ppara:{n:'Pontine paramedian branches',g:'post',c:'#ffd166',r:.03,terr:[['po','ppara']],art:'ppara',
+ ppara:{n:'Pontine paramedian branches',g:'post',c:'#dcc6ff',r:.03,terr:[['po','ppara']],art:'ppara',
   p:[[-3.0,-.22],[-2.6,-.05],[-2.2,-.02],[-1.8,-.12]].map(([y,z])=>VP([[0,y,z],[.12,y,z-.45],[.22,y+.04,z-1.05]],.03)),
   b:['Short branches that dive straight back from the basilar a. into the <b>medial pons</b>.','Supply the basilar pons (CST, corticobulbar fibers, pontine nuclei), the medial lemniscus and the abducens fibers.','Your rule: the <b>corticospinal tract = paramedian branches</b>. <span class="vnote">your notes</span>','Occlusion: medial pontine syndrome. Contralateral hemiparesis and loss of touch and vibration, plus an ipsilateral abducens palsy.']},
- psc:{n:'Short circumferential branches',g:'post',c:'#ff9a5c',r:.03,terr:[['po','psc']],
+ psc:{n:'Short circumferential branches',g:'post',c:'#8a5cf0',r:.03,terr:[['po','psc']],
   p:[[-2.8,-.15],[-2.0,-.05]].map(([y,z])=>VP([[0,y,z],[.75,y,-.12],[1.3,y,-.6]],.03)),
   b:['Wrap partway around the pons to supply its <b>anterolateral</b> part, the lateral basilar pons.']},
- plc:{n:'Long circumferential branches',g:'post',c:'#ff8fb5',r:.035,terr:[['po','plc']],art:'pcirc',
+ plc:{n:'Long circumferential branches',g:'post',c:'#cf7dff',r:.035,terr:[['po','plc']],art:'pcirc',
   p:[[-2.55,-.02],[-1.85,-.1]].map(([y,z])=>VP([[0,y,z],[1.0,y,-.15],[1.78,y,-1.0],[1.6,y+.1,-2.1],[1.0,y+.15,-2.6]],.035)),
   b:['Wrap around to the <b>lateral and posterior pons</b> (the tegmentum): the ALS, the lateral medial lemniscus and cranial nerve nuclei. <span class="vnote">your notes</span>','AICA (caudal lateral pons) and SCA (rostral lateral pons) are the named long circumferential branches.']},
- aica:{n:'Anterior inferior cerebellar a. (AICA)',g:'post',c:'#ffb3cf',r:.06,cb:['aica'],
+ aica:{n:'Anterior inferior cerebellar a. (AICA)',g:'post',c:'#ff6f61',r:.06,cb:['aica'],
   p:[VP([[0,-3.2,-.3],[.9,-3.3,-.45],[1.6,-3.4,-1.2],[2.3,-3.55,-2.5],[3.2,-3.5,-3.8]])],
   b:['A named circumferential branch of the lower basilar a. It supplies the <b>caudal lateral pons only</b>. <span class="vnote">your notes</span>','Also the anterior inferior cerebellum and, through the labyrinthine a., the inner ear.','Occlusion: lateral pontine syndrome, like Wallenberg but with facial weakness and hearing loss.']},
- sca:{n:'Superior cerebellar a. (SCA)',g:'post',c:'#9be8ff',r:.07,cb:['sca'],
+ sca:{n:'Superior cerebellar a. (SCA)',g:'post',c:'#d8f06a',r:.07,cb:['sca'],
   p:[VP([[0,-1.35,-.45],[.8,-1.4,-.65],[1.55,-1.45,-1.4],[1.7,-1.45,-2.5],[2.0,-1.25,-3.6],[2.6,-1.05,-4.6]])],
   b:['Leaves the basilar just below its tip and wraps around the rostral pons and midbrain to the <b>superior cerebellum</b>. <span class="vnote">your notes</span>','Also the superior cerebellar peduncle and the rostral lateral pons.','CN III exits between the PCA and the SCA.']},
- pca:{n:'Posterior cerebral a. (PCA)',g:'post',c:'#6fb7ff',r:.1,cx:['pca'],
+ pca:{n:'Posterior cerebral a. (PCA)',g:'post',c:'#5aa9ff',r:.1,cx:['pca'],
   p:[VP([[0,-1.1,-.55],[.7,-1.0,-.6],[1.25,-.95,-.85]],.1),VP([[1.25,-.95,-.85],[1.6,-.8,-1.6],[1.75,-.55,-2.6],[1.7,-.2,-3.9],[1.4,.3,-5.6],[.7,1.0,-7.3]],.09),
      VP([[1.75,-.55,-2.6],[2.8,-1.0,-2.4],[3.9,-1.5,-1.0]],.05),VP([[1.5,.1,-5.0],[.45,2.0,-5.6],[.35,3.4,-5.1]],.05)],
   b:['Formed at the basilar tip. It curves around the midbrain to the occipital lobe and the inferior and medial temporal lobe. <span class="vnote">your notes</span>','Through small branches it also supplies the <b>midbrain</b> and the <b>thalamus</b> (3 arteries to the thalamus).','Occlusion: contralateral homonymous hemianopia, often with macular sparing.']},
- mbp:{n:'PCA paramedian branches (midbrain)',g:'post',c:'#ffd166',r:.03,terr:[['mb','mbp']],art:'mbpara',
+ mbp:{n:'PCA paramedian branches (midbrain)',g:'post',c:'#2c6cf5',r:.03,terr:[['mb','mbp']],art:'mbpara',
   p:[VP([[.3,-1.08,-.58],[.25,-.85,-1.0],[.2,-.5,-1.3]],.03),VP([[.65,-1.02,-.62],[.55,-.8,-1.05],[.45,-.45,-1.35]],.03)],
   b:['From the first part of the PCA and the basilar tip, through the interpeduncular fossa.','Supply the medial midbrain: the <b>crus cerebri</b> (CST in its middle third), the CN III nucleus and fibers, red nucleus and substantia nigra.','The midbrain motor pathway runs in this territory. <span class="vnote">your notes</span>','Occlusion: Weber syndrome.']},
- quad:{n:'Quadrigeminal a.',g:'post',c:'#6fb7ff',r:.035,terr:[['mb','quad']],art:'quad',
+ quad:{n:'Quadrigeminal a.',g:'post',c:'#9fe0ff',r:.035,terr:[['mb','quad']],art:'quad',
   p:[VP([[1.2,-.95,-.9],[1.3,-.85,-1.7],[1.0,-.7,-2.4],[.4,-.5,-2.6]],.035)],
   b:['A small PCA branch that <b>wraps posteriorly</b> around the midbrain to the colliculi. <span class="vnote">your notes</span>','The key artery for the midbrain tegmentum: it supplies the medial lemniscus <b>and</b> the ALS here, so both somatosensory pathways share it at this level.']},
- tper:{n:'Thalamoperforating aa.',g:'post',c:'#ffd166',r:.03,terr:[['ic','tper']],show:['thal'],
+ tper:{n:'Thalamoperforating aa.',g:'post',c:'#c9d8ff',r:.03,terr:[['ic','tper']],show:['thal'],
   p:[VP([[.2,-1.07,-.6],[.22,-.4,-.85],[.4,.4,-.95],[.55,.85,-1.0]],.03)],
   b:['Thalamus artery 1 of 3. From the first part of the PCA into the posterior perforated substance.','Supply the <b>medial and anterior thalamus</b>.','Variant: an artery of Percheron feeds both medial thalami, so one occlusion gives a bilateral thalamic stroke (drowsiness or coma, vertical gaze palsy).']},
- tgen:{n:'Thalamogeniculate aa.',g:'post',c:'#ff8fb5',r:.03,terr:[['ic','tgen']],art:'thg',show:['thal'],
+ tgen:{n:'Thalamogeniculate aa.',g:'post',c:'#38c6f4',r:.03,terr:[['ic','tgen']],art:'thg',show:['thal'],
   p:[VP([[1.65,-.75,-1.8],[1.5,0,-1.75],[1.35,.55,-1.7],[1.2,.95,-1.6]],.03)],
   b:['Thalamus artery 2 of 3. From the PCA behind the midbrain.','Supply the <b>lateral thalamus, including VPL</b> (and VPM), where the PCML and ALS both synapse.','Occlusion: contralateral loss of all somatosensation, which can later become Dejerine-Roussy thalamic pain.']},
- pch:{n:'Posterior choroidal aa.',g:'post',c:'#6fb7ff',r:.03,terr:[['ic','pch']],show:['thal'],
+ pch:{n:'Posterior choroidal aa.',g:'post',c:'#7b7bff',r:.03,terr:[['ic','pch']],show:['thal'],
   p:[VP([[1.75,-.5,-2.7],[1.3,.1,-2.75],[.85,.75,-2.6],[.6,1.25,-2.3]],.03)],
   b:['Thalamus artery 3 of 3. From the PCA, running to the choroid plexus of the third and lateral ventricles.','Supply the <b>posterior thalamus</b>: pulvinar, LGN and posterior dorsal thalamus.']}
 };
@@ -1700,7 +1700,7 @@ const VSET={cow:{n:'Circle of Willis',deep:1,view:'base',ring:{aca:[0],pca:[0]},
  mbset:{n:'Midbrain',deep:1,ids:['mbp','quad','pca']},med:{n:'Medulla',ids:['vert','pica','asa','psa']},cord:{n:'Spinal cord',ids:['asa','psa','vaso','seg']},ic:{n:'Internal capsule',ids:['lsa','ach']}};
 const VGRP=[['ant','Carotid (anterior) circulation','#ff8fb5'],['post','Vertebrobasilar (posterior) circulation','#6fb7ff'],['sp','Spinal cord','#ffd166']];
 const VCASE={'During aortic surgery':['seg','asa'],'Tongue deviation':['asa'],'Hoarse and dizzy':['pica','vert'],'Eye that will not abduct':['ppara'],'Down and out':['mbp'],'Pure motor stroke':['lsa'],'Weak and numb, all at once':['lsa'],'Half the view missing':['ach'],'Burning months later':['tgen'],'Weak leg, normal arm':['aca'],'Weak, numb arm':['mcas']};
-const CXC={aca:'#ffd166',mcas:'#ffa8cb',mcai:'#f0609e',pca:'#6fb7ff'},CBC={pica:'#ff8fb5',aica:'#ffb3cf',sca:'#9be8ff'};
+const CXC={aca:'#ffd166',mcas:'#ffa8cb',mcai:'#f0609e',pca:'#5aa9ff'},CBC={pica:'#c99a6b',aica:'#ff6f61',sca:'#d8f06a'};
 const CXN={aca:'ACA',mcas:'MCA superior trunk',mcai:'MCA inferior trunk',pca:'PCA',pica:'PICA',aica:'AICA',sca:'SCA'};
 /* cortex territory of a point on the hemisphere (schematic) */
 function cortT(x,y,z){const a=Math.abs(x);
@@ -1743,7 +1743,7 @@ function vsBuild(){if(V)return V;const stage=$('#vsscr .stage');
   ctx.deep=deepLab.map(([t,p,k])=>{const o=label(t,'vlvl',new THREE.Vector3(...p),[1,.5]);o.userData.k=k;sc.add(o);return o});
   /* vessels */
   const capG=new THREE.SphereGeometry(1,12,8);
-  for(const [id,v] of Object.entries(VS)){const mat=new THREE.MeshStandardMaterial({color:VGC[v.g],emissive:0x000000,roughness:.45,transparent:true,opacity:1});const grp=new THREE.Group();grp.userData.vid=id;
+  for(const [id,v] of Object.entries(VS)){const mat=new THREE.MeshStandardMaterial({color:v.c,emissive:0x000000,roughness:.45,transparent:true,opacity:1});const grp=new THREE.Group();grp.userData.vid=id;
     v.p.forEach((P_,pi)=>{/* pull lateral-surface branches in to sit on the specimen's cortex */if(v.cx)P_={...P_,pts:P_.pts.map(([x,y,z])=>[Math.abs(x)>3.3?x*.86+.3*Math.sign(x):x,y,z])};const sides=P_.m==='M'||P_.m==='L'?[1]:[1,-1];for(const s of sides){const pts=P_.pts.map(([x,y,z])=>new THREE.Vector3(s*x,y,z)),r=P_.r||v.r;
       const tm=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),Math.max(16,pts.length*14),r,10,false),mat);tm.userData.vid=id;grp.add(tm);const sf=v.cx&&pts.some(q=>Math.abs(q.x)>3.6||(Math.abs(q.x)>1&&q.y>5.5));tm.userData.sf=sf;tm.userData.pi=pi;
       for(const q of[pts[0],pts[pts.length-1]]){const c=new THREE.Mesh(capG,mat);c.position.copy(q);c.scale.setScalar(r);c.userData.vid=id;c.userData.sf=sf;c.userData.pi=pi;grp.add(c)}}});
@@ -1760,7 +1760,7 @@ function vsBuild(){if(V)return V;const stage=$('#vsscr .stage');
     const r=stage.getBoundingClientRect();tip.textContent=VS[id].n;tip.style.setProperty('--vc',VS[id].c);tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+10)+'px';tip.style.display='block';rd.domElement.style.cursor='pointer'});
   rd.domElement.addEventListener('pointerleave',()=>{tip.style.display='none'});
   new ResizeObserver(()=>vsSize()).observe(stage);vsSize();vsPaint();return V}
-const VGC={ant:'#ff8fb5',post:'#6fb7ff',sp:'#ffd166'};
+const VKEY=[['ica','ICA'],['aca','ACA'],['mca','MCA'],['pca','PCA'],['acom','ACom'],['pcom','PCom'],['vert','Vertebral'],['basilar','Basilar'],['pica','PICA'],['aica','AICA'],['sca','SCA'],['asa','Anterior spinal'],['psa','Posterior spinal']];
 function vsSize(){if(!V)return;V.dirty=true;const w=V.stage.clientWidth,h=V.stage.clientHeight;if(!w||!h)return;V.rd.setSize(w,h);V.lr.setSize(w,h);V.cm.aspect=w/h;V.cm.updateProjectionMatrix()}
 function vsActive(){if(VQ.on==='name'&&VQ.item)return new Set([VQ.item.id]);if(VST.set)return new Set(VSET[VST.set].ids);return new Set(VST.sel?[VST.sel]:[])}
 function vsLoop(){if(!V||SCR!=='vessels'){if(V)V.run=false;return}requestAnimationFrame(vsLoop);
@@ -1775,7 +1775,7 @@ function vsFocus(){if(!V)return;const act=vsActive();if(!act.size||(VST.set&&VSE
 /* paint vessels, cortex and cerebellum to match the selection */
 function vsPaint(){if(!V)return;V.dirty=true;const act=vsActive(),any=act.size>0,quiz=VQ.on==='name';
   for(const [id,{grp,mat}] of Object.entries(V.vm)){const on=act.has(id),v=VS[id];
-    mat.color.set(on&&!quiz?v.c:on?'#ffffff':VGC[v.g]);mat.emissive.set(on?(quiz?'#bba8ff':v.c):'#000000');mat.emissiveIntensity=on?.45:0;mat.opacity=!any||on?1:.13;mat.depthWrite=!any||on;
+    mat.color.set(on&&quiz?'#ffffff':v.c);mat.emissive.set(on?(quiz?'#bba8ff':v.c):'#000000');mat.emissiveIntensity=on?.45:0;mat.opacity=!any||on?1:.13;mat.depthWrite=!any||on;
     grp.renderOrder=on?3:1;const hideSf=!quiz&&VST.brain==='spec'&&V.spec.children.length>0;const ring=on&&VST.set&&VSET[VST.set].ring?.[id];grp.children.forEach(m=>m.visible=!(hideSf&&!on&&m.userData.sf)&&!(ring&&!ring.includes(m.userData.pi)));const L=V.lab[id];L.visible=!quiz&&((on&&(act.size===1||VST.labels||(VST.set&&VSET[VST.set].deep)))||(!any&&VST.labels));L.element.classList.toggle('sel',on);}
   const cxs=new Set(),cbs=new Set(),setDeep=!!(VST.set&&VSET[VST.set].deep);for(const id of act){if(setDeep)continue;(VS[id].cx||[]).forEach(t=>cxs.add(t));(VS[id].cb||[]).forEach(t=>cbs.add(t))}
   const tint=(m,fn,set,cols)=>{const p=m.geometry.attributes.position,c=m.geometry.attributes.color,col=new THREE.Color();
@@ -1834,15 +1834,15 @@ function vsQuizHTML(){if(!VQ.on)return `<div class="grid"><button class="opt" da
    <div class="row">${done?'<button class="btn" data-vs="qnext">Next question</button>':''}<button class="btn" data-vs="quiz" data-v="">Stop quiz</button></div>`}
 function vsPanel(){const act=vsActive(),side=$('#vsscr .side'),y=side.scrollTop;
   side.innerHTML=`<h2>Blood supply in 3D</h2><p class="small mut" style="margin:0">Click a vessel on the model or pick one here. Only the chosen vessel lights up, and its territory is shaded on the brain and on the cross sections it feeds.</p>
-   <div class="legend">${VGRP.map(([,t,c])=>`<span><i class="dot" style="background:${c}"></i> ${esc(t)}</span>`).join('')}</div>
+   <div class="legend">${VKEY.map(([id,t])=>`<span><i class="dot" style="background:${VS[id].c}"></i> ${esc(t)}</span>`).join('')}</div><p class="small mut" style="margin:4px 0 0">Every artery has its own color. Small branches are a lighter or darker shade of the artery they come from.</p>
    ${VQ.on?'':`<h3>Groups</h3><div class="vgrp">${Object.entries(VSET).map(([k,s])=>`<button class="${VST.set===k?'on':''}" data-vs="set" data-v="${k}">${esc(s.n)}</button>`).join('')}</div>
    ${VGRP.map(([g,t,c])=>`<h3>${esc(t)}</h3><div class="vgrp">${Object.entries(VS).filter(([,v])=>v.g===g).map(([id,v])=>`<button class="${act.has(id)?'on':''}" data-vs="pick" data-v="${id}"><i style="background:${v.c}"></i>${esc(v.n)}</button>`).join('')}</div>`).join('')}
    ${VST.sel&&!VST.set?vsCard(VST.sel):''}
-   ${VST.set?`<div class="vcard"><h3>${esc(VSET[VST.set].n)}</h3>${VST.set==='cow'?'<p class="small" style="margin:4px 0 0">Seen from below with the brain see-through: the ring where the carotid (pink: ICA, MCA) and vertebrobasilar (blue: PCA, violet: basilar) systems meet, joined by the anterior and posterior communicating arteries.</p>':''}<p class="small" style="margin:4px 0 0">Pick one to read about it:</p><div class="vgrp">${VSET[VST.set].ids.map(id=>`<button data-vs="pick" data-v="${id}"><i style="background:${VS[id].c}"></i>${esc(VS[id].n)}</button>`).join('')}</div></div>`:''}`}
+   ${VST.set?`<div class="vcard"><h3>${esc(VSET[VST.set].n)}</h3>${VST.set==='cow'?'<p class="small" style="margin:4px 0 0">Seen from below with the brain see-through: the ring where the carotid (orange ICA, yellow ACA, pink MCA) and vertebrobasilar (violet basilar, blue PCA) systems meet, joined by the anterior and posterior communicating arteries.</p>':''}<p class="small" style="margin:4px 0 0">Pick one to read about it:</p><div class="vgrp">${VSET[VST.set].ids.map(id=>`<button data-vs="pick" data-v="${id}"><i style="background:${VS[id].c}"></i>${esc(VS[id].n)}</button>`).join('')}</div></div>`:''}`}
    <h3>Quiz</h3>${vsQuizHTML()}
    ${VQ.on?'':`<details><summary>Cortex: MCA trunks and watershed diagram</summary><div class="dgbox">${CORTEX_SVG}</div><p class="small">Turn on <b>All territories</b> above the model to see the same zones in 3D, with the watersheds in white.</p></details>
    ${['vasc','cstvasc','icstroke'].filter(t=>TOPIC[t]).map(t=>`<details><summary>${TOPIC[t].hy?'* ':''}${esc(TOPIC[t].h)}</summary><ul>${TOPIC[t].b.map(x=>`<li>${x}</li>`).join('')}</ul></details>`).join('')}
-   <details${VST.brain==='spec'?' open':''}><summary>Injected specimen</summary>${HAS_SPEC?`<p class="small">A real brain with the arteries injected with dye: <b style="color:#ffd166">yellow = ACA</b>, <b style="color:#ff8fb5">pink = MCA</b>, <b style="color:#6fb7ff">blue = PCA</b>. Pick the ACA, an MCA trunk or the PCA to light up its territory, or turn on <b>All territories</b> to see each territory spread out from the dye, with the borders between them (watershed zones) in white. The edges are patchy because the dyes mix where neighboring territories overlap. ${VST.specErr?'<b>The specimen file did not load.</b>':''}</p>`:''}<p class="small mut">You can also open another .ply mesh from this device to view it in place of the drawn brain (it is not uploaded anywhere).</p>
+   <details${VST.brain==='spec'?' open':''}><summary>Injected specimen</summary>${HAS_SPEC?`<p class="small">A real brain with the arteries injected with dye: <b style="color:#ffd166">yellow = ACA</b>, <b style="color:#ff8fb5">pink = MCA</b>, <b style="color:#5aa9ff">blue = PCA</b>. Pick the ACA, an MCA trunk or the PCA to light up its territory, or turn on <b>All territories</b> to see each territory spread out from the dye, with the borders between them (watershed zones) in white. The edges are patchy because the dyes mix where neighboring territories overlap. ${VST.specErr?'<b>The specimen file did not load.</b>':''}</p>`:''}<p class="small mut">You can also open another .ply mesh from this device to view it in place of the drawn brain (it is not uploaded anywhere).</p>
     <div class="row"><label class="btn" style="cursor:pointer">Open .ply file<input type="file" accept=".ply" multiple hidden data-vs="ply"></label>${VST.spec.length>(HAS_SPEC?1:0)?'<button class="btn" data-vs="rot" data-v="x">Turn ↻ X</button><button class="btn" data-vs="rot" data-v="y">Turn ↻ Y</button><button class="btn" data-vs="rot" data-v="z">Turn ↻ Z</button><button class="btn" data-vs="specoff">Remove</button>':''}</div>
     ${VST.spec.length?`<p class="small mut">${VST.spec.map(esc).join(', ')}</p>`:''}</details>`}`;
   side.querySelectorAll('canvas[data-vterr]').forEach(c=>{const [lk,t,col]=c.dataset.vterr.split('|'),src=vsTerrCanvas(lk,[t],col);c.width=src.width;c.height=src.height;c.getContext('2d').drawImage(src,0,0)});

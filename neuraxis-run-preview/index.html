@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Neuraxis Run</title>
+<title>Let's Decuss: Neuroanatomy Pathways in 3D</title>
 <meta name="robots" content="noindex">
 <meta name="claude:search" content="A 3D classroom game for tracing the posterior column–medial lemniscus, spinothalamic and corticospinal pathways through stacked spinal cord, brainstem and forebrain sections. Teams route a glowing signal ball from receptor to cortex, or cortex to muscle, by picking the right structure at each level, then solve lesion-localization cases and explore lesions freely. Original illustrated cross sections in a colorblind-safe palette stacked in a rotatable 3D model; plays like a pinball run crossed with an anatomy quiz.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -245,7 +245,7 @@ details.howto[open]{padding-bottom:10px}
 </style></head>
 <body>
 <header>
-  <h1>Neuraxis <span>Run</span></h1>
+  <h1>Let's <span>Decuss</span></h1>
   <button id="homeBtn" class="btn" aria-label="Back to the home screen">⌂ Home</button>
   <label class="hsel"><span>Body part</span><select id="scrSel" aria-label="Body part"></select></label>
   <label class="hsel"><span>What to do</span><select id="actSel" aria-label="What to do"></select></label>
@@ -2074,7 +2074,7 @@ const HOMEI={paths:{c:'var(--pc)',t:'Spinal cord pathways 3D',d:'The PCML, ALS a
  reflex:{c:'var(--les)',t:'Spinal reflexes',d:'Stretch, Golgi tendon organ and withdrawal reflexes: the local circuits of the cord.'},
  vessels:{c:'var(--st)',t:'CNS blood supply 3D',d:'The arteries of the brain and cord on a real injected brain, and what a stroke in each one takes out.'},
  periph:{c:'var(--cs)',t:'Peripheral pathways',d:'One spinal nerve, traced: lower motor neurons, sensory fibers and the sympathetic and parasympathetic routes.'}};
-function renderHome(){$('#home').innerHTML=`<div class="hin"><h2>What do you want to study?</h2><p class="lede">Pick a part of the nervous system. You can switch any time with the Home button.</p><div class="htiles">${SCREENS.map(x=>{const h=HOMEI[x.id]||{c:'var(--tan)',t:x.t,d:''};
+function renderHome(){$('#home').innerHTML=`<div class="hin"><h2>What do you want to study?</h2><p class="lede">Neuroanatomy pathways in 3D. Pick a part of the nervous system. You can switch any time with the Home button.</p><div class="htiles">${SCREENS.map(x=>{const h=HOMEI[x.id]||{c:'var(--tan)',t:x.t,d:''};
   return `<div class="htile" style="--acc:${h.c}"><button class="go" data-scr="${x.id}"><h3>${esc(h.t)}</h3><p>${esc(h.d)}</p></button><div class="acts">${ACTS[x.id].o.map(([v,t])=>`<button data-scr="${x.id}" data-a="${v}">${esc(t)}</button>`).join('')}</div></div>`}).join('')}</div></div>`}
 $('#home').addEventListener('click',e=>{const b=e.target.closest('[data-scr]');if(!b)return;const id=b.dataset.scr;setScreen(id);
   const v=b.dataset.a??(id==='paths'?'explore':null);if(v!=null&&ACTS[id].get()!==v){ACTS[id].set(v);syncAct()}});

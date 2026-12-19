@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Neuraxis Run: play together</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#170f2e;--pn:#221640;--pn2:#2e1f52;--ink:#f6eefc;--mut:#b9add0;--line:#45326f;--ok:#7cf2e0;--bad:#ffb3cf;--pc:#5fd8c8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Barlow,system-ui,sans-serif;min-height:100vh;padding:18px 16px 32px}
+h1{font:700 22px/1 'Barlow Condensed',sans-serif;margin:0;color:var(--mut)}h1 span{color:#d7c4ff}
+#team{font:700 40px/1.05 'Barlow Condensed',sans-serif;margin:10px 0 2px}
+#st{color:var(--mut);font-size:15px;display:flex;align-items:center;gap:8px}#st i{width:10px;height:10px;border-radius:50%;background:var(--mut)}#st.on i{background:var(--ok)}
+#q{font:700 26px/1.15 'Barlow Condensed',sans-serif;margin:22px 0 12px}
+#opts{display:flex;flex-direction:column;gap:10px}
+button{font:inherit;color:inherit;display:flex;align-items:center;gap:12px;text-align:left;border:2px solid var(--line);background:var(--pn2);border-radius:14px;padding:14px;min-height:64px;width:100%;cursor:pointer}
+button b{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700}
+button.on{border-color:var(--ink);background:var(--pn)}button.ok{border-color:var(--ok)}button.ok b{background:var(--ok)}button.bad{border-color:var(--bad)}button.bad b{background:var(--bad)}
+button:disabled{cursor:default}button:focus-visible{outline:3px solid var(--pc);outline-offset:2px}
+#fb{margin-top:16px;padding:12px 14px;border-radius:12px;font-weight:600}#fb.ok{background:#123f3b;color:var(--ok)}#fb.bad{background:#4a1d33;color:var(--bad)}#fb.mut{background:var(--pn);color:var(--mut)}
+#wait{margin-top:28px;padding:22px;border:1px dashed var(--line);border-radius:14px;text-align:center;color:var(--mut)}
+</style></head><body>
+<h1>Neuraxis <span>Run</span> · play together</h1>
+<div id="team">Joining…</div>
+<div id="st"><i></i><span>Connecting to the shared screen…</span></div>
+<div id="main"><div id="wait">Hang on a second.</div></div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=new URLSearchParams(location.search),room=P.get('r'),t=+P.get('t')||0;
+$('#team').textContent=P.get('n')||'Team '+'ABCD'[t];
+let peer=null,conn=null,S=null,mine=null,qid=null,retry=0;
+const status=(txt,on)=>{$('#st').className=on?'on':'';$('#st span').textContent=txt};
+function render(){const m=$('#main');
+  if(!S){m.innerHTML='<div id="wait">Hang on a second.</div>';return}
+  if(S.team)$('#team').textContent=S.team;
+  if(!S.q){m.innerHTML=`<div id="wait">${esc(S.msg||'Waiting for the next question…')}</div>`;return}
+  if(S.q.id!==qid){qid=S.q.id;mine=S.mine??null}
+  const shown=S.shown;
+  m.innerHTML=`<div id="q">${esc(S.q.h)}</div><div id="opts">${S.q.o.map((o,i)=>`<button data-i="${i}" class="${mine===i?'on':''}${shown&&i===S.ans?' ok':''}${shown&&mine===i&&i!==S.ans?' bad':''}"${shown?' disabled':''}><b>${'ABCD'[i]}</b><span>${esc(o)}</span></button>`).join('')}</div>
+  ${shown?`<div id="fb" class="${mine==null?'mut':mine===S.ans?'ok':'bad'}">${mine==null?'Answer revealed.':mine===S.ans?'You got it!':'Not this time.'} Look at the shared screen.</div>`:mine!=null?`<div id="fb" class="mut">Locked in. You can change it until the answer is revealed.</div>`:''}`}
+$('#main').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b||!S?.q||S.shown||!conn?.open)return;mine=+b.dataset.i;conn.send({type:'pick',i:mine,id:S.q.id});render()});
+function connect(){
+  if(!room){status('This link is missing its game code. Scan the QR code again.',false);return}
+  if(typeof Peer==='undefined'){status('Could not load the connection library. Check your internet and reload.',false);return}
+  if(!peer||peer.destroyed){peer=new Peer();peer.on('error',e=>{status(e.type==='peer-unavailable'?'That game has ended or the shared screen was closed. Scan a new code.':'Connection problem ('+(e.type||'error')+'). Retrying…',false);if(e.type!=='peer-unavailable')later()});
+    peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}})}
+  const go=()=>{conn=peer.connect(room,{reliable:true,metadata:{t}});
+    conn.on('open',()=>{retry=0;status('Connected',true)});conn.on('data',d=>{if(d?.type==='state'){S=d;render()}});
+    conn.on('close',()=>{status('Lost the connection. Reconnecting…',false);later()})};
+  peer.open?go():peer.once('open',go)}
+function later(){setTimeout(connect,Math.min(10000,1500*(++retry)))}
+connect();
+}
+</script>
+</body></html>

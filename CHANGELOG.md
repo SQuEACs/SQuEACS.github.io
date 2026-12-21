@@ -119,6 +119,13 @@ Grades 4-8 lab that combines Inside the Tadpole, Skull Detective, a Shared Bones
 
 3D neuroanatomy pathways app for medical students (`neuraxis-run/`). Not in the menu, home page, sitemap or offline cache, and set to noindex; only people with the link can find it.
 
+### v18 (Dec 21, 2026)
+- Calmer screens: 3D pathways start with one pathway on one side (add the others with a tap), and CNS blood supply opens on the drawn brain with its buttons grouped and colorblind-checked artery colors.
+- Simpler navigation ("Section" menu, headers that match the activity) and bigger, higher-contrast text with touch wording for iPad.
+- New Test: board-style questions, a fast block of vignettes and concept questions from every section with an optional 90-second timer, plus a Board style option in the Lesion cases that shows the whole case at once. Case titles stay hidden until the case is solved.
+- New Learn: viscerosomatic levels (OMM) on Peripheral pathways.
+- Fixes: medial medullary case timing; "ALS / STT" naming with a card on ALS the tract vs the disease [neuraxis-run #17].
+
 ### v17 (Dec 20, 2026)
 - New name: **Let's Decuss Neuroanatomy**, with a welcome page (tap the neuron to enter) and a home screen grouped into two packs: CNS pathways & blood supply, and Peripheral nerves & reflexes.
 - Screens renamed to say what they cover: Spinal cord pathways 3D, Spinal reflexes, CNS blood supply 3D, Peripheral pathways. Every screen's menu uses the same order: Learn, Practice, Test, Lesions, and Pinball (just for fun). CNS blood supply has no pinball.

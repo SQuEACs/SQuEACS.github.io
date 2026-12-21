@@ -44,6 +44,7 @@ kbd{font:600 12px Barlow;border:1px solid #6b5f8f;border-radius:5px;padding:2px 
 .qbox button.ok{border-color:var(--pc);background:#7cf2e022}.qbox button.ok i{background:var(--pc);color:#170f2e}.qbox button.no{border-color:var(--amb);background:#ffc23d1a}.qbox button.no i{background:var(--amb);color:#170f2e}
 .qbox .fb{font-size:16px;margin-top:4px;min-height:18px}
 .key{display:flex;gap:14px;flex-wrap:wrap;font-size:15px;margin:6px 0}.key span{display:flex;align-items:center;gap:6px}.key b{display:inline-block;width:26px;height:0;border-top:4px solid #a070ff}.key b.d{border-top-style:dashed}.key b.o{border-top-style:dotted}.key b.g{border-top-color:#9a93ad}
+@media (hover:none) and (pointer:coarse){.kbonly{display:none}}
 </style></head><body>
 <div class="app">
 <div class="tablewrap"><div class="dmd" id="dmd"><b>Let's Decuss</b><span><i>Pull the plunger</i></span></div>
@@ -59,7 +60,7 @@ kbd{font:600 12px Barlow;border:1px solid #6b5f8f;border-radius:5px;padding:2px 
 <ol class="route" id="route"></ol>
 <div class="fact" id="fact">Shoot the ball into a cell body hole. Answer right and the ball rides the axon along the drawn path, stopping to ask you to name each path.</div>
 <h2>How it plays</h2><p class="small">Get it right: big points, and the multiplier climbs. Get it wrong: <b>conduction block</b>, the ball drops off the path and you shoot that neuron's cell body again. Reach the end for the jackpot; round 2 asks harder questions. Light all three top lanes for a bonus.</p>
-<h2>Controls</h2><p class="small">Flippers <kbd>Z</kbd> / <kbd>M</kbd> (or <kbd>←</kbd> <kbd>→</kbd>, or tap the left / right half of the table). Hold <kbd>Space</kbd> for the plunger. Answer with <kbd>1</kbd>–<kbd>4</kbd> or a tap. 3 balls; the first 8 seconds of each ball are saved.</p>
+<h2>Controls</h2><p class="small">Tap the left or right half of the table for the flippers, and hold the plunger to launch. Tap an answer to pick it.<span class="kbonly"> On a keyboard: flippers <kbd>Z</kbd> / <kbd>M</kbd> (or <kbd>←</kbd> <kbd>→</kbd>), <kbd>Space</kbd> for the plunger, <kbd>1</kbd>–<kbd>4</kbd> to answer.</span> 3 balls; the first 8 seconds of each ball are saved.</p>
 <p><button class="btn" id="newg">New game</button></p>
 </aside></div>
 <script>

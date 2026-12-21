@@ -115,9 +115,18 @@ Grades 4-8 lab that combines Inside the Tadpole, Skull Detective, a Shared Bones
 ### v1 (Dec 2, 2026)
 - First draft: one example activity per station (Observe, Infer, Explain, Test), grades 4-5 and 6-8 levels, earned chimera parts, and a field notebook [#37].
 
-## Neuraxis Run (unlisted)
+## Let's Decuss Neuroanatomy (formerly Neuraxis Run, unlisted)
 
-3D pathway pinball for the medical-school Ascending/Descending Pathways lecture (`neuraxis-run/`). Not in the menu, home page, sitemap or offline cache, and set to noindex; only people with the link can find it.
+3D neuroanatomy pathways app for medical students (`neuraxis-run/`). Not in the menu, home page, sitemap or offline cache, and set to noindex; only people with the link can find it.
+
+### v17 (Dec 20, 2026)
+- New name: **Let's Decuss Neuroanatomy**, with a welcome page (tap the neuron to enter) and a home screen grouped into two packs: CNS pathways & blood supply, and Peripheral nerves & reflexes.
+- Screens renamed to say what they cover: Spinal cord pathways 3D, Spinal reflexes, CNS blood supply 3D, Peripheral pathways. Every screen's menu uses the same order: Learn, Practice, Test, Lesions, and Pinball (just for fun). CNS blood supply has no pinball.
+- Lesions: one section on each screen. Solve a case (symptoms to lesion) or make a lesion and predict the symptoms. New clinical cases written in the course's case style, nerve cases on Peripheral, and reflex lesions on Spinal reflexes.
+- Practice: Pathway challenge (pick the right path at each fork, solo or teams), study path Learn, Practice, Test with an end-of-run review, and Play together: any student can host and classmates join on their phones by QR code.
+- New Test quizzes on Peripheral and Spinal reflexes, a circle of Willis label-it, and a gait lab comparing peripheral and CNS gaits.
+- Pinball (just for fun): a real-physics pinball table with the pathway drawn on the playfield (PCML table on the CNS pack, sympathetic table on the peripheral pack). Holes are the synapses, the ball rides each path, and you name each path and cell body.
+- Bigger, higher-contrast text everywhere. The try-out copy at `neuraxis-run-preview/` is removed.
 
 ### v16 (Dec 17, 2026)
 - Blood supply 3D: every artery is now drawn in its own color instead of one color per circulation. ACA yellow, MCA pink and PCA blue (matching the injected specimen), ICA orange, ACom white, PCom green, vertebral green-teal, basilar violet, PICA tan, AICA coral, SCA lime, anterior spinal cyan and posterior spinal sand. Small branches are a lighter or darker shade of their parent artery, a color key sits at the top of the panel, and the cross-section and cerebellum territory shading use the same colors.

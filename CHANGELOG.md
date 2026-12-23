@@ -45,6 +45,7 @@ Platform game about otter evolution (`otter-game.html`, classroom edition `otter
 ### v2 (Nov 30, 2026)
 - Two frog levels, time of day that changes by level, a how-to-play intro, and a better tadpole and water [#33].
 - Thank-you note to Ms. Joyner's 4th and 5th graders at the bottom of the page [#34].
+- Dec 23: teacher guide standards checked against the official NGSS text, with a table showing what students do and where in the game each standard is met.
 
 ### v1 (Nov 13 to 19, 2026)
 - First release with the science explainer, anatomy diagram, and brain collection.
